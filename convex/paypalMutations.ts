@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 
-import { PLATFORM_FEE_PCT } from "./constants";
+import { cronPayoutPlan, donationCredit } from "./payoutMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -19,7 +19,11 @@ export const createPendingDonation = internalMutation({
     referralCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    if (!Number.isInteger(args.gallons) || args.gallons < 1 || args.gallons > 1000) {
+    if (
+      !Number.isInteger(args.gallons) ||
+      args.gallons < 1 ||
+      args.gallons > 1000
+    ) {
       throw new Error("Gallons must be a whole number between 1 and 1000");
     }
     const creator = await ctx.db.get(args.creatorId);
@@ -54,7 +58,9 @@ export const getDonationByPayPalOrderId = internalQuery({
   handler: async (ctx, { paypalOrderId }) => {
     return ctx.db
       .query("donations")
-      .withIndex("by_stripeSession", q => q.eq("stripeSessionId", paypalOrderId))
+      .withIndex("by_stripeSession", q =>
+        q.eq("stripeSessionId", paypalOrderId),
+      )
       .first();
   },
 });
@@ -90,8 +96,12 @@ export const completeDonation = internalMutation({
     donationId: v.string(),
     paypalCaptureId: v.string(),
     capturedAmountCents: v.number(),
+    paypalFeeValue: v.optional(v.string()),
   },
-  handler: async (ctx, { donationId, paypalCaptureId, capturedAmountCents }) => {
+  handler: async (
+    ctx,
+    { donationId, paypalCaptureId, capturedAmountCents, paypalFeeValue },
+  ) => {
     const donation = (await ctx.db.get(
       donationId as any,
     )) as Doc<"donations"> | null;
@@ -109,8 +119,21 @@ export const completeDonation = internalMutation({
       throw new Error("Captured amount does not match donation");
     }
 
+    const credit = donationCredit(donation.amountCents, paypalFeeValue);
+    if (credit.status === "needs_review") {
+      await ctx.db.patch(donation._id, {
+        feeReviewRequired: true,
+        ...(paypalCaptureId ? { stripePaymentIntentId: paypalCaptureId } : {}),
+      });
+      return;
+    }
+
     await ctx.db.patch(donation._id, {
       status: "completed",
+      paypalFeeCents: credit.paypalFeeCents,
+      creatorCreditCents: credit.creatorCreditCents,
+      platformFeeCents: credit.platformFeeCents,
+      feeReviewRequired: false,
       ...(paypalCaptureId ? { stripePaymentIntentId: paypalCaptureId } : {}),
     });
 
@@ -122,6 +145,8 @@ export const completeDonation = internalMutation({
         totalGallons: creator.totalGallons + donation.gallons,
         totalDonations: creator.totalDonations + 1,
         totalAmountCents: creator.totalAmountCents + donation.amountCents,
+        creatorCreditCents:
+          (creator.creatorCreditCents ?? 0) + credit.creatorCreditCents,
       });
     }
 
@@ -167,26 +192,24 @@ export const getEligibleCreatorsForPayout = internalQuery({
     Array<{
       _id: string;
       paypalEmail: string;
-      totalAmountCents: number;
+      creatorCreditCents: number;
       payoutsCents: number;
     }>
   > => {
-    const MIN_PAYOUT_CENTS = 500;
     const creators = await ctx.db.query("creators").collect();
 
-    return creators
-      .filter((c) => {
-        if (!c.paypalEmail || !c.isActive) return false;
-        const owed =
-          c.totalAmountCents * (1 - PLATFORM_FEE_PCT) - (c.payoutsCents ?? 0);
-        return owed >= MIN_PAYOUT_CENTS;
-      })
-      .map((c) => ({
-        _id: c._id,
-        paypalEmail: c.paypalEmail!,
-        totalAmountCents: c.totalAmountCents,
-        payoutsCents: c.payoutsCents ?? 0,
-      }));
+    return creators.flatMap(c => {
+      const plan = cronPayoutPlan(c);
+      if (!plan || !c.paypalEmail) return [];
+      return [
+        {
+          _id: c._id,
+          paypalEmail: c.paypalEmail,
+          creatorCreditCents: c.creatorCreditCents ?? 0,
+          payoutsCents: c.payoutsCents ?? 0,
+        },
+      ];
+    });
   },
 });
 
