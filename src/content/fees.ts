@@ -21,10 +21,10 @@ export const FEE_COPY = {
   breakdown: [
     `Give-A-Gallon keeps ${f.platformFee}.`,
     `PayPal's checkout fee (published rate ${f.checkoutFee}) and PayPal's ${f.payoutFee} payout fee come out of the creator's share.`,
-    `Standard transfers to the creator's PayPal are free. Instant transfers are charged by PayPal: ${f.instantPersonal} for personal accounts (${f.instantPersonalMin} min, ${f.instantPersonalMax} max) or ${f.instantBusiness} for business accounts (${f.instantBusinessMin} min). Give-A-Gallon adds no fee on transfers.`,
+    `PayPal determines any fees for transfers from a creator’s PayPal balance to a bank or card.`,
   ],
   examples: f.examples.map(
     e =>
-      `A ${e.contribution} contribution leaves the creator about ${e.creatorReceives} (depends on PayPal's actual fee).`,
+      `A ${e.contribution} contribution leaves the creator about ${e.creatorReceives} (if paid alone; depends on PayPal's actual checkout fee).`,
   ),
 };
