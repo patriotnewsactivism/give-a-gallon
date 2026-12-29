@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { VERIFICATION_TIERS, VerificationTierKey } from "./constants";
@@ -69,9 +70,19 @@ export const updateVerificationTier = mutation({
 export const triggerAutoVerificationCheck = mutation({
   args: {
     creatorId: v.id("creators"),
-    systemUserId: v.id("users"),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const adminUser = await ctx.db.get(userId);
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const isAdmin =
+      adminUser?.role === "admin" ||
+      (!!adminEmail &&
+        adminUser?.email?.toLowerCase() === adminEmail.toLowerCase());
+    if (!adminUser || !isAdmin) {
+      throw new Error("Unauthorized: Only administrators may change verification tiers.");
+    }
     const creator = await ctx.db.get(args.creatorId);
     if (!creator) throw new Error("Creator not found");
 
@@ -90,7 +101,7 @@ export const triggerAutoVerificationCheck = mutation({
         creatorId: creator._id,
         previousTier: prev,
         newTier: eligibleTier,
-        actorId: args.systemUserId,
+        actorId: userId,
         reason: "Automated milestone threshold reached (>100 gallons)",
         automated: true,
         timestamp: Date.now(),
