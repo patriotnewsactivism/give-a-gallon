@@ -120,7 +120,7 @@ function HeroSection() {
               <div className="flex items-center gap-1.5 mb-2">
                 <Zap className="size-4 text-fuel fill-fuel" />
                 <span className="text-xs font-black text-fuel uppercase tracking-wider">
-                  PayPal Payouts
+                  PayPal balance payouts
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-3">
@@ -936,7 +936,7 @@ function InstantPayoutSection() {
                 <br />
                 <span className="text-fuel">NEED IT MOST.</span>
                 <br />
-                NOT DAYS LATER.
+                TO YOUR PAYPAL BALANCE.
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6">
                 Payouts go to your PayPal balance. Give A Gallon does not charge
