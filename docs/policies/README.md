@@ -4,6 +4,10 @@
 
 ## Decisions needed
 
+1. [LEGAL ENTITY NAME]
+2. [MAILING ADDRESS]
+3. [DEFAULT - pending owner confirmation]: memberships follow the same fee rule as one-time contributions. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through.
+
 See "Decisions Matthew still needs to make" below. Each policy file also has its own list. Resolved items are not repeated as open decisions: name Give-A-Gallon, contact `support@giveagallon.org`, immediate publishing with no pre-approval, unverified new campaigns, the report queue, verification by request form, and the fee rule in `fees-and-payouts.md`.
 
 These files are drafts for Matthew Reardon and a lawyer. They are not legal, tax, or payments advice. They have not been reviewed by counsel. They do not claim that Give-A-Gallon complies with any law, PayPal rule, or card-network rule.
@@ -23,8 +27,9 @@ Owner decisions already applied in these drafts:
 - Viewpoint-neutral campaign standard: Give-A-Gallon will not remove a campaign or withhold a payout because of viewpoint, political position, journalism, or criticism. Removals and holds are limited to fraud or misrepresentation, illegal activity, payment-processor rule violations, and valid legal process. Creators get the specific reason and an appeal. PayPal and other providers may still restrict accounts or funds on their own.
 - Owner-approved homepage headline about gofuckme.com, with a required dated footnote. Not published in this PR. Legal review is still recommended before publication.
 - Fee rule: Give-A-Gallon keeps 5%. The creator share is 95% of the contribution, less PayPal's actual checkout processing fee and PayPal's payout fee. The creator share is not a flat 92% or a flat 95%. Instant-payout fees, if offered, pass through at PayPal's current instant-transfer rate with no markup. Reported rates of 1.75% for personal accounts and 1.5% for business accounts stay marked [CONFIRM AGAINST CURRENT PAYPAL FEE PAGE].
+- [DEFAULT - pending owner confirmation]: memberships follow the same fee rule as one-time contributions. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through.
 
-Still placeholders: [LEGAL ENTITY NAME], [MAILING ADDRESS], and the open `[DECISION: ...]` items in each file.
+Still placeholders: [LEGAL ENTITY NAME], [MAILING ADDRESS], [PAYPAL CHECKOUT FEE], [CONFIRM AGAINST CURRENT PAYPAL FEE PAGE], and the open `[DECISION: ...]` items in each file.
 
 ## Index
 
@@ -79,9 +84,11 @@ Other mismatches that affect these drafts:
 
 ## Decisions Matthew still needs to make
 
+- [LEGAL ENTITY NAME]
+- [MAILING ADDRESS]
+- [DEFAULT - pending owner confirmation]: confirm or change the membership fee default
 - Confirm PayPal's current instant-transfer rates against PayPal's fee page before publishing any percentage
 - Fill PayPal checkout-fee amounts from the later payments breakdown
-- Whether membership charges follow the same 5% plus PayPal-fee rule as one-time contributions
 - How a per-payout fee is allocated when one payout covers several contributions
 - Payout timing language, first-payout holds, failed or returned payouts, and payout-email changes
 - Refund window, recovery after payout, who bears unreturned PayPal fees, and unused funds
@@ -89,7 +96,6 @@ Other mismatches that affect these drafts:
 - Verification criteria, whether to keep Organization, and identity checks before payout
 - Membership allocation, real perks, and membership refunds
 - Tax-form and 1099 issuer
-- [LEGAL ENTITY NAME] and [MAILING ADDRESS]
 - Privacy-law applicability, retention, deletion, and cookie notice
 
 ## Suggested review order

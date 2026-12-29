@@ -22,6 +22,8 @@ Exact PayPal checkout-fee figures will come from a separate payments breakdown. 
 10. Confirm written PayPal approval to collect contributions and pay third-party creators. This draft does not assume that approval exists.
 11. Fill [PAYPAL CHECKOUT FEE] from the later payments breakdown before any worked example is published.
 
+[DEFAULT - pending owner confirmation]: memberships follow the same fee rule as one-time contributions. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through.
+
 Resolved for these drafts: the platform name is Give-A-Gallon; the single contact email is `support@giveagallon.org`; campaigns go live immediately on creation with no pre-approval; new campaigns are unverified; anyone may report a campaign; Give-A-Gallon keeps a 5% platform fee; the creator share is 95% of the contribution, less PayPal's actual checkout processing fee and PayPal's payout fee; instant-payout fees, if offered, pass through at PayPal's current instant-transfer rate with no markup.
 
 ## 1. What a gallon is
@@ -169,7 +171,9 @@ Current instant deduction, which this policy does not adopt:
 
 ## 6. Membership fees
 
-Membership prices in code are $5, $15, $30, and $75 per month (`convex/subscriptions.ts`). The membership page FAQ says the platform takes 5%. Whether membership charges follow the same 5% plus PayPal-fee rule is still open in `membership-terms.md`. This draft does not treat that FAQ as a completed allocation rule.
+Membership prices in code are $5, $15, $30, and $75 per month (`convex/subscriptions.ts`). The membership page FAQ says the platform takes 5%.
+
+[DEFAULT - pending owner confirmation]: memberships follow the same fee rule as one-time contributions. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through. See `membership-terms.md`. This draft does not treat the FAQ as a completed allocation rule. Do not publish the membership fee default until the owner confirms it and the code matches it.
 
 PayPal subscription products are created with category `CHARITY`. Counsel should review whether that category is accurate for a membership that lists perks.
 
