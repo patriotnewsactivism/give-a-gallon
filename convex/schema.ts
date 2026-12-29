@@ -277,6 +277,14 @@ const schema = defineSchema({
   })
     .index("by_creator", ["creatorId"])
     .index("by_active", ["isActive"]),
+
+  // PayPal webhook event ids already applied. Prevents replay from crediting twice
+  // if a donation row were ever reopened; completion itself is also idempotent.
+  webhookDeduplications: defineTable({
+    eventKey: v.string(),
+    provider: v.string(),
+    processedAt: v.number(),
+  }).index("by_eventKey", ["eventKey"]),
 });
 
 export default schema;

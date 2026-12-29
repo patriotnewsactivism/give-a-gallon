@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
+
 import { PLATFORM_FEE_PCT } from "./constants";
 
 export const createPendingDonation = internalMutation({
@@ -17,12 +18,24 @@ export const createPendingDonation = internalMutation({
     isAnonymous: v.boolean(),
     referralCode: v.optional(v.string()),
   },
-  handler: async (ctx, args) =>
-    ctx.db.insert("donations", {
+  handler: async (ctx, args) => {
+    if (!Number.isInteger(args.gallons) || args.gallons < 1 || args.gallons > 1000) {
+      throw new Error("Gallons must be a whole number between 1 and 1000");
+    }
+    const creator = await ctx.db.get(args.creatorId);
+    if (!creator?.isActive) {
+      throw new Error("Creator not found or inactive");
+    }
+    const expectedCents = args.gallons * 425;
+    if (args.amountCents !== expectedCents) {
+      throw new Error("Donation amount does not match gallon price");
+    }
+    return ctx.db.insert("donations", {
       ...args,
       status: "pending",
       createdAt: Date.now(),
-    }),
+    });
+  },
 });
 
 export const setPayPalOrderId = internalMutation({
@@ -36,13 +49,65 @@ export const getByPayPalOrder = internalQuery({
   handler: async (ctx, { donationId }) => ctx.db.get(donationId as any),
 });
 
+export const getDonationByPayPalOrderId = internalQuery({
+  args: { paypalOrderId: v.string() },
+  handler: async (ctx, { paypalOrderId }) => {
+    return ctx.db
+      .query("donations")
+      .withIndex("by_stripeSession", q => q.eq("stripeSessionId", paypalOrderId))
+      .first();
+  },
+});
+
+export const getDonationForCapture = internalQuery({
+  args: { donationId: v.string() },
+  handler: async (ctx, { donationId }) => {
+    const id = ctx.db.normalizeId("donations", donationId);
+    if (!id) return null;
+    return ctx.db.get(id);
+  },
+});
+
+export const claimWebhookEvent = internalMutation({
+  args: { eventKey: v.string() },
+  handler: async (ctx, { eventKey }) => {
+    const existing = await ctx.db
+      .query("webhookDeduplications")
+      .withIndex("by_eventKey", q => q.eq("eventKey", eventKey))
+      .first();
+    if (existing) return false;
+    await ctx.db.insert("webhookDeduplications", {
+      eventKey,
+      provider: "paypal",
+      processedAt: Date.now(),
+    });
+    return true;
+  },
+});
+
 export const completeDonation = internalMutation({
-  args: { donationId: v.string(), paypalCaptureId: v.optional(v.string()) },
-  handler: async (ctx, { donationId, paypalCaptureId }) => {
+  args: {
+    donationId: v.string(),
+    paypalCaptureId: v.string(),
+    capturedAmountCents: v.number(),
+  },
+  handler: async (ctx, { donationId, paypalCaptureId, capturedAmountCents }) => {
     const donation = (await ctx.db.get(
       donationId as any,
     )) as Doc<"donations"> | null;
-    if (!donation || donation.status === "completed") return;
+    if (!donation) throw new Error("Donation not found");
+    if (donation.status === "completed") {
+      if (
+        donation.stripePaymentIntentId &&
+        donation.stripePaymentIntentId !== paypalCaptureId
+      ) {
+        throw new Error("Donation already completed with a different capture");
+      }
+      return;
+    }
+    if (capturedAmountCents !== donation.amountCents) {
+      throw new Error("Captured amount does not match donation");
+    }
 
     await ctx.db.patch(donation._id, {
       status: "completed",

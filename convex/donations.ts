@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 
 const GALLON_PRICE_CENTS = 425; // $4.25
 const PLATFORM_FEE_PCT = 0.05; // 5%
@@ -12,24 +12,28 @@ export const listForCreator = query({
       .query("donations")
       .withIndex("by_creator", q => q.eq("creatorId", creatorId))
       .order("desc")
-      .take(limit ?? 50);
+      .take(Math.min((limit ?? 50) * 3, 150));
 
-    // Hide emails, show donor names (or "Anonymous")
-    return donations.map(d => ({
-      _id: d._id,
-      gallons: d.gallons,
-      amountCents: d.amountCents,
-      donorName: d.isAnonymous ? "Anonymous" : d.donorName || "Someone",
-      message: d.message,
-      isAnonymous: d.isAnonymous,
-      createdAt: d.createdAt,
-      status: d.status,
-    }));
+    // Public campaign pages only show completed gifts. Pending checkout ids
+    // must not be listed, and donor emails are never returned.
+    return donations
+      .filter(d => d.status === "completed")
+      .slice(0, limit ?? 50)
+      .map(d => ({
+        _id: d._id,
+        gallons: d.gallons,
+        amountCents: d.amountCents,
+        donorName: d.isAnonymous ? "Anonymous" : d.donorName || "Someone",
+        message: d.message,
+        isAnonymous: d.isAnonymous,
+        createdAt: d.createdAt,
+        status: d.status,
+      }));
   },
 });
 
-// Create a donation (public — no auth required to donate)
-export const create = mutation({
+// Pending donations are created only by the PayPal checkout action.
+export const create = internalMutation({
   args: {
     creatorId: v.id("creators"),
     gallons: v.number(),
@@ -39,8 +43,8 @@ export const create = mutation({
     isAnonymous: v.boolean(),
   },
   handler: async (ctx, args) => {
-    if (args.gallons < 1 || args.gallons > 1000) {
-      throw new Error("Gallons must be between 1 and 1000");
+    if (!Number.isInteger(args.gallons) || args.gallons < 1 || args.gallons > 1000) {
+      throw new Error("Gallons must be a whole number between 1 and 1000");
     }
 
     const creator = await ctx.db.get(args.creatorId);
@@ -152,16 +156,28 @@ export const getByStripeSession = query({
 export const getByPayPalOrder = query({
   args: { sessionId: v.string() },
   handler: async (ctx, { sessionId }) => {
-    // sessionId is actually the donation record ID for PayPal flows
-    // Try direct ID lookup first, then fall back to stripeSessionId index (stores PayPal order ID)
+    // sessionId is the donation record ID for PayPal flows.
+    // Return only the fields the success page needs — never the full document.
+    let donation = null;
     try {
-      const byId = await ctx.db.get(sessionId as any);
-      if (byId) return byId;
-    } catch {}
-    return ctx.db
-      .query("donations")
-      .withIndex("by_stripeSession", q => q.eq("stripeSessionId", sessionId))
-      .first();
+      donation = await ctx.db.get(sessionId as any);
+    } catch {
+      donation = null;
+    }
+    if (!donation) {
+      donation = await ctx.db
+        .query("donations")
+        .withIndex("by_stripeSession", q => q.eq("stripeSessionId", sessionId))
+        .first();
+    }
+    if (!donation || !("creatorId" in donation)) return null;
+    return {
+      _id: donation._id,
+      creatorId: donation.creatorId,
+      gallons: donation.gallons,
+      amountCents: donation.amountCents,
+      status: donation.status,
+    };
   },
 });
 

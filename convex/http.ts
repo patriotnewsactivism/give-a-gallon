@@ -19,7 +19,7 @@ http.route({
       headers[key] = value;
     });
     try {
-      await ctx.runAction(api.paypal.handleWebhook, {
+      await ctx.runAction(internal.paypal.handleWebhook, {
         payload,
         headers: JSON.stringify(headers),
       });
