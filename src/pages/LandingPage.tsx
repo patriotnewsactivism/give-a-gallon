@@ -138,7 +138,7 @@ function HeroSection() {
               </Link>
             </div>
 
-            {/* 92% stat */}
+            {/* creator credit stat */}
             <div className="rounded-2xl border border-border/40 bg-card/50 p-4 text-center">
               <div
                 className="text-3xl font-extrabold text-fuel mb-1"
