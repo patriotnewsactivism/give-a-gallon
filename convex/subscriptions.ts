@@ -11,6 +11,7 @@ import {
   internalQuery,
   query,
 } from "./_generated/server";
+import { paypalBase } from "./paypalEnv";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -36,11 +37,7 @@ async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const secret = process.env.PAYPAL_SECRET;
   if (!clientId || !secret) throw new Error("PayPal not configured");
-  const base =
-    process.env.PAYPAL_ENV === "sandbox"
-      ? "https://api-m.sandbox.paypal.com"
-      : "https://api-m.paypal.com";
-  const res = await fetch(`${base}/v1/oauth2/token`, {
+  const res = await fetch(`${paypalBase()}/v1/oauth2/token`, {
     method: "POST",
     headers: {
       Authorization: `Basic ${btoa(`${clientId}:${secret}`)}`,
@@ -50,12 +47,6 @@ async function getPayPalToken(): Promise<string> {
   });
   if (!res.ok) throw new Error(`PayPal token error: ${await res.text()}`);
   return ((await res.json()) as any).access_token as string;
-}
-
-function paypalBase() {
-  return process.env.PAYPAL_ENV === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
 }
 
 export const createSubscriptionOrder = action({

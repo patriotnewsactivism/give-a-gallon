@@ -148,10 +148,10 @@ export function Footer() {
                   <span className="text-xs">5% platform fee</span>
                 </li>
                 <li>
-                  <span className="text-xs">~3% PayPal processing</span>
+                  <span className="text-xs">Actual PayPal checkout fee deducted</span>
                 </li>
                 <li>
-                  <span className="text-xs">~92% to creators</span>
+                  <span className="text-xs">$0.25 payout fee per payout</span>
                 </li>
                 <li>
                   <Link

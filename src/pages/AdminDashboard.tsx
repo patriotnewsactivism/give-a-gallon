@@ -7,7 +7,7 @@
  *  - Recent donations feed
  *  - Push notification sender
  */
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import {
   Activity,
   Bell,
@@ -33,6 +33,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { VerificationQueue } from "@/components/VerificationQueue";
 import { api } from "../../convex/_generated/api";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -110,20 +111,22 @@ export function AdminDashboard() {
     isAdmin ? { limit: 50 } : undefined,
   );
   const notifications = useQuery((api as any).notifications.getRecent);
-  const reports = useQuery(
-    isAdmin
-      ? (api as any).reports.listForAdmin
-      : (api as any).notifications.getRecentPublic,
-  );
-  const updateReportStatus = useMutation((api as any).reports.updateStatus);
+  const updateReportStatus = useMutation(api.reports.updateStatus);
+  const openReportCount = useQuery(api.reports.openCount, isAdmin ? {} : "skip");
   const sendNotification = useMutation((api as any).admin.sendNotification);
   const toggleActive = useMutation((api as any).admin.toggleCreatorActive);
   const toggleFeatured = useMutation((api as any).admin.toggleCreatorFeatured);
   const seedDemoData = useMutation((api as any).admin.seedDemoData);
 
   const [tab, setTab] = useState<
-    "overview" | "creators" | "donations" | "reports" | "notifications"
+    "overview" | "creators" | "donations" | "verification" | "reports" | "notifications"
   >("overview");
+  const [reportFilter, setReportFilter] = useState<"open" | "reviewing" | "resolved" | "dismissed" | "all">("open");
+  const { results: reports, status: reportPageStatus, loadMore: loadMoreReports } = usePaginatedQuery(
+    api.reports.listForAdmin,
+    isAdmin && tab === "reports" ? { status: reportFilter === "all" ? undefined : reportFilter } : "skip",
+    { initialNumItems: 25 },
+  );
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortAsc, setSortAsc] = useState(false);
@@ -279,7 +282,7 @@ export function AdminDashboard() {
         {/* Tabs */}
         <div className="max-w-7xl mx-auto px-4 flex gap-1 pb-2">
           {(
-            ["overview", "creators", "donations", "reports", "notifications"] as const
+            ["overview", "creators", "donations", "verification", "reports", "notifications"] as const
           ).map(t => (
             <button
               key={t}
@@ -292,10 +295,8 @@ export function AdminDashboard() {
                   ({creators.length})
                 </span>
               )}
-              {t === "reports" && Array.isArray(reports) && (
-                <span className="ml-1.5 text-xs opacity-70">
-                  ({reports.filter((r: any) => r.status === "open").length})
-                </span>
+              {t === "reports" && openReportCount !== undefined && (
+                <span className="ml-1.5 text-xs opacity-70">({openReportCount})</span>
               )}
             </button>
           ))}
@@ -865,6 +866,7 @@ export function AdminDashboard() {
           </div>
         )}
 
+        {tab === "verification" && <VerificationQueue />}
         {/* ── REPORTS REVIEW QUEUE TAB ───────────────────────────────────── */}
         {tab === "reports" && (
           <div className="space-y-4">
@@ -874,19 +876,31 @@ export function AdminDashboard() {
                 Moderation &amp; Abuse Reports
               </h2>
               <span className="text-xs text-muted-foreground">
-                {Array.isArray(reports)
-                  ? `${reports.filter((r: any) => r.status === "open").length} open · ${reports.length} total`
-                  : "Loading…"}
+                {openReportCount === undefined ? "Loading…" : `${openReportCount} open`}
               </span>
             </div>
 
-            {!Array.isArray(reports) || reports.length === 0 ? (
+            <label className="flex items-center gap-2 text-sm">
+              Status
+              <select
+                className="rounded-lg border border-border/50 bg-background p-2"
+                value={reportFilter}
+                onChange={(e) => setReportFilter(e.target.value as typeof reportFilter)}
+              >
+                {(["open", "reviewing", "resolved", "dismissed", "all"] as const).map((status) => (
+                  <option key={status} value={status}>{status}</option>
+                ))}
+              </select>
+            </label>
+            {reportPageStatus === "LoadingFirstPage" ? (
+              <p className="text-sm text-muted-foreground">Loading reports…</p>
+            ) : reports.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border/50 p-10 text-center text-sm text-muted-foreground">
                 No reports in the queue.
               </div>
             ) : (
               <div className="space-y-3">
-                {reports.map((r: any) => (
+                {reports.map((r) => (
                   <div
                     key={r._id}
                     className="rounded-xl border border-border/40 bg-card/40 p-4 space-y-2"
@@ -1000,6 +1014,11 @@ export function AdminDashboard() {
                   </div>
                 ))}
               </div>
+            )}
+            {(reportPageStatus === "CanLoadMore" || reportPageStatus === "LoadingMore") && (
+              <Button variant="outline" size="sm" disabled={reportPageStatus === "LoadingMore"} onClick={() => loadMoreReports(25)}>
+                {reportPageStatus === "LoadingMore" ? "Loading…" : "Load more reports"}
+              </Button>
             )}
           </div>
         )}

@@ -1,6 +1,6 @@
 import { useMutation } from "convex/react";
 import { Flag, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -23,7 +23,8 @@ export function ReportCampaignButton({
   creatorId: Id<"creators">;
   creatorName: string;
 }) {
-  const submitReport = useMutation((api as any).reports.submit);
+  const submitReport = useMutation(api.reports.submit);
+  const fieldId = useId();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("fraud");
   const [details, setDetails] = useState("");
@@ -32,6 +33,7 @@ export function ReportCampaignButton({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     try {
       await submitReport({
@@ -84,6 +86,7 @@ export function ReportCampaignButton({
         <button
           type="button"
           onClick={() => setOpen(false)}
+          disabled={submitting}
           aria-label="Close report form"
           className="rounded p-1 text-muted-foreground hover:text-foreground"
         >
@@ -92,15 +95,20 @@ export function ReportCampaignButton({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label
+          htmlFor={`${fieldId}-reason`}
+          className="text-xs font-medium text-muted-foreground"
+        >
           Reason
         </label>
         <select
+          id={`${fieldId}-reason`}
+          disabled={submitting}
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
+          onChange={e => setReason(e.target.value)}
           className="w-full rounded-lg border border-border/50 bg-background px-3 py-2 text-sm text-foreground"
         >
-          {REPORT_REASONS.map((r) => (
+          {REPORT_REASONS.map(r => (
             <option key={r.id} value={r.id}>
               {r.label}
             </option>
@@ -109,12 +117,17 @@ export function ReportCampaignButton({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label
+          htmlFor={`${fieldId}-details`}
+          className="text-xs font-medium text-muted-foreground"
+        >
           Details (optional)
         </label>
         <Textarea
+          id={`${fieldId}-details`}
+          disabled={submitting}
           value={details}
-          onChange={(e) => setDetails(e.target.value)}
+          onChange={e => setDetails(e.target.value)}
           placeholder="Describe what looks fraudulent, impersonated, or abusive…"
           rows={3}
           maxLength={1000}
@@ -123,13 +136,18 @@ export function ReportCampaignButton({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label
+          htmlFor={`${fieldId}-email`}
+          className="text-xs font-medium text-muted-foreground"
+        >
           Your email (optional, kept private)
         </label>
         <Input
+          id={`${fieldId}-email`}
+          disabled={submitting}
           type="email"
           value={reporterEmail}
-          onChange={(e) => setReporterEmail(e.target.value)}
+          onChange={e => setReporterEmail(e.target.value)}
           placeholder="you@example.com"
           className="bg-background border-border/50 text-sm"
         />
@@ -166,6 +184,7 @@ export function ReportCampaignButton({
           size="sm"
           variant="ghost"
           onClick={() => setOpen(false)}
+          disabled={submitting}
         >
           Cancel
         </Button>
