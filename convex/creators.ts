@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./donorOwnership";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
@@ -272,10 +273,10 @@ export const triggerAutoVerificationCheck = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const adminUser = await ctx.db.get(userId);
-    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
     const isAdmin =
       !!adminEmail &&
-      adminUser?.email?.toLowerCase() === adminEmail.toLowerCase();
+      verifiedEmail(adminUser) === adminEmail.trim().toLowerCase();
     if (!adminUser || !isAdmin) {
       throw new Error(
         "Unauthorized: Only administrators may change verification tiers.",

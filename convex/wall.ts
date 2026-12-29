@@ -4,6 +4,13 @@ import { mutation, query } from "./_generated/server";
 
 const MAX_LEN = 500;
 
+export function safeWallName(name: string | undefined, email: string | undefined) {
+  const display = name?.trim();
+  const normalized = display?.toLowerCase();
+  const address = email?.trim().toLowerCase();
+  return !display || (address && (normalized === address || normalized === address.split("@")[0])) ? "Supporter" : display;
+}
+
 // Public: list supporter-wall messages for a campaign (newest first).
 // Computes `canDelete` server-side so author `userId` is never exposed publicly.
 export const listForCreator = query({
@@ -23,15 +30,17 @@ export const listForCreator = query({
       .order("desc")
       .take(pageSize);
 
-    return posts.map((p) => ({
+    return await Promise.all(posts.map(async (p) => ({
       _id: p._id,
       _creationTime: p._creationTime,
       creatorId: p.creatorId,
-      authorName: p.authorName,
+      authorName: p.authorName === "Anonymous Supporter"
+        ? p.authorName
+        : safeWallName(p.authorName, (await ctx.db.get(p.userId))?.email),
       body: p.body,
       createdAt: p.createdAt,
       canDelete: !!viewerId && (p.userId === viewerId || isOwner),
-    }));
+    })));
   },
 });
 
@@ -57,10 +66,9 @@ export const post = mutation({
     if (!creator) throw new Error("Campaign not found");
 
     const user = await ctx.db.get(userId);
-    const displayName = (user as { name?: string } | null)?.name?.trim();
     const authorName = isAnonymous
       ? "Anonymous Supporter"
-      : displayName || "Supporter";
+      : safeWallName(user?.name, user?.email);
 
     return await ctx.db.insert("wallPosts", {
       creatorId,

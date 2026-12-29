@@ -15,6 +15,9 @@ import { paypalBase } from "./paypalEnv";
 
 declare const process: { env: Record<string, string | undefined> };
 
+// Paid memberships stay disabled until recurring capture, reconciliation, and policy are ready.
+const MEMBERSHIP_CHECKOUT_ENABLED = false;
+
 const TIER_CONFIG: Record<
   string,
   { name: string; amountCents: number; gallons: number }
@@ -52,6 +55,7 @@ async function getPayPalToken(): Promise<string> {
 export const createSubscriptionOrder = action({
   args: { tierId: v.string(), donorName: v.optional(v.string()) },
   handler: async (ctx, args) => {
+    if (!MEMBERSHIP_CHECKOUT_ENABLED) throw new Error("Paid memberships are not available yet");
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Must be signed in to subscribe");
     const tier = TIER_CONFIG[args.tierId];

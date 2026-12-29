@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./donorOwnership";
 /**
  * Admin-only Convex functions.
  * All mutations/queries here check that the caller's email matches
@@ -13,9 +14,9 @@ async function assertAdmin(ctx: any) {
   const userId = await getAuthUserId(ctx);
   if (!userId) throw new Error("Not authenticated");
   const user = await ctx.db.get(userId);
-  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
   if (!adminEmail) throw new Error("ADMIN_EMAIL not configured");
-  if (user?.email?.toLowerCase() !== adminEmail.toLowerCase()) {
+  if (verifiedEmail(user) !== adminEmail.trim().toLowerCase()) {
     throw new Error("Not authorized");
   }
   return user;
@@ -37,9 +38,9 @@ export const isAdmin = query({
     const userId = await getAuthUserId(ctx);
     if (!userId) return false;
     const user = await ctx.db.get(userId);
-    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
     if (!adminEmail) return false;
-    return user?.email?.toLowerCase() === adminEmail.toLowerCase();
+    return verifiedEmail(user) === adminEmail.trim().toLowerCase();
   },
 });
 

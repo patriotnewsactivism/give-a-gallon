@@ -1,14 +1,16 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { paginationOptsValidator } from "convex/server";
+import { canAccessDonation, verifiedEmail } from "./donorOwnership";
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, type QueryCtx, type MutationCtx } from "./_generated/server";
 
-async function assertAdmin(ctx: any) {
+async function assertAdmin(ctx: QueryCtx | MutationCtx) {
   const userId = await getAuthUserId(ctx);
   if (!userId) throw new Error("Not authenticated");
   const user = await ctx.db.get(userId);
-  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
   if (!adminEmail) throw new Error("ADMIN_EMAIL not configured");
-  if (user?.email?.toLowerCase() !== adminEmail.toLowerCase()) {
+  if (verifiedEmail(user) !== adminEmail.trim().toLowerCase()) {
     throw new Error("Not authorized");
   }
   return { userId, user };
@@ -24,17 +26,12 @@ export const request = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Sign in to request a refund review");
     const user = await ctx.db.get(userId);
-    const email = user?.email?.trim().toLowerCase();
 
     const donation = await ctx.db.get(args.donationId);
     if (!donation || donation.status !== "completed") {
       throw new Error("Completed donation not found");
     }
-    const donorEmail = donation.donorEmail?.trim().toLowerCase();
-    const owns =
-      donation.donorUserId === userId ||
-      (!!email && !!donorEmail && donorEmail === email);
-    if (!owns) {
+    if (!canAccessDonation(donation, userId, user)) {
       throw new Error("You can only request a review for your own donation");
     }
 
@@ -48,9 +45,9 @@ export const request = mutation({
 
     const existing = await ctx.db
       .query("refundRequests")
-      .withIndex("by_donation", q => q.eq("donationId", args.donationId))
-      .collect();
-    if (existing.some(row => row.status === "open")) {
+      .withIndex("by_donation_status", q => q.eq("donationId", args.donationId).eq("status", "open"))
+      .first();
+    if (existing) {
       throw new Error("A refund request for this donation is already open");
     }
 
@@ -87,16 +84,16 @@ export const listMine = query({
 });
 
 export const listForAdmin = query({
-  args: {},
-  handler: async ctx => {
+  args: { status: v.union(v.literal("open"), v.literal("approved"), v.literal("denied")), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { status, paginationOpts }) => {
     await assertAdmin(ctx);
-    const rows = await ctx.db
+    const result = await ctx.db
       .query("refundRequests")
-      .withIndex("by_createdAt")
+      .withIndex("by_status", q => q.eq("status", status))
       .order("desc")
-      .take(200);
-    return await Promise.all(
-      rows.map(async row => {
+      .paginate(paginationOpts);
+    return { ...result, page: await Promise.all(
+      result.page.map(async row => {
         const donation = await ctx.db.get(row.donationId);
         const creator = donation ? await ctx.db.get(donation.creatorId) : null;
         return {
@@ -114,7 +111,7 @@ export const listForAdmin = query({
           creatorSlug: creator?.slug ?? "",
         };
       }),
-    );
+    ) };
   },
 });
 
