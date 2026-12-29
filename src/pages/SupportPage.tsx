@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FEE_COPY } from "@/content/fees";
 import { api } from "../../convex/_generated/api";
 
 const CATEGORIES = [
@@ -20,7 +19,7 @@ const CATEGORIES = [
 const FAQS = [
   {
     q: "How much is a gallon, and where does my money go?",
-    a: `One gallon of fuel is $4.25. ${FEE_COPY.short}`,
+    a: "One gallon of fuel is $4.25. The creator credit is the donation minus a 5% platform fee, rounded to the nearest cent, minus the actual PayPal checkout fee for that payment. Using PayPal's published rate of 3.49% + $0.49 (actual fees vary), that is a $0.21 platform fee and about a $0.64 checkout fee, so the creator is credited about $3.40. A $0.25 PayPal Payouts fee is deducted once per payout. If that single gallon is paid out alone, the creator gets about $3.15. Larger gifts and batched payouts keep a larger share.",
   },
   {
     q: "Can I get a refund?",
@@ -28,7 +27,7 @@ const FAQS = [
   },
   {
     q: "When do creators get paid?",
-    a: `Payouts go to the creator's PayPal email. ${FEE_COPY.short}`,
+    a: "A completed donation is available for payout as soon as PayPal capture completes. There is no multi-day clearing hold. Payouts unlock once you're verified. After that, you can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits the recipient's PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed. Payouts go to the creator's PayPal balance after a $0.25 PayPal Payouts fee for that payout. If the creator later uses PayPal Instant Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.50% for business accounts (minimum $0.50). Give A Gallon does not charge Instant Transfer fees. Standard transfers are free.",
   },
   {
     q: "Are donations tax-deductible?",

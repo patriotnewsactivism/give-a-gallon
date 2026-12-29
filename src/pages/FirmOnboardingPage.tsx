@@ -95,8 +95,8 @@ export default function FirmOnboardingPage() {
           {[
             {
               icon: Zap,
-              title: "Instant Payouts",
-              desc: "Donations arrive on your PayPal account in ~30 minutes. No waiting for weekly payouts.",
+              title: "PayPal balance payouts",
+              desc: "Payouts go to your PayPal balance. Give A Gallon does not charge an Instant Transfer fee. Standard transfers are free.",
               color: "text-amber-400",
             },
             {

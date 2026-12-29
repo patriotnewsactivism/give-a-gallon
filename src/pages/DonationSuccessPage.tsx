@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Fuel,
-  Heart,
   Link2,
   Share2,
   Sparkles,
@@ -13,7 +12,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
-import { FEE_COPY } from "@/content/fees";
 import { api } from "../../convex/_generated/api";
 
 function ReferralShare({ slug, code }: { slug: string; code: string }) {
@@ -252,8 +250,9 @@ export function DonationSuccessPage() {
 
           {donation && (
             <p className="text-xs text-muted-foreground mb-4">
-              ${(donation.amountCents / 100).toFixed(2)} processed ·{" "}
-              {FEE_COPY.short}
+              ${(donation.amountCents / 100).toFixed(2)} processed · 5% platform
+              platform fee and actual PayPal checkout fee deducted from the
+              creator credit
             </p>
           )}
 

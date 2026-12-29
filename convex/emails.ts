@@ -106,14 +106,14 @@ function donationReceivedHtml({
         </div>
         <div style="text-align:right;">
           <div style="color:#fff;font-size:20px;font-weight:700;">${amountDollars}</div>
-          <div style="color:#555;font-size:11px;">after 5% platform fee</div>
+          <div style="color:#555;font-size:11px;">after the 5% platform fee and the actual PayPal checkout fee</div>
         </div>
       </div>
       ${message ? `<div style="margin-top:14px;padding:12px;background:#0a0a0a;border-radius:8px;border-left:3px solid ${FUEL_COLOR};color:#ccc;font-size:13px;font-style:italic;">"${message}"</div>` : ""}
     </div>
     <div style="padding:0 28px 28px;">
       <p style="color:#888;font-size:13px;line-height:1.6;margin:0 0 20px;">
-        This fuel goes directly to your campaign. Post an impact update to show supporters where it's going — creators who post updates consistently get 3× more recurring donations.
+        This fuel goes directly to your campaign. A completed donation is available for payout as soon as PayPal capture completes. There is no multi-day clearing hold. Payouts unlock once you're verified. After that, you can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits your PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed. Post an impact update to show supporters where it's going.
       </p>
       <a href="${SITE}/${creatorSlug}" style="display:inline-block;background:${FUEL_COLOR};color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">
         Post an Impact Update →
@@ -342,5 +342,48 @@ export const sendSubscriptionCanceled = internalAction({
         endDate,
       }),
     );
+  },
+});
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export const sendVerificationDecision = internalAction({
+  args: {
+    to: v.string(),
+    creatorName: v.string(),
+    decision: v.string(),
+    tier: v.string(),
+    reason: v.string(),
+  },
+  handler: async (_ctx, args) => {
+    const decisionLabel =
+      args.decision === "approved"
+        ? "approved"
+        : args.decision === "revoked"
+          ? "revoked"
+          : "not approved";
+    const reason = args.reason
+      ? `<p style="color:#aaa;font-size:14px;line-height:1.5;">Note: ${escapeHtml(args.reason)}</p>`
+      : "";
+    const html = wrap(`
+      <div style="padding:28px 24px;">
+        <h1 style="color:#fff;font-size:20px;margin:0 0 12px;">Verification ${decisionLabel}</h1>
+        <p style="color:#ccc;font-size:14px;line-height:1.6;">
+          Hi ${escapeHtml(args.creatorName)}, your Give-A-Gallon verification request was ${decisionLabel}.
+        </p>
+        <p style="color:#ccc;font-size:14px;line-height:1.6;">Current badge: ${escapeHtml(args.tier)}</p>
+        ${reason}
+        <p style="color:#888;font-size:13px;line-height:1.5;">
+          Questions? Contact <a href="mailto:support@giveagallon.org" style="color:${FUEL_COLOR};">support@giveagallon.org</a>.
+        </p>
+      </div>
+    `);
+    await send(args.to, `Give-A-Gallon verification ${decisionLabel}`, html);
   },
 });

@@ -106,28 +106,46 @@ export function TermsOfServicePage() {
                   <td className="py-3 px-4">Deducted from donation</td>
                 </tr>
                 <tr className="border-b border-border/20">
-                  <td className="py-3 px-4">PayPal processing</td>
-                  <td className="py-3 px-4">~3%</td>
-                  <td className="py-3 px-4">Deducted from donation</td>
+                  <td className="py-3 px-4">PayPal checkout fee</td>
+                  <td className="py-3 px-4">
+                    Actual fee from the PayPal capture
+                  </td>
+                  <td className="py-3 px-4">
+                    Deducted from the creator credit
+                  </td>
                 </tr>
                 <tr className="border-b border-border/20">
                   <td className="py-3 px-4 text-foreground font-medium">
                     Net to Campaign Creator
                   </td>
                   <td className="py-3 px-4 text-foreground font-medium">
-                    ~92%
+                    Donation minus 5% and the actual PayPal checkout fee
                   </td>
                   <td className="py-3 px-4">—</td>
                 </tr>
                 <tr className="border-b border-border/20">
-                  <td className="py-3 px-4">Standard payout</td>
-                  <td className="py-3 px-4">Free</td>
-                  <td className="py-3 px-4">1–2 business days</td>
+                  <td className="py-3 px-4">Payout to PayPal balance</td>
+                  <td className="py-3 px-4">
+                    $0.25 PayPal Payouts fee per payout
+                  </td>
+                  <td className="py-3 px-4">
+                    Available when capture completes; unlocks once you're
+                    verified; sent on request or by the daily job at 6:00 PM US
+                    Central during standard time, or 7:00 PM US Central during
+                    daylight saving time (00:00 UTC)
+                  </td>
                 </tr>
                 <tr className="border-b border-border/20">
-                  <td className="py-3 px-4">⚡ Instant payout</td>
-                  <td className="py-3 px-4">~3% (PayPal processing fee)</td>
-                  <td className="py-3 px-4">Campaign Creator (at cost)</td>
+                  <td className="py-3 px-4">PayPal Instant Transfer</td>
+                  <td className="py-3 px-4">1.75% personal / 1.50% business</td>
+                  <td className="py-3 px-4">
+                    Charged by PayPal only if the creator chooses it
+                  </td>
+                </tr>
+                <tr className="border-b border-border/20">
+                  <td className="py-3 px-4">Standard transfer</td>
+                  <td className="py-3 px-4">Free</td>
+                  <td className="py-3 px-4">PayPal standard transfer</td>
                 </tr>
               </tbody>
             </table>
@@ -170,10 +188,17 @@ export function TermsOfServicePage() {
           </h3>
           <p>
             Donations are generally non-refundable. Because funds may be paid
-            out to Campaign Creators quickly (including via instant payout),
-            refunds cannot be guaranteed once a donation is processed. If you
-            believe a donation was made fraudulently using your payment method,
-            contact us immediately at{" "}
+            out to Campaign Creators' PayPal balances, refunds cannot be
+            guaranteed once a donation is processed. A completed donation is
+            available for payout as soon as PayPal capture completes. There is
+            no multi-day clearing hold. Payouts unlock once you're verified.
+            After that, you can request a payout, and the daily payout job also
+            sends eligible balances at 6:00 PM US Central during standard time,
+            or 7:00 PM US Central during daylight saving time (00:00 UTC).
+            PayPal normally credits the recipient's PayPal balance within
+            minutes. If the payout email has no PayPal account, the payout stays
+            pending until it is claimed. If you believe a donation was made
+            fraudulently using your payment method, contact us immediately at{" "}
             <a
               href="mailto:wtpjournalism@gmail.com"
               className="text-fuel hover:underline"
