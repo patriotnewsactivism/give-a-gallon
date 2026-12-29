@@ -18,3 +18,14 @@ export function availablePayoutCents(
 export function isPayPalEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
+
+/** SUCCESS is the only batch status that means PayPal accepted the payout as paid. */
+export function payoutBatchOutcome(
+  status: string | undefined,
+): "paid" | "pending" | "failed" {
+  if (status === "SUCCESS") return "paid";
+  if (status === "PENDING" || status === "PROCESSING" || status === "NEW") {
+    return "pending";
+  }
+  return "failed";
+}

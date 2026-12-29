@@ -359,6 +359,7 @@ function PayoutPanel({ creator }: { creator: any }) {
     feeCents: number;
     netCents: number;
     method: string;
+    pending?: boolean;
   } | null>(null);
   const [balance, setBalance] = useState<{
     availableCents: number;
@@ -404,7 +405,9 @@ function PayoutPanel({ creator }: { creator: any }) {
       });
       setPayoutResult(result);
       toast.success(
-        `Payout of $${(result.netCents / 100).toFixed(2)} sent to your PayPal email. Delivery time depends on PayPal.`,
+        result.pending
+          ? `Payout of $${(result.netCents / 100).toFixed(2)} is pending at PayPal.`
+          : `Payout of $${(result.netCents / 100).toFixed(2)} sent to your PayPal balance.`,
       );
       const updated = await getBalance();
       setBalance(updated);
@@ -424,15 +427,15 @@ function PayoutPanel({ creator }: { creator: any }) {
           <div className="flex items-center gap-2 mb-1">
             <Zap className="size-4 text-fuel fill-fuel" />
             <span className="text-xs font-black tracking-widest text-fuel uppercase">
-              Instant Payouts Available
+              PayPal payouts
             </span>
           </div>
           <p className="text-sm font-semibold">
             Payouts go to your PayPal email after you request them.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Other platforms make you wait 2–5 days. We don't. Gas when you need
-            it — <em>now.</em>
+            Give A Gallon sends the payout to that PayPal balance. It does not
+            charge an Instant Transfer fee.
           </p>
         </div>
         <div className="p-5">
@@ -445,13 +448,13 @@ function PayoutPanel({ creator }: { creator: any }) {
               },
               {
                 icon: "🏦",
-                text: "Standard payout — 1–2 business days, no fee",
+                text: "If you later use PayPal Instant Transfer, PayPal charges 1.75% personal or 1.50% business. Standard transfers are free.",
               },
               {
                 icon: "🔒",
-                text: "Quick KYC — name, DOB, SSN last-4, debit card",
+                text: "Saving a PayPal email does not verify the account with PayPal",
               },
-              { icon: "💸", text: "Donations route straight to your account" },
+              { icon: "💸", text: "Donations are captured to Give A Gallon's PayPal account, then paid out" },
             ].map(item => (
               <li
                 key={item.text}
@@ -507,11 +510,10 @@ function PayoutPanel({ creator }: { creator: any }) {
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold mb-1">Almost There — Finish Setup</h3>
             <p className="text-sm text-muted-foreground mb-1">
-              Complete your PayPal onboarding to unlock payouts — including
-              instant.
+              Save a PayPal email to receive payouts.
             </p>
             <p className="text-xs text-fuel font-medium mb-4">
-              ⚡ Instant payouts unlock once verified.
+              Payouts unlock after a PayPal email is saved.
             </p>
             <Button
               variant="outline"
@@ -566,12 +568,6 @@ function PayoutPanel({ creator }: { creator: any }) {
   const pending = balance?.pendingCents ?? 0;
   const canPayout = available >= 100;
 
-  // Instant fee preview: 1.5%, min $0.50, max $10
-  const instantFeeCents = canPayout
-    ? Math.min(1000, Math.max(50, Math.round(available * 0.015)))
-    : 50;
-  const instantNetCents = available - instantFeeCents;
-
   return (
     <div className="rounded-xl border border-fuel/20 bg-fuel/[0.03] overflow-hidden">
       {/* Balance header */}
@@ -609,59 +605,15 @@ function PayoutPanel({ creator }: { creator: any }) {
         </div>
       </div>
 
-      {/* ⚡ INSTANT PAYOUT — hero option */}
-      <div className="p-4 border-b border-border/20 bg-gradient-to-r from-fuel/10 to-transparent">
-        <div className="flex items-center gap-1.5 mb-1">
-          <Zap className="size-3.5 text-fuel fill-fuel" />
-          <span className="text-xs font-black tracking-wider text-fuel uppercase">
-            Instant Payout
-          </span>
-          <span className="ml-auto text-xs text-muted-foreground">~30 min</span>
-        </div>
+      <div className="p-4">
         <p className="text-xs text-muted-foreground mb-3">
-          Money on your debit card in about 30 minutes. No waiting days.
-          {canPayout && (
-            <span className="text-foreground/70">
-              {" "}
-              Stripe charges{" "}
-              <strong>${(instantFeeCents / 100).toFixed(2)}</strong> to process
-              instantly — you receive{" "}
-              <strong className="text-fuel">
-                ${(instantNetCents / 100).toFixed(2)}
-              </strong>
-              . We keep nothing.
-            </span>
-          )}
+          Payouts go to your PayPal balance. Give A Gallon does not charge a
+          fee. If you later use PayPal Instant Transfer, PayPal charges 1.75%
+          for personal accounts (minimum $0.25, maximum $25) or 1.50% for
+          business accounts (minimum $0.50). Standard transfers are free.
         </p>
         <Button
           className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"
-          onClick={() => handlePayout(true)}
-          disabled={!canPayout || loading}
-        >
-          {loading ? (
-            <Loader2 className="size-4 mr-1.5 animate-spin" />
-          ) : (
-            <Zap className="size-4 mr-1.5 fill-current" />
-          )}
-          {canPayout
-            ? `⚡ Get $${(instantNetCents / 100).toFixed(2)} Now`
-            : "⚡ Instant Payout"}
-        </Button>
-      </div>
-
-      {/* Standard payout — secondary option */}
-      <div className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-            Standard Payout
-          </span>
-          <span className="text-xs text-muted-foreground">
-            1–2 business days · free
-          </span>
-        </div>
-        <Button
-          variant="outline"
-          className="w-full"
           onClick={() => handlePayout(false)}
           disabled={!canPayout || loading}
         >
@@ -671,8 +623,8 @@ function PayoutPanel({ creator }: { creator: any }) {
             <ArrowDownToLine className="size-4 mr-1.5" />
           )}
           {canPayout
-            ? `Transfer $${(available / 100).toFixed(2)} to Bank`
-            : "Transfer to Bank"}
+            ? `Send $${(available / 100).toFixed(2)} to PayPal`
+            : "Send to PayPal"}
         </Button>
 
         {!canPayout && available === 0 && (
@@ -692,17 +644,16 @@ function PayoutPanel({ creator }: { creator: any }) {
         <div
           className={`mx-4 mb-4 rounded-lg border p-3 text-xs ${payoutResult.method === "instant" ? "border-fuel/30 bg-fuel/5 text-fuel" : "border-border/50 bg-card/50 text-muted-foreground"}`}
         >
-          {payoutResult.method === "instant" ? (
+          {payoutResult.pending ? (
             <>
-              ⚡ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
-              on its way — ~30 min to your card. (Stripe processing fee: $
-              {(payoutResult.feeCents / 100).toFixed(2)} — passed through at
-              cost)
+              <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
+              pending at PayPal. This is not marked paid until PayPal reports
+              success.
             </>
           ) : (
             <>
               ✓ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong>{" "}
-              transfer initiated — arrives in 1–2 business days.
+              sent to your PayPal balance.
             </>
           )}
           <div className="text-muted-foreground/60 mt-0.5">

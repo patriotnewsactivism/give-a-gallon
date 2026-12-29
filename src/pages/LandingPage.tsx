@@ -124,13 +124,11 @@ function HeroSection() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-                Eligible accounts get money on your debit card in{" "}
-                <strong className="text-foreground">~30 minutes</strong>.
-                Powered by PayPal —{" "}
+                Payouts go to the creator's PayPal balance.{" "}
                 <strong className="text-foreground">
-                  92% goes directly to the creator
-                </strong>
-                .
+                  95% is credited to the creator
+                </strong>{" "}
+                after the 5% platform fee.
               </p>
               <Link to="/signup">
                 <Button
@@ -149,10 +147,10 @@ function HeroSection() {
                 className="text-3xl font-extrabold text-fuel mb-1"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                92%
+                95%
               </div>
               <div className="text-xs text-muted-foreground">
-                of every donation goes directly to the creator
+                of every donation is credited to the creator after the 5% platform fee
               </div>
             </div>
           </div>
@@ -221,10 +219,10 @@ function HeroSection() {
                 <Shield className="size-3.5 text-fuel" /> Secured by PayPal
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Fuel className="size-3.5 text-fuel" /> 92% to activists
+                <Fuel className="size-3.5 text-fuel" /> 95% credited to activists
               </span>
               <span className="inline-flex items-center gap-1.5 text-fuel font-bold">
-                <Zap className="size-3.5 fill-fuel text-fuel" /> Instant payouts
+                <Zap className="size-3.5 fill-fuel text-fuel" /> PayPal balance payouts
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-fuel" /> Live in 60 seconds
@@ -352,7 +350,7 @@ function HeroSection() {
               <Fuel className="size-8 text-fuel mx-auto mb-2" />
               <div className="text-sm font-bold mb-1">Start Your Campaign</div>
               <div className="text-xs text-muted-foreground mb-3">
-                Live in 60 seconds. Get paid instantly.
+                Live in 60 seconds. Payouts go to your PayPal balance.
               </div>
               <Link to="/signup">
                 <Button
@@ -929,7 +927,7 @@ function InstantPayoutSection() {
             <div className="p-8 sm:p-10 flex flex-col justify-center">
               <div className="inline-flex items-center gap-2 text-xs font-black tracking-widest text-fuel uppercase mb-4">
                 <Zap className="size-4 fill-fuel text-fuel" />
-                INSTANT PAYOUTS
+                PAYPAL PAYOUTS
               </div>
               <h2
                 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4"
@@ -942,15 +940,11 @@ function InstantPayoutSection() {
                 NOT DAYS LATER.
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6">
-                Most platforms hold your money for 2–5 business days. We do
-                better. Standard payouts arrive in 1–2 business days at no cost.
-                Eligible accounts can unlock instant payouts — money on your
-                debit card in{" "}
-                <strong className="text-foreground">~30 minutes</strong>. PayPal
-                charges a small fee (~3%) for instant transfers.{" "}
-                <strong className="text-foreground">
-                  We pass it straight through — no markup, no cut.
-                </strong>
+                Payouts go to your PayPal balance. Give A Gallon does not charge
+                a fee to send that payout. If you later move the balance to a
+                bank or card with PayPal Instant Transfer, PayPal charges 1.75%
+                for personal accounts (minimum $0.25, maximum $25) or 1.50% for
+                business accounts (minimum $0.50). Standard transfers are free.
               </p>
               <Link to="/signup">
                 <Button className="bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold w-full sm:w-auto">
@@ -996,12 +990,12 @@ function InstantPayoutSection() {
                   <Zap className="size-3.5 fill-fuel" /> Give-A-Gallon
                 </div>
                 {[
-                  { label: "Standard payout", val: "1–2 business days · free" },
+                  { label: "Payout destination", val: "Your PayPal balance" },
                   {
-                    label: "⚡ Instant payout",
-                    val: "~30 min · PayPal processing",
+                    label: "Instant Transfer",
+                    val: "PayPal fee: 1.75% personal / 1.50% business",
                   },
-                  { label: "We charge you", val: "Nothing extra. Ever." },
+                  { label: "Standard transfer", val: "Free" },
                 ].map(row => (
                   <div
                     key={row.label}
@@ -1015,9 +1009,8 @@ function InstantPayoutSection() {
                 ))}
               </div>
               <p className="text-xs text-muted-foreground text-center">
-                Instant payout uses PayPal's standard processing fee. New
-                accounts have a standard verification period before first
-                payout. Give-A-Gallon keeps nothing extra.
+                Give A Gallon does not charge the Instant Transfer fee. PayPal
+                charges it only if you choose that transfer.
               </p>
             </div>
           </div>
@@ -1029,11 +1022,11 @@ function InstantPayoutSection() {
 
 function PlatformFeeSection() {
   const tiers = [
-    { value: "92%", label: "To the Activist", accent: "text-fuel" },
+    { value: "95%", label: "Credited to the activist", accent: "text-fuel" },
     { value: "5%", label: "Platform Fee", accent: "text-foreground" },
     {
-      value: "~3%",
-      label: "Payment Processing",
+      value: "PayPal",
+      label: "Checkout fee paid by Give A Gallon",
       accent: "text-muted-foreground",
     },
   ];
@@ -1073,8 +1066,9 @@ function PlatformFeeSection() {
           </div>
 
           <p className="mt-4 text-xs text-muted-foreground">
-            5% keeps the lights on. ~3% goes to payment processing (PayPal). The
-            rest goes straight to the activist.
+            5% is the platform fee. The creator is credited the remaining 95%.
+            PayPal's checkout fee is paid by Give A Gallon and is not deducted
+            from that credit.
           </p>
         </Reveal>
       </div>

@@ -1,6 +1,15 @@
 export const APP_NAME = "Give a Gallon";
 export const GALLON_PRICE = 4.25; // USD per gallon
 export const PLATFORM_FEE_PCT = 0.05; // 5% platform fee
+
+/** Matches convex/payoutMath.ts: creator credit is the donation minus the 5% fee. */
+export const CREATOR_SHARE_LABEL = "95%";
+
+export const FEE_SPLIT_COPY =
+  "Donors pay $4.25 per gallon. Give A Gallon keeps a 5% platform fee, rounded to the nearest cent, and credits the creator the remaining 95%. PayPal's checkout fee is charged to the Give A Gallon PayPal account when the payment is captured. That checkout fee is not deducted from the creator credit.";
+
+export const PAYOUT_COPY =
+  "Payouts go to your PayPal balance. Give A Gallon does not charge a fee to send that payout. If you later move the balance to a bank or card with PayPal Instant Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.50% for business accounts (minimum $0.50). Standard transfers are free. Give A Gallon does not promise a 30-minute debit-card deposit.";
 export const GALLON_PRESETS = [1, 3, 5, 10, 20];
 
 export const CATEGORIES = [

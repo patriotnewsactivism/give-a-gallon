@@ -2,7 +2,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { availablePayoutCents } from "./payoutMath";
+import { availablePayoutCents, payoutBatchOutcome } from "./payoutMath";
 
 function paypalBase(): string {
   return process.env.PAYPAL_ENV === "sandbox"
@@ -110,10 +110,14 @@ export const triggerPayout = internalAction({
     };
     const batchStatus = data.batch_header?.batch_status;
 
-    if (batchStatus === "SUCCESS" || batchStatus === "PENDING" || batchStatus === "PROCESSING") {
+    const outcome = payoutBatchOutcome(batchStatus);
+    if (outcome === "paid" || outcome === "pending") {
       return {
-        success: true,
-        message: `Payout of $${payoutAmountUSD} sent (batch: ${data.batch_header.payout_batch_id})`,
+        success: outcome === "paid",
+        message:
+          outcome === "paid"
+            ? `Payout of $${payoutAmountUSD} sent (batch: ${data.batch_header.payout_batch_id})`
+            : `Payout of $${payoutAmountUSD} is pending at PayPal (batch: ${data.batch_header.payout_batch_id})`,
         payoutAmountCents: reserved.amountCents,
       };
     }

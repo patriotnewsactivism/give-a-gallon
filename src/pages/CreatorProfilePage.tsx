@@ -580,8 +580,11 @@ function DonationForm({
   const [submitting, setSubmitting] = useState(false);
 
   const effectiveGallons = isCustom ? Number(customGallons) || 0 : gallons;
-  const totalAmount = effectiveGallons * GALLON_PRICE;
-  const platformFee = totalAmount * 0.05;
+  const amountCents = Math.round(effectiveGallons * 425);
+  const platformFeeCents = Math.round(amountCents * 0.05);
+  const totalAmount = amountCents / 100;
+  const platformFee = platformFeeCents / 100;
+  const creatorCredit = (amountCents - platformFeeCents) / 100;
 
   const handleSubmit = async () => {
     if (effectiveGallons < 1) {
@@ -697,8 +700,8 @@ function DonationForm({
             <span>−${platformFee.toFixed(2)}</span>
           </div>
           <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1 text-green-400">
-            <span>Creator receives</span>
-            <span>${(totalAmount - platformFee).toFixed(2)}</span>
+            <span>Creator credited</span>
+            <span>${creatorCredit.toFixed(2)}</span>
           </div>
         </div>
       )}

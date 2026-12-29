@@ -19,7 +19,7 @@ const CATEGORIES = [
 const FAQS = [
   {
     q: "How much is a gallon, and where does my money go?",
-    a: "One gallon of fuel is $4.25. After a 5% platform fee and ~3% PayPal processing, 92% goes directly to the creator.",
+    a: "One gallon of fuel is $4.25. Give A Gallon keeps a 5% platform fee, rounded to the nearest cent, and credits the creator the remaining 95%. PayPal's checkout fee is paid by Give A Gallon when the payment is captured. It is not deducted from the creator credit.",
   },
   {
     q: "Can I get a refund?",
@@ -27,7 +27,7 @@ const FAQS = [
   },
   {
     q: "When do creators get paid?",
-    a: "Payouts go through PayPal. Standard payouts take 1–2 business days (free); instant payouts use PayPal's standard processing fee. New accounts may have a brief verification period. Give-A-Gallon never adds fees beyond what PayPal charges.",
+    a: "Payouts go to the creator's PayPal balance. Give A Gallon does not charge a fee for that payout. If the creator later uses PayPal Instant Transfer to a bank or card, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.50% for business accounts (minimum $0.50). Standard transfers are free.",
   },
   {
     q: "Are donations tax-deductible?",

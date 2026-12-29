@@ -106,28 +106,33 @@ export function TermsOfServicePage() {
                   <td className="py-3 px-4">Deducted from donation</td>
                 </tr>
                 <tr className="border-b border-border/20">
-                  <td className="py-3 px-4">PayPal processing</td>
-                  <td className="py-3 px-4">~3%</td>
-                  <td className="py-3 px-4">Deducted from donation</td>
+                  <td className="py-3 px-4">PayPal checkout fee</td>
+                  <td className="py-3 px-4">PayPal's published rate for the payment method</td>
+                  <td className="py-3 px-4">Paid by Give A Gallon, not deducted from the creator credit</td>
                 </tr>
                 <tr className="border-b border-border/20">
                   <td className="py-3 px-4 text-foreground font-medium">
                     Net to Campaign Creator
                   </td>
                   <td className="py-3 px-4 text-foreground font-medium">
-                    ~92%
+                    95%
                   </td>
                   <td className="py-3 px-4">—</td>
                 </tr>
                 <tr className="border-b border-border/20">
-                  <td className="py-3 px-4">Standard payout</td>
-                  <td className="py-3 px-4">Free</td>
-                  <td className="py-3 px-4">1–2 business days</td>
+                  <td className="py-3 px-4">Payout to PayPal balance</td>
+                  <td className="py-3 px-4">No Give A Gallon fee</td>
+                  <td className="py-3 px-4">Sent when requested or by the daily payout job</td>
                 </tr>
                 <tr className="border-b border-border/20">
-                  <td className="py-3 px-4">⚡ Instant payout</td>
-                  <td className="py-3 px-4">~3% (PayPal processing fee)</td>
-                  <td className="py-3 px-4">Campaign Creator (at cost)</td>
+                  <td className="py-3 px-4">PayPal Instant Transfer</td>
+                  <td className="py-3 px-4">1.75% personal / 1.50% business</td>
+                  <td className="py-3 px-4">Charged by PayPal only if the creator chooses it</td>
+                </tr>
+                <tr className="border-b border-border/20">
+                  <td className="py-3 px-4">Standard transfer</td>
+                  <td className="py-3 px-4">Free</td>
+                  <td className="py-3 px-4">PayPal standard transfer</td>
                 </tr>
               </tbody>
             </table>
@@ -170,7 +175,7 @@ export function TermsOfServicePage() {
           </h3>
           <p>
             Donations are generally non-refundable. Because funds may be paid
-            out to Campaign Creators quickly (including via instant payout),
+            out to Campaign Creators' PayPal balances,
             refunds cannot be guaranteed once a donation is processed. If you
             believe a donation was made fraudulently using your payment method,
             contact us immediately at{" "}

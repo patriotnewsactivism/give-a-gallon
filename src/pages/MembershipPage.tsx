@@ -71,7 +71,7 @@ const TIERS = [
     perks: [
       "7 gallons/month across campaigns",
       "Freedom Partner badge",
-      "⚡ Instant payouts — get paid in ~30 min, not days",
+      "Payouts go to the creator's PayPal balance",
       "Direct creator updates in feed",
       "Vote on platform features",
       "Monthly transparency report",
@@ -92,7 +92,7 @@ const TIERS = [
     perks: [
       "17 gallons/month — maximum impact",
       "Impact Champion badge",
-      "⚡ Instant payouts — get paid in ~30 min, not days",
+      "Payouts go to the creator's PayPal balance",
       "Named in campaign updates",
       "Direct line to platform team",
       "Annual impact report with your name",
@@ -234,18 +234,14 @@ export function MembershipPage() {
                 For Creators & Campaigners
               </div>
               <h3 className="font-bold text-lg leading-tight mb-1">
-                Get your money in <span className="text-fuel">30 minutes.</span>{" "}
-                Not days.
+                Payouts go to your PayPal balance.
               </h3>
               <p className="text-sm text-muted-foreground">
-                Every other platform makes you wait 2–5 business days.
-                Give-A-Gallon offers instant payouts to your debit card — gas
-                when you need it most. PayPal charges a small processing fee
-                (~1.5%) for instant transfers.{" "}
-                <strong className="text-foreground">
-                  We pass it through at cost — Give-A-Gallon keeps nothing
-                  extra.
-                </strong>
+                Give A Gallon sends payouts to your PayPal balance and does not
+                charge an instant-transfer fee. If you later use PayPal Instant
+                Transfer, PayPal charges 1.75% for personal accounts (minimum
+                $0.25, maximum $25) or 1.50% for business accounts (minimum
+                $0.50). Standard transfers are free.
               </p>
             </div>
             <Link to="/signup" className="shrink-0">
@@ -414,7 +410,7 @@ export function MembershipPage() {
               },
               {
                 q: "What's the 5% platform fee?",
-                a: "Give-A-Gallon takes 5% to cover PayPal fees, server costs, and platform development. The rest goes directly to creators via PayPal Payouts.",
+                a: "Give A Gallon keeps a 5% platform fee and credits the creator the remaining 95%. PayPal checkout fees are paid by Give A Gallon and are not deducted from that credit.",
               },
             ].map(item => (
               <div
