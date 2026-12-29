@@ -41,23 +41,13 @@ export function EmbedCampaignPage() {
     );
   }
 
-  const campaignUrl = `https://www.giveagallon.org/${creator.slug}`;
-  const isSuspended =
-    "isActive" in creator && (creator as { isActive?: boolean }).isActive === false;
+  const campaignUrl = `https://www.giveagallon.org/${encodeURIComponent(creator.slug)}`;
+  const isSuspended = !creator.isActive;
   const totalGallons = creator.totalGallons ?? 0;
-  const goal = "goal" in creator ? (creator as { goal?: number }).goal : undefined;
-  const avatarUrl =
-    "avatarUrl" in creator
-      ? (creator as { avatarUrl?: string }).avatarUrl
-      : undefined;
-  const displayName =
-    ("displayName" in creator
-      ? (creator as { displayName?: string }).displayName
-      : undefined) || creator.slug;
-  const headline =
-    "headline" in creator
-      ? (creator as { headline?: string }).headline
-      : undefined;
+  const goal = creator.goal;
+  const avatarUrl = creator.avatarUrl;
+  const displayName = creator.displayName || creator.slug;
+  const headline = creator.bio;
 
   return (
     <div className="min-h-screen bg-background text-foreground p-3 flex items-center justify-center">
@@ -107,18 +97,13 @@ export function EmbedCampaignPage() {
             This campaign is not currently accepting donations.
           </div>
         ) : (
-          <a
-            href={campaignUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block"
-          >
-            <Button className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-semibold gap-1.5">
+          <Button asChild className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-semibold gap-1.5">
+            <a href={campaignUrl} target="_blank" rel="noopener noreferrer">
               <Fuel className="size-4" />
               Give a Gallon
               <ExternalLink className="size-3.5 ml-0.5" />
-            </Button>
-          </a>
+            </a>
+          </Button>
         )}
       </div>
     </div>

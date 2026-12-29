@@ -53,7 +53,7 @@ function rsEncode(data: Uint8Array, ecCount: number): Uint8Array {
   return rem;
 }
 
-function encodeQrMatrix(text: string): boolean[][] | null {
+export function encodeQrMatrix(text: string): boolean[][] | null {
   const bytes = new TextEncoder().encode(text);
   const spec = QR_VERSIONS.find((v) => bytes.length + 2 <= v.dataBytes);
   if (!spec) return null;
@@ -153,9 +153,9 @@ function encodeQrMatrix(text: string): boolean[][] | null {
   // Place data + EC bits in zigzag with Mask 0: (r + c) % 2 === 0
   let bitIdx = 0;
   const totalBits = codewords.length * 8;
+  let upward = true;
   for (let col = n - 1; col >= 1; col -= 2) {
     if (col === 6) col--;
-    const upward = ((n - 1 - col) / 2) % 2 === 0;
     for (let step = 0; step < n; step++) {
       const r = upward ? n - 1 - step : step;
       for (const c of [col, col - 1]) {
@@ -168,6 +168,7 @@ function encodeQrMatrix(text: string): boolean[][] | null {
         mat[r][c] = (r + c) % 2 === 0 ? !bit : bit;
       }
     }
+    upward = !upward;
   }
 
   // Write format info for EC-L (01) + Mask 0 (000) => 0x77C4
@@ -247,7 +248,7 @@ export function CampaignQrCode({
   );
 
   if (!matrix || !svgMarkup) {
-    return null;
+    return <p className="text-xs text-muted-foreground">This campaign link is too long for the QR code. Copy the campaign link instead.</p>;
   }
 
   const downloadSvg = () => {
@@ -261,28 +262,22 @@ export function CampaignQrCode({
   };
 
   const downloadPng = () => {
-    const img = new Image();
-    const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
-    const href = URL.createObjectURL(blob);
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const pngUrl = canvas.toDataURL("image/png");
-        const a = document.createElement("a");
-        a.href = pngUrl;
-        a.download = `${filename}.png`;
-        a.click();
-      }
-      URL.revokeObjectURL(href);
-    };
-    img.src = href;
+    const canvas = document.createElement("canvas");
+    const dim = matrix.length + 8;
+    const scale = Math.floor(512 / dim);
+    canvas.width = canvas.height = dim * scale;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111827";
+    matrix.forEach((row, r) => row.forEach((dark, c) => {
+      if (dark) ctx.fillRect((c + 4) * scale, (r + 4) * scale, scale, scale);
+    }));
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `${filename}.png`;
+    a.click();
   };
 
   const dim = matrix.length + 8;

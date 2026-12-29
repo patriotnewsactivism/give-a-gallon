@@ -17,6 +17,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { FuelGauge } from "@/components/FuelGauge";
 import { Reveal } from "@/components/Reveal";
+import { ReportCampaignButton } from "@/components/ReportCampaignButton";
 import { ShareSheet } from "@/components/ShareSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -163,14 +164,43 @@ export function CreatorProfilePage() {
   useEffect(() => {
     if (creator) {
       document.title = `${creator.displayName} needs fuel on Give-A-Gallon`;
+      const description =
+        creator.bio ||
+        `Support ${creator.displayName} by giving a gallon of fuel. Every gallon fuels the fight.`;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
-        metaDesc.setAttribute(
-          "content",
-          creator.bio ||
-            `Support ${creator.displayName} by giving a gallon of fuel. Every gallon fuels the fight.`,
-        );
+        metaDesc.setAttribute("content", description);
       }
+      const pageUrl = `https://www.giveagallon.org/${creator.slug}`;
+      const image =
+        creator.coverUrl ||
+        creator.avatarUrl ||
+        "https://www.giveagallon.org/og-image.png";
+      const tags: Array<[string, string, string]> = [
+        ["property", "og:title", document.title],
+        ["property", "og:description", description],
+        ["property", "og:url", pageUrl],
+        ["property", "og:image", image],
+        ["name", "twitter:title", document.title],
+        ["name", "twitter:description", description],
+        ["name", "twitter:image", image],
+      ];
+      for (const [attr, key, content] of tags) {
+        let el = document.querySelector(`meta[${attr}="${key}"]`);
+        if (!el) {
+          el = document.createElement("meta");
+          el.setAttribute(attr, key);
+          document.head.appendChild(el);
+        }
+        el.setAttribute("content", content);
+      }
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute("href", pageUrl);
     }
   }, [creator]);
 
@@ -272,6 +302,10 @@ export function CreatorProfilePage() {
                       status={creator.verificationStatus}
                       note={creator.verificationNote}
                     />
+                    <span className="text-xs text-muted-foreground">
+                      Organized by {creator.displayName}. Funds go to the
+                      campaign organizer.
+                    </span>
                     <UrgencyBadge urgency={creator.urgency} />
                     {creator.verificationStatus === "organization" && (
                       <Button
@@ -489,6 +523,14 @@ export function CreatorProfilePage() {
               />
             </Reveal>
 
+            {/* Report campaign */}
+            <Reveal>
+              <ReportCampaignButton
+                creatorId={creator._id}
+                creatorName={creator.displayName}
+              />
+            </Reveal>
+
             {/* Donor wall */}
             <Reveal>
               <h2
@@ -580,8 +622,10 @@ function DonationForm({
   const [submitting, setSubmitting] = useState(false);
 
   const effectiveGallons = isCustom ? Number(customGallons) || 0 : gallons;
-  const totalAmount = effectiveGallons * GALLON_PRICE;
-  const platformFee = totalAmount * 0.05;
+  const amountCents = Math.round(effectiveGallons * 425);
+  const platformFeeCents = Math.round(amountCents * 0.05);
+  const totalAmount = amountCents / 100;
+  const platformFee = platformFeeCents / 100;
 
   const handleSubmit = async () => {
     if (effectiveGallons < 1) {
@@ -696,10 +740,18 @@ function DonationForm({
             <span>Platform fee (5%)</span>
             <span>−${platformFee.toFixed(2)}</span>
           </div>
-          <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1 text-green-400">
-            <span>Creator receives</span>
-            <span>${(totalAmount - platformFee).toFixed(2)}</span>
+          <div className="flex justify-between text-muted-foreground/70">
+            <span>PayPal checkout fee</span>
+            <span>Actual fee at capture</span>
           </div>
+          <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1 text-green-400">
+            <span>Creator credited</span>
+            <span>After 5% and the actual PayPal fee</span>
+          </div>
+          <p className="text-muted-foreground/70">
+            A $0.25 PayPal Payouts fee is deducted once when the creator is
+            paid, not from this checkout.
+          </p>
         </div>
       )}
 

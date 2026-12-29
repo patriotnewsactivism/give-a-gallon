@@ -6,7 +6,6 @@ import { Separator } from "./ui/separator";
 
 const TEST_USER = {
   email: "agent-9c1e22cf@test.local",
-  password: "a3VyS59UJ66Y4G7f2sPQ41J832bebuqh",
   name: "Test Agent",
 } as const;
 
@@ -16,8 +15,9 @@ export function TestUserLoginSection() {
   const [error, setError] = useState("");
 
   const isPreview = import.meta.env.VITE_IS_PREVIEW === "true";
+  const testPassword = import.meta.env.VITE_TEST_USER_PASSWORD;
 
-  if (!isPreview) {
+  if (!isPreview || !testPassword) {
     return null;
   }
 
@@ -27,7 +27,7 @@ export function TestUserLoginSection() {
 
     const formData = new FormData();
     formData.set("email", TEST_USER.email);
-    formData.set("password", TEST_USER.password);
+    formData.set("password", testPassword);
     formData.set("flow", "signIn");
 
     try {
