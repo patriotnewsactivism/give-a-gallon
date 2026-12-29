@@ -163,14 +163,43 @@ export function CreatorProfilePage() {
   useEffect(() => {
     if (creator) {
       document.title = `${creator.displayName} needs fuel on Give-A-Gallon`;
+      const description =
+        creator.bio ||
+        `Support ${creator.displayName} by giving a gallon of fuel. Every gallon fuels the fight.`;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
-        metaDesc.setAttribute(
-          "content",
-          creator.bio ||
-            `Support ${creator.displayName} by giving a gallon of fuel. Every gallon fuels the fight.`,
-        );
+        metaDesc.setAttribute("content", description);
       }
+      const pageUrl = `https://www.giveagallon.org/${creator.slug}`;
+      const image =
+        creator.coverUrl ||
+        creator.avatarUrl ||
+        "https://www.giveagallon.org/og-image.png";
+      const tags: Array<[string, string, string]> = [
+        ["property", "og:title", document.title],
+        ["property", "og:description", description],
+        ["property", "og:url", pageUrl],
+        ["property", "og:image", image],
+        ["name", "twitter:title", document.title],
+        ["name", "twitter:description", description],
+        ["name", "twitter:image", image],
+      ];
+      for (const [attr, key, content] of tags) {
+        let el = document.querySelector(`meta[${attr}="${key}"]`);
+        if (!el) {
+          el = document.createElement("meta");
+          el.setAttribute(attr, key);
+          document.head.appendChild(el);
+        }
+        el.setAttribute("content", content);
+      }
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute("href", pageUrl);
     }
   }, [creator]);
 
