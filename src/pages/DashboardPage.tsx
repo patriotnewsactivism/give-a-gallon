@@ -626,13 +626,10 @@ function PayoutPanel({ creator }: { creator: any }) {
           {canPayout && (
             <span className="text-foreground/70">
               {" "}
-              Stripe charges{" "}
-              <strong>${(instantFeeCents / 100).toFixed(2)}</strong> to process
-              instantly — you receive{" "}
-              <strong className="text-fuel">
-                ${(instantNetCents / 100).toFixed(2)}
-              </strong>
-              . We keep nothing.
+              Payouts go to your PayPal balance. Give A Gallon does not charge
+              a fee. If you later use PayPal Instant Transfer, PayPal charges
+              1.75% for personal accounts or 1.50% for business accounts.
+              Standard transfers are free.
             </span>
           )}
         </p>
@@ -698,9 +695,8 @@ function PayoutPanel({ creator }: { creator: any }) {
           {payoutResult.method === "instant" ? (
             <>
               ⚡ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
-              on its way — ~30 min to your card. (Stripe processing fee: $
-              {(payoutResult.feeCents / 100).toFixed(2)} — passed through at
-              cost)
+              sent to your PayPal balance. Give A Gallon does not charge an
+              Instant Transfer fee.
             </>
           ) : (
             <>

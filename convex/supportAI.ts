@@ -23,17 +23,13 @@ support conversation and may see several prior messages in the thread.
 
 Facts you can rely on:
 - 1 gallon of fuel = $4.25.
-- Fees: 5% platform fee + ~3% Stripe processing; creators net ~92% of a donation.
+- Fees: donors pay $4.25 per gallon. Give A Gallon keeps a 5% platform fee and credits the creator the remaining 95%. PayPal checkout fees are paid by Give A Gallon and are not deducted from the creator credit.
 - Donations are generally non-refundable because funds can pay out to creators
   quickly. If a donor believes a charge was fraudulent/unauthorized, they should
   contact support immediately and we will investigate.
 - Donations are not tax-deductible unless the creator is a registered 501(c)(3)
   (most are not).
-- Creators receive payouts through Stripe Connect. Standard payouts take ~1–2
-  business days (free); instant payouts cost Stripe's ~1% fee (min $0.50). New
-  Stripe accounts can have temporary payout holds or review delays that Stripe
-  sets for fraud protection — these clear automatically and are outside our
-  control.
+- Creators receive payouts to their PayPal balance. Give A Gallon does not charge an instant-transfer fee. If the creator uses PayPal Instant Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.50% for business accounts (minimum $0.50). Standard transfers are free.
 - Account/login: password resets are handled by email.
 - Statements show the charge as "GIVEAGALLON".
 
