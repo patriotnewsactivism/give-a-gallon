@@ -1,8 +1,6 @@
-export const GALLON_PRICE_CENTS = 425; // $4.25 per gallon
-export const PLATFORM_FEE_PERCENTAGE = 0.05;
+export const GALLON_PRICE_CENTS = 425; // $4.25
+export const PLATFORM_FEE_PCT = 0.05;
 
-// Keep this list aligned with src/lib/constants.ts. Some frontend pages import
-// shared campaign metadata from the Convex constants module.
 export const CATEGORIES = [
   {
     id: "fuel-assistance",
@@ -69,34 +67,41 @@ export const CATEGORIES = [
 export const VERIFICATION_TIERS = {
   unverified: {
     label: "Unverified",
-    rank: 0,
-    badge: "New Activist",
-    color: "text-gray-400",
+    color: "text-muted-foreground",
+    bg: "bg-muted/40",
+    badge: "●",
   },
   community: {
-    label: "Community",
-    rank: 1,
-    badge: "✦ Community Tier",
-    color: "text-emerald-400",
+    label: "Community Verified",
+    color: "text-blue-400",
+    bg: "bg-blue-500/10",
+    badge: "✓",
   },
   journalist: {
-    label: "Journalist",
-    rank: 2,
-    badge: "✦ Journalist",
-    color: "text-blue-400",
+    label: "Journalist Verified",
+    color: "text-violet-400",
+    bg: "bg-violet-500/10",
+    badge: "✓✓",
   },
   organization: {
-    label: "Organization",
-    rank: 3,
-    badge: "✦ Organization",
-    color: "text-purple-400",
+    label: "Organization Verified",
+    color: "text-amber-400",
+    bg: "bg-amber-500/10",
+    badge: "⬡",
   },
-  platform_verified: {
+  platform: {
     label: "Platform Verified",
-    rank: 4,
-    badge: "✦ Platform Verified",
     color: "text-fuel",
+    bg: "bg-fuel/10",
+    badge: "✦",
   },
 } as const;
 
-export type VerificationTierKey = keyof typeof VERIFICATION_TIERS;
+export const URGENCY_LEVELS = {
+  low: { label: "Ongoing", color: "text-muted-foreground" },
+  medium: { label: "Active", color: "text-blue-400" },
+  high: { label: "Urgent", color: "text-amber-400" },
+  emergency: { label: "Emergency", color: "text-red-400" },
+} as const;
+
+export const APP_NAME = "Give-A-Gallon";

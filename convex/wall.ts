@@ -13,11 +13,15 @@ export const listForCreator = query({
     const creator = await ctx.db.get(creatorId);
     const isOwner = !!viewerId && !!creator && creator.userId === viewerId;
 
+    const pageSize =
+      limit === undefined || !Number.isFinite(limit)
+        ? 100
+        : Math.min(100, Math.max(1, Math.floor(limit)));
     const posts = await ctx.db
       .query("wallPosts")
       .withIndex("by_creator", (q) => q.eq("creatorId", creatorId))
       .order("desc")
-      .take(limit ?? 100);
+      .take(pageSize);
 
     return posts.map((p) => ({
       _id: p._id,

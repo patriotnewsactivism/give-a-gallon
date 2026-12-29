@@ -46,7 +46,7 @@ export function WallSection({
     if (!body.trim()) return;
     setSending(true);
     try {
-      await post({ creatorId, body, isAnonymous });
+      await post({ creatorId, body, ...(isAnonymous ? { isAnonymous: true } : {}) });
       setBody("");
       toast.success("Message posted");
     } catch (err: unknown) {
@@ -124,11 +124,11 @@ export function WallSection({
       ) : (
         <div className="space-y-3">
           {posts.map((p) => {
+            // Support the old response shape while the Convex backend rolls out.
+            const deletionInfo: { canDelete?: boolean; userId?: Id<"users"> } = p;
             const canDelete =
-              "canDelete" in p
-                ? Boolean(p.canDelete)
-                : !!me &&
-                  (("userId" in p && me._id === p.userId) || isOwner);
+              deletionInfo.canDelete ??
+              (!!me && (me._id === deletionInfo.userId || isOwner));
             return (
               <div
                 key={p._id}
