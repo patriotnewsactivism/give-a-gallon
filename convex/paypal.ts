@@ -2,21 +2,15 @@
 // Give a Gallon — PayPal Checkout actions (Node.js runtime)
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { internalAction, action } from "./_generated/server";
-import {
-  assertCapturedPayment,
-  isWholeGallonCount,
-} from "./paypalMoney";
+import { action, internalAction } from "./_generated/server";
+import { paypalBase } from "./paypalEnv";
+import { assertCapturedPayment, isWholeGallonCount } from "./paypalMoney";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const secret = process.env.PAYPAL_SECRET;
   if (!clientId || !secret) throw new Error("PayPal not configured");
-  const base =
-    process.env.PAYPAL_ENV === "sandbox"
-      ? "https://api-m.sandbox.paypal.com"
-      : "https://api-m.paypal.com";
-  const res = await fetch(`${base}/v1/oauth2/token`, {
+  const res = await fetch(`${paypalBase()}/v1/oauth2/token`, {
     method: "POST",
     headers: {
       Authorization: `Basic ${Buffer.from(`${clientId}:${secret}`).toString("base64")}`,
@@ -28,17 +22,12 @@ async function getPayPalToken(): Promise<string> {
   return ((await res.json()) as { access_token: string }).access_token;
 }
 
-function paypalBase(): string {
-  return process.env.PAYPAL_ENV === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
-}
-
 type PayPalCapture = {
   id?: string;
   status?: string;
   custom_id?: string;
   amount?: { currency_code?: string; value?: string };
+  seller_receivable_breakdown?: { paypal_fee?: { value?: string } };
 };
 
 async function readCapture(
@@ -99,6 +88,7 @@ async function creditCapturedDonation(
     donationId: donation._id,
     paypalCaptureId: captureId,
     capturedAmountCents: donation.amountCents,
+    paypalFeeValue: capture.seller_receivable_breakdown?.paypal_fee?.value,
   });
 }
 
@@ -249,7 +239,10 @@ export const captureOrder = action({
 
 export const handleWebhook = internalAction({
   args: { payload: v.string(), headers: v.string() },
-  handler: async (ctx, { payload, headers }): Promise<{ received: boolean }> => {
+  handler: async (
+    ctx,
+    { payload, headers },
+  ): Promise<{ received: boolean }> => {
     const parsedHeaders = JSON.parse(headers) as Record<string, string>;
 
     const transmissionId = parsedHeaders["paypal-transmission-id"];

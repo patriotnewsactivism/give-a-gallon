@@ -23,13 +23,14 @@ support conversation and may see several prior messages in the thread.
 
 Facts you can rely on:
 - 1 gallon of fuel = $4.25.
-- Fees: donors pay $4.25 per gallon. Give A Gallon keeps a 5% platform fee and credits the creator the remaining 95%. PayPal checkout fees are paid by Give A Gallon and are not deducted from the creator credit.
+- Fees: creator credit = donation - 5% platform fee rounded to the nearest cent - the actual PayPal checkout fee. A $0.25 PayPal Payouts fee is deducted once per payout. Using the published rate 3.49% + $0.49, a $4.25 gallon credits about $3.40 and pays out about $3.15 if paid alone. Larger gifts and batched payouts keep a larger share. Actual checkout fees vary.
 - Donations are generally non-refundable because funds can pay out to creators
   quickly. If a donor believes a charge was fraudulent/unauthorized, they should
   contact support immediately and we will investigate.
 - Donations are not tax-deductible unless the creator is a registered 501(c)(3)
   (most are not).
-- Creators receive payouts to their PayPal balance. Give A Gallon does not charge an instant-transfer fee. If the creator uses PayPal Instant Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.50% for business accounts (minimum $0.50). Standard transfers are free.
+- Payouts go to the creator PayPal balance after a $0.25 PayPal Payouts fee for that payout. Instant Transfer fees are charged by PayPal from the creator balance: 1.75% personal (minimum $0.25, maximum $25) or 1.50% business (minimum $0.50). Give A Gallon does not charge Instant Transfer fees. Standard transfers are free.
+- Payout timing: a completed donation is available for payout as soon as PayPal capture completes. There is no multi-day clearing hold. Payouts unlock once you're verified. After that, you can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits the recipient's PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed.
 - Account/login: password resets are handled by email.
 - Statements show the charge as "GIVEAGALLON".
 

@@ -60,6 +60,7 @@ const schema = defineSchema({
     isFeatured: v.optional(v.boolean()),
     featuredNote: v.optional(v.string()),
     networkSource: v.optional(v.string()),
+    creatorCreditCents: v.optional(v.number()),
     // Referral
     referralCode: v.optional(v.string()),
     referralCount: v.optional(v.number()),
@@ -105,6 +106,9 @@ const schema = defineSchema({
     gallons: v.number(),
     amountCents: v.number(),
     platformFeeCents: v.number(),
+    paypalFeeCents: v.optional(v.number()),
+    creatorCreditCents: v.optional(v.number()),
+    feeReviewRequired: v.optional(v.boolean()),
     message: v.optional(v.string()),
     isAnonymous: v.boolean(),
     status: v.union(
@@ -118,6 +122,8 @@ const schema = defineSchema({
     // Referral tracking
     referralCode: v.optional(v.string()),
     referredByCreatorId: v.optional(v.id("creators")),
+    isMatchedDonation: v.optional(v.boolean()),
+    matchedFromDonationId: v.optional(v.id("donations")),
     createdAt: v.number(),
   })
     .index("by_stripeSession", ["stripeSessionId"])
@@ -322,6 +328,24 @@ const schema = defineSchema({
   })
     .index("by_creator", ["creatorId"])
     .index("by_timestamp", ["timestamp"]),
+
+  // One reserved payout. Stays pending until PayPal reports a final status.
+  payoutAttempts: defineTable({
+    creatorId: v.id("creators"),
+    senderBatchId: v.string(),
+    paypalBatchId: v.optional(v.string()),
+    reservedCents: v.number(),
+    sendCents: v.number(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("paid"),
+      v.literal("failed"),
+    ),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_creator_status", ["creatorId", "status"])
+    .index("by_sender", ["senderBatchId"]),
 });
 
 export default schema;
