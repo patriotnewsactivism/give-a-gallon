@@ -5,6 +5,7 @@
  * match campaign, a matching contribution is automatically added.
  */
 
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
 import { GALLON_PRICE_CENTS } from "./constants";
@@ -21,6 +22,12 @@ export const createMatchCampaign = mutation({
     endsAt: v.number(),           // timestamp
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const creator = await ctx.db.get(args.creatorId);
+    if (!creator || creator.userId !== userId) {
+      throw new Error("Only the campaign owner can create a match");
+    }
     const now = Date.now();
     if (args.startsAt >= args.endsAt) throw new Error("start must be before end");
     if (args.matchRatio < 1 || args.matchRatio > 10) throw new Error("matchRatio must be 1-10");
@@ -161,6 +168,14 @@ export const applyMatch = internalMutation({
 export const deactivateCampaign = mutation({
   args: { campaignId: v.id("matchCampaigns") },
   handler: async (ctx, { campaignId }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const campaign = await ctx.db.get(campaignId);
+    if (!campaign) throw new Error("Match campaign not found");
+    const creator = await ctx.db.get(campaign.creatorId);
+    if (!creator || creator.userId !== userId) {
+      throw new Error("Only the campaign owner can deactivate a match");
+    }
     await ctx.db.patch(campaignId, { isActive: false });
   },
 });
