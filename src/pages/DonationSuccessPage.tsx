@@ -116,8 +116,8 @@ export function DonationSuccessPage() {
               Welcome to the Movement!
             </h1>
             <p className="text-muted-foreground mb-8 text-base">
-              Your membership is active. A confirmation email is on its way.
-              Every month your gallons flow to the people doing the work.
+              You returned from PayPal membership checkout. If you have
+              questions, email support@giveagallon.org.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
@@ -165,7 +165,8 @@ export function DonationSuccessPage() {
       <div className="min-h-screen flex items-center justify-center p-4 text-center">
         <div>
           <p className="text-muted-foreground mb-4">
-            No session found. If you were charged, your donation went through.
+            No session found. If you were charged, email support@giveagallon.org
+            for help.
           </p>
           <a href="/explore" className="text-fuel underline">
             Back to campaigns
@@ -234,9 +235,9 @@ export function DonationSuccessPage() {
               >
                 {creator.displayName}
               </Link>{" "}
-              — that's{" "}
+              — an estimated{" "}
               <span className="font-semibold">
-                ≈{Math.round(donation.gallons * 30)} miles
+                {Math.round(donation.gallons * 30)} miles
               </span>{" "}
               of road.
             </p>
@@ -261,11 +262,17 @@ export function DonationSuccessPage() {
               What happens next
             </p>
             {[
-              { icon: "⛽", text: "Creator receives your gallons immediately" },
-              { icon: "📍", text: "They'll post an update showing the impact" },
+              {
+                icon: "⛽",
+                text: "Your contribution was recorded for this campaign. Payout to the creator depends on the payout schedule and any review.",
+              },
+              {
+                icon: "📍",
+                text: "The creator may post an update on the campaign page.",
+              },
               {
                 icon: "✦",
-                text: "You'll see their outcome on their campaign page",
+                text: "Any update the creator posts will appear on their campaign page.",
               },
             ].map(item => (
               <div key={item.text} className="flex items-start gap-2 text-sm">

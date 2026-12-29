@@ -82,15 +82,14 @@ export function SupportPage() {
           How can we <span className="text-fuel">help?</span>
         </h1>
         <p className="text-sm text-muted-foreground mb-12 max-w-xl">
-          Reach our support team any time. Most messages get an answer within
-          minutes — email us directly at{" "}
           <a
             href="mailto:support@giveagallon.org"
             className="text-fuel hover:underline"
           >
-            support@giveagallon.org
-          </a>{" "}
-          or use the form below.
+            Email support@giveagallon.org
+          </a>
+          . Some messages get an automated first reply, and our team follows up
+          on account-specific issues. You can also use the form below.
         </p>
 
         {/* FAQ */}
