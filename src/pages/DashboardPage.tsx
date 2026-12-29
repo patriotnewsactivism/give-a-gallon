@@ -8,12 +8,16 @@ import {
   ExternalLink,
   Fuel,
   Heart,
+  ImagePlus,
   Loader2,
   MessageSquare,
+  Pencil,
   Plus,
+  Trash2,
   TrendingUp,
   Users,
   Wallet,
+  X,
   Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,8 +27,10 @@ import { FuelGauge } from "@/components/FuelGauge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useUploadFile } from "@/hooks/useUploadFile";
 import { GALLON_PRICE } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
 
 export function DashboardPage() {
   const creator = useQuery(api.creators.getMine);
@@ -157,7 +163,7 @@ export function DashboardPage() {
       )}
 
       {/* Post update */}
-      <PostUpdatePanel />
+      <PostUpdatePanel creatorId={creator._id} />
 
       {/* Payout panel */}
       <PayoutPanel creator={creator} />
@@ -259,90 +265,289 @@ function SetupPrompt() {
   );
 }
 
-function PostUpdatePanel() {
+function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
   const postUpdate = useMutation(api.updates.create);
+  const editUpdate = useMutation(api.updates.update);
+  const removeUpdate = useMutation(api.updates.remove);
+  const updates = useQuery(api.updates.listForCreator, { creatorId, limit: 10 });
+  const uploadFile = useUploadFile();
+
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<Id<"updates"> | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [impactTag, setImpactTag] = useState("");
+  const [imageStorageId, setImageStorageId] = useState<Id<"_storage"> | null>(
+    null,
+  );
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [clearImage, setClearImage] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<Id<"updates"> | null>(null);
 
-  async function handlePost() {
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setBody("");
+    setImpactTag("");
+    setImageStorageId(null);
+    setImagePreview(null);
+    setClearImage(false);
+    setOpen(false);
+  }
+
+  function startEdit(u: {
+    _id: Id<"updates">;
+    title: string;
+    body: string;
+    impactTag?: string;
+    imageUrl?: string;
+  }) {
+    setEditingId(u._id);
+    setTitle(u.title);
+    setBody(u.body);
+    setImpactTag(u.impactTag ?? "");
+    setImageStorageId(null);
+    setImagePreview(u.imageUrl ?? null);
+    setClearImage(false);
+    setOpen(true);
+  }
+
+  async function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be 5 MB or smaller");
+      return;
+    }
+    setUploading(true);
+    try {
+      const storageId = await uploadFile(file);
+      setImageStorageId(storageId);
+      setImagePreview(URL.createObjectURL(file));
+      setClearImage(false);
+      toast.success("Image attached");
+    } catch {
+      toast.error("Failed to upload image");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleSubmit() {
     if (!title.trim() || !body.trim()) return;
     setSaving(true);
     try {
-      await postUpdate({
-        title: title.trim(),
-        body: body.trim(),
-        impactTag: impactTag.trim() || undefined,
-      });
-      toast.success("Update posted!");
-      setTitle("");
-      setBody("");
-      setImpactTag("");
-      setOpen(false);
-    } catch (e: any) {
-      toast.error(e.message ?? "Failed to post update");
+      if (editingId) {
+        await editUpdate({
+          id: editingId,
+          title: title.trim(),
+          body: body.trim(),
+          impactTag: impactTag.trim() || undefined,
+          imageStorageId: imageStorageId ?? undefined,
+          clearImage: clearImage || undefined,
+        });
+        toast.success("Update saved!");
+      } else {
+        await postUpdate({
+          title: title.trim(),
+          body: body.trim(),
+          impactTag: impactTag.trim() || undefined,
+          imageStorageId: imageStorageId ?? undefined,
+        });
+        toast.success("Update posted!");
+      }
+      resetForm();
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Failed to save update";
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   }
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="w-full flex items-center gap-2 p-4 rounded-xl border border-dashed border-border/50 text-muted-foreground hover:border-fuel/40 hover:text-foreground hover:bg-fuel/[0.02] transition-all text-sm"
-      >
-        <Plus className="size-4 text-fuel" />
-        Post a campaign update…
-      </button>
-    );
+  async function handleDelete(id: Id<"updates">) {
+    if (!confirm("Delete this campaign update? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      await removeUpdate({ id });
+      toast.success("Update deleted");
+      if (editingId === id) resetForm();
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Failed to delete update";
+      toast.error(msg);
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
-    <div className="p-5 rounded-xl border border-fuel/20 bg-card/50 space-y-3">
-      <h3 className="font-semibold text-sm flex items-center gap-2">
-        <Plus className="size-4 text-fuel" /> New Update
-      </h3>
-      <Input
-        placeholder="Update title (e.g. 'Records filed!')"
-        value={title}
-        onChange={e => setTitle(e.target.value)}
-        className="bg-background border-border/50 text-sm"
-      />
-      <Textarea
-        placeholder="Tell supporters what happened. Be specific — what did the fuel make possible?"
-        value={body}
-        onChange={e => setBody(e.target.value)}
-        rows={3}
-        className="bg-background border-border/50 text-sm resize-none"
-      />
-      <Input
-        placeholder="Impact tag (optional — e.g. 'Records request filed', 'Case won')"
-        value={impactTag}
-        onChange={e => setImpactTag(e.target.value)}
-        className="bg-background border-border/50 text-sm"
-      />
-      <div className="flex gap-2">
-        <Button
-          size="sm"
-          className="bg-fuel text-fuel-foreground hover:bg-fuel/90"
-          onClick={handlePost}
-          disabled={saving || !title.trim() || !body.trim()}
+    <div className="space-y-3">
+      {!open ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="w-full flex items-center gap-2 p-4 rounded-xl border border-dashed border-border/50 text-muted-foreground hover:border-fuel/40 hover:text-foreground hover:bg-fuel/[0.02] transition-all text-sm"
         >
-          {saving ? (
-            <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-          ) : (
-            <Plus className="size-3.5 mr-1.5" />
-          )}
-          Post Update
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
-          Cancel
-        </Button>
-      </div>
+          <Plus className="size-4 text-fuel" />
+          Post a campaign update…
+        </button>
+      ) : (
+        <div className="p-5 rounded-xl border border-fuel/20 bg-card/50 space-y-3">
+          <h3 className="font-semibold text-sm flex items-center gap-2">
+            {editingId ? (
+              <Pencil className="size-4 text-fuel" />
+            ) : (
+              <Plus className="size-4 text-fuel" />
+            )}
+            {editingId ? "Edit Update" : "New Update"}
+          </h3>
+          <Input
+            placeholder="Update title (e.g. 'Records filed!')"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="bg-background border-border/50 text-sm"
+          />
+          <Textarea
+            placeholder="Tell supporters what happened. Be specific — what did the fuel make possible?"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={3}
+            className="bg-background border-border/50 text-sm resize-none"
+          />
+          <Input
+            placeholder="Impact tag (optional — e.g. 'Records request filed', 'Case won')"
+            value={impactTag}
+            onChange={(e) => setImpactTag(e.target.value)}
+            className="bg-background border-border/50 text-sm"
+          />
+          <div className="space-y-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border/50 bg-background px-3 py-1.5 text-xs text-muted-foreground hover:border-fuel/40 hover:text-foreground transition-colors">
+              {uploading ? (
+                <Loader2 className="size-3.5 animate-spin text-fuel" />
+              ) : (
+                <ImagePlus className="size-3.5 text-fuel" />
+              )}
+              {uploading
+                ? "Uploading photo…"
+                : imagePreview
+                  ? "Replace photo"
+                  : "Attach photo or receipt (optional)"}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageSelect}
+                disabled={uploading}
+              />
+            </label>
+            {imagePreview && (
+              <div className="relative inline-block">
+                <img
+                  src={imagePreview}
+                  alt="Update attachment preview"
+                  className="max-h-36 rounded-lg border border-border/50 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageStorageId(null);
+                    setImagePreview(null);
+                    setClearImage(true);
+                  }}
+                  aria-label="Remove attached image"
+                  className="absolute -top-2 -right-2 rounded-full bg-background border border-border p-1 text-muted-foreground hover:text-destructive"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              className="bg-fuel text-fuel-foreground hover:bg-fuel/90"
+              onClick={handleSubmit}
+              disabled={saving || uploading || !title.trim() || !body.trim()}
+            >
+              {saving ? (
+                <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+              ) : (
+                <Plus className="size-3.5 mr-1.5" />
+              )}
+              {editingId ? "Save Changes" : "Post Update"}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={resetForm}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {updates && updates.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Recent Updates ({updates.length})
+          </div>
+          {updates.map((u) => (
+            <div
+              key={u._id}
+              className="rounded-xl border border-border/40 bg-card/30 p-3 flex items-start justify-between gap-3"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-semibold truncate">
+                    {u.title}
+                  </span>
+                  {u.impactTag && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-fuel/10 text-fuel">
+                      {u.impactTag}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                  {u.body}
+                </p>
+                {u.imageUrl && (
+                  <img
+                    src={u.imageUrl}
+                    alt={u.title}
+                    className="mt-2 max-h-24 rounded-md border border-border/40 object-cover"
+                  />
+                )}
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => startEdit(u)}
+                  aria-label="Edit update"
+                  className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                >
+                  <Pencil className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(u._id)}
+                  disabled={deletingId === u._id}
+                  aria-label="Delete update"
+                  className="rounded p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                >
+                  {deletingId === u._id ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="size-3.5" />
+                  )}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
