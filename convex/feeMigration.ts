@@ -9,12 +9,7 @@ import {
   planDonation,
   reportCreators,
 } from "./feeMigrationMath";
-
-function paypalBase(): string {
-  return process.env.PAYPAL_ENV === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
-}
+import { paypalBase } from "./paypalEnv";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
