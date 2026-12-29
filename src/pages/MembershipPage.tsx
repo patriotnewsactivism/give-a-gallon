@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
+import { FEE_COPY } from "@/content/fees";
 import { api } from "../../convex/_generated/api";
 
 const TIERS = [
@@ -33,11 +34,7 @@ const TIERS = [
     bgClass: "bg-card/40",
     buttonVariant: "outline" as const,
     buttonClass: "border-border/50 text-foreground hover:border-fuel/50",
-    perks: [
-      "1 gallon/month to any campaign",
-      "Supporter badge on donor wall",
-      "Monthly impact digest",
-    ],
+    perks: ["Supporter badge on donor wall", "Monthly impact digest"],
   },
   {
     id: "community-builder",
@@ -51,7 +48,6 @@ const TIERS = [
     buttonVariant: "outline" as const,
     buttonClass: "border-blue-500/40 text-blue-400 hover:bg-blue-500/10",
     perks: [
-      "3 gallons/month to split across campaigns",
       "Community Builder badge",
       "Weekly impact updates",
       "Early access to new campaigns",
@@ -70,7 +66,6 @@ const TIERS = [
     buttonClass: "bg-fuel text-fuel-foreground hover:bg-fuel/90",
     badge: "Most Popular",
     perks: [
-      "7 gallons/month across campaigns",
       "Freedom Partner badge",
       "Direct creator updates in feed",
       "Vote on platform features",
@@ -90,7 +85,6 @@ const TIERS = [
     buttonClass: "border-amber-500/40 text-amber-400 hover:bg-amber-500/10",
     badge: "Top Tier",
     perks: [
-      "17 gallons/month — maximum impact",
       "Impact Champion badge",
       "Named in campaign updates",
       "Direct line to platform team",
@@ -165,7 +159,7 @@ export function MembershipPage() {
                 <strong className="text-fuel">
                   {stats.totalGallonsPerMonth.toLocaleString()}
                 </strong>{" "}
-                gal/month flowing
+                gal/month in recorded memberships
               </span>
             </div>
           )}
@@ -258,7 +252,8 @@ export function MembershipPage() {
               </h3>
               <p className="text-sm text-muted-foreground">
                 Start receiving direct one-time fuel donations from supporters
-                via PayPal while monthly memberships are being finalized.
+                via PayPal while monthly memberships are being finalized.{" "}
+                {FEE_COPY.short}
               </p>
             </div>
             <Link to="/signup" className="shrink-0">
@@ -319,7 +314,7 @@ export function MembershipPage() {
                   </div>
 
                   <ul className="space-y-2 mb-5 flex-1">
-                    {tier.perks.map((perk) => (
+                    {tier.perks.map(perk => (
                       <li key={perk} className="flex items-start gap-2 text-sm">
                         <CheckCircle2
                           className={`size-3.5 mt-0.5 shrink-0 ${tier.color}`}
@@ -369,7 +364,7 @@ export function MembershipPage() {
                 {
                   icon: Zap,
                   title: "Predictable fuel",
-                  desc: "Creators know what's coming. Predictable funding means they can plan investigations, file records requests, and commit to long-term campaigns.",
+                  desc: "Memberships are planned as monthly contributions. No automatic distribution to campaigns is available yet.",
                 },
                 {
                   icon: Shield,
@@ -381,7 +376,7 @@ export function MembershipPage() {
                   title: "Compounds impact",
                   desc: "$15/month is $180/year — enough to fund a FOIA request, a week of travel, or dozens of miles for a family in crisis.",
                 },
-              ].map((item) => {
+              ].map(item => {
                 const Icon = item.icon;
                 return (
                   <div key={item.title} className="text-center">
@@ -399,6 +394,28 @@ export function MembershipPage() {
           </div>
         </Reveal>
 
+        {/* Membership fees */}
+        <Reveal className="mt-10">
+          <section
+            aria-labelledby="fees-heading"
+            className="rounded-2xl border border-border/50 bg-card/50 p-5 text-base leading-relaxed text-foreground sm:p-8"
+          >
+            <h2
+              id="fees-heading"
+              className="mb-4 text-2xl font-bold"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Fees and payouts
+            </h2>
+            <p className="mb-4 font-semibold">{FEE_COPY.short}</p>
+            <ul className="list-disc space-y-2 pl-5">
+              {[...FEE_COPY.breakdown, ...FEE_COPY.examples].map(line => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
+
         {/* FAQ */}
         <Reveal className="mt-10">
           <div className="space-y-4">
@@ -411,14 +428,22 @@ export function MembershipPage() {
                 a: "We're finishing recurring PayPal webhook verification, receipts, and transparent creator allocation before accepting paid memberships. Until then, you can support any creator directly with a one-time donation on the Explore page.",
               },
               {
-                q: "Can I cancel anytime once memberships launch?",
-                a: "Yes — you will be able to cancel anytime from this page or your My Impact dashboard. You keep access through the end of your billing period, then it stops.",
+                q: "How do I cancel an existing membership?",
+                a: "If your active membership appears on this page, use Cancel Membership here. Canceling stops the recurring PayPal subscription. There is no cancel option on the dashboard. If your membership does not appear here, contact support@giveagallon.org.",
+              },
+              {
+                q: "Where do monthly membership payments go?",
+                a: "Paid memberships are not currently available. There is no way to choose a campaign or split membership payments across campaigns, and membership payments are not automatically distributed to campaigns. To support a specific campaign, make a one-time contribution directly to that campaign.",
+              },
+              {
+                q: "What fees apply?",
+                a: FEE_COPY.short,
               },
               {
                 q: "How do I get help with a donation or membership?",
                 a: "Reach our team anytime at support@giveagallon.org and we'll take care of you.",
               },
-            ].map((item) => (
+            ].map(item => (
               <div
                 key={item.q}
                 className="rounded-xl border border-border/40 bg-card/30 p-5"

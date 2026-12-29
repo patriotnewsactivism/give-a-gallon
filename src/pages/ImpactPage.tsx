@@ -9,10 +9,10 @@ import {
   Heart,
   Shield,
   TrendingUp,
-  Users,
 } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Reveal } from "@/components/Reveal";
+import { FEE_COPY } from "@/content/fees";
 import { api } from "../../convex/_generated/api";
 import { CATEGORIES } from "../../convex/constants";
 
@@ -68,8 +68,6 @@ export function ImpactPage() {
   const gallons = stats?.totalGallons ?? 0;
   const campaigns = stats?.totalCampaigns ?? 0;
   const successful = stats?.successfulCampaigns ?? 0;
-  const successRate =
-    campaigns > 0 ? Math.round((successful / campaigns) * 100) : 0;
 
   if (isLoading) {
     return (
@@ -112,15 +110,15 @@ export function ImpactPage() {
             THE <span className="text-fuel">IMPACT</span> DASHBOARD
           </h1>
           <p className="text-muted-foreground max-w-lg mx-auto">
-            Every number here is a real person who got somewhere they needed to
-            be. We publish everything — donations, fees, outcomes.
+            These figures are platform totals. Miles are estimates. Outcomes are
+            not independently verified.
           </p>
         </Reveal>
 
         {/* Primary stats grid */}
         {!stats ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-12">
-            {[1, 2, 3, 4, 5, 6].map(i => (
+            {[1, 2, 3, 4, 5].map(i => (
               <div
                 key={i}
                 className="h-32 rounded-2xl bg-card/30 animate-pulse border border-border/30"
@@ -133,7 +131,7 @@ export function ImpactPage() {
               icon={Droplets}
               value={gallons}
               label="Gallons Funded"
-              sub={`≈ ${Math.round(gallons * 30)} miles of travel`}
+              sub={`Estimated ${Math.round(gallons * 30).toLocaleString("en-US")} miles (assumes 30 miles per gallon funded)`}
               accent
             />
             <StatTile
@@ -142,18 +140,12 @@ export function ImpactPage() {
               label="Total Raised ($)"
               sub="Across all campaigns"
             />
-            <StatTile
-              icon={Users}
-              value={stats.totalDonors}
-              label="Unique Donors"
-              sub="People who fueled someone"
-            />
             <StatTile icon={Fuel} value={campaigns} label="Active Campaigns" />
             <StatTile
               icon={CheckCircle2}
               value={successful}
               label="Funded Campaigns"
-              sub={`${successRate}% success rate`}
+              sub="Funded campaigns are campaigns that received at least one contribution."
             />
             <StatTile
               icon={TrendingUp}
@@ -183,43 +175,8 @@ export function ImpactPage() {
                 </p>
               </div>
             </div>
-            <div className="grid sm:grid-cols-3 gap-4">
-              {[
-                {
-                  pct: "~92%",
-                  label: "Goes to creators",
-                  desc: "Net after PayPal processing",
-                  color: "text-fuel",
-                },
-                {
-                  pct: "5%",
-                  label: "Platform fee",
-                  desc: "Covers operations & development",
-                  color: "text-muted-foreground",
-                },
-                {
-                  pct: "~3%",
-                  label: "PayPal processing",
-                  desc: "Card processing (via PayPal)",
-                  color: "text-muted-foreground",
-                },
-              ].map(item => (
-                <div
-                  key={item.label}
-                  className="text-center p-4 rounded-xl bg-muted/20 border border-border/30"
-                >
-                  <div
-                    className={`text-3xl font-bold mb-1 ${item.color}`}
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    {item.pct}
-                  </div>
-                  <div className="font-semibold text-sm">{item.label}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {item.desc}
-                  </div>
-                </div>
-              ))}
+            <div className="rounded-xl bg-muted/20 border border-border/30 p-4 text-sm leading-relaxed text-foreground">
+              <p className="font-semibold">{FEE_COPY.short}</p>
             </div>
           </div>
         </Reveal>
