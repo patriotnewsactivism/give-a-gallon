@@ -310,6 +310,7 @@ const schema = defineSchema({
     createdAt: v.number(),
   })
     .index("by_donation", ["donationId"])
+    .index("by_donation_status", ["donationId", "status"])
     .index("by_requester", ["requesterUserId"])
     .index("by_status", ["status"])
     .index("by_createdAt", ["createdAt"]),

@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./donorOwnership";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
@@ -14,9 +15,9 @@ async function assertAdmin(ctx: QueryCtx | MutationCtx) {
   const userId = await getAuthUserId(ctx);
   if (!userId) throw new Error("Not authenticated");
   const user = await ctx.db.get(userId);
-  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
   if (!adminEmail) throw new Error("ADMIN_EMAIL not configured");
-  if (user?.email?.toLowerCase() !== adminEmail.toLowerCase()) {
+  if (verifiedEmail(user) !== adminEmail.trim().toLowerCase()) {
     throw new Error("Not authorized");
   }
   return user!;

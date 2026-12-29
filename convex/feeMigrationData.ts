@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./donorOwnership";
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
 
@@ -86,9 +87,9 @@ export const assertAdminUser = internalQuery({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
     const user = await ctx.db.get(userId);
-    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
     if (!adminEmail) throw new Error("ADMIN_EMAIL not configured");
-    if (user?.email?.toLowerCase() !== adminEmail.toLowerCase()) {
+    if (verifiedEmail(user) !== adminEmail.trim().toLowerCase()) {
       throw new Error("Not authorized");
     }
     return true;

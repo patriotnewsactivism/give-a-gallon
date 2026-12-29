@@ -1,15 +1,17 @@
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, usePaginatedQuery } from "convex/react";
+import { useState } from "react";
+import type { Id } from "../../convex/_generated/dataModel";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "../../convex/_generated/api";
 
 export function RefundQueue() {
-  const rows = useQuery((api as any).refunds.listForAdmin);
-  const review = useMutation((api as any).refunds.review);
-  const list = Array.isArray(rows) ? rows : [];
+  const [filter, setFilter] = useState<"open" | "approved" | "denied">("open");
+  const { results: list, status, loadMore } = usePaginatedQuery(api.refunds.listForAdmin, { status: filter }, { initialNumItems: 25 });
+  const review = useMutation(api.refunds.review);
 
-  async function act(requestId: string, decision: "approved" | "denied") {
+  async function act(requestId: Id<"refundRequests">, decision: "approved" | "denied") {
     try {
       await review({ requestId, decision });
       toast.success(
@@ -33,7 +35,10 @@ export function RefundQueue() {
           does not issue a PayPal refund or change campaign totals.
         </p>
       </div>
-      {rows === undefined ? (
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter refund requests">
+        {(["open", "approved", "denied"] as const).map(value => <Button key={value} size="sm" variant={filter === value ? "default" : "outline"} aria-pressed={filter === value} onClick={() => setFilter(value)} className="capitalize">{value}</Button>)}
+      </div>
+      {status === "LoadingFirstPage" ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : list.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border/50 p-10 text-center text-sm text-muted-foreground">
@@ -41,7 +46,7 @@ export function RefundQueue() {
         </div>
       ) : (
         <div className="space-y-3">
-          {list.map((r: any) => (
+          {list.map((r) => (
             <div
               key={r._id}
               className="rounded-xl border border-border/40 bg-card/40 p-4 space-y-2"
@@ -89,6 +94,7 @@ export function RefundQueue() {
           ))}
         </div>
       )}
+      {(status === "CanLoadMore" || status === "LoadingMore") && <Button variant="outline" disabled={status === "LoadingMore"} onClick={() => loadMore(25)}>{status === "LoadingMore" ? "Loading…" : "Load more"}</Button>}
     </div>
   );
 }
