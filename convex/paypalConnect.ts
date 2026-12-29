@@ -4,6 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action } from "./_generated/server";
+import { availablePayoutCents } from "./payoutMath";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -58,7 +59,7 @@ export const getBalance = action({
     );
     if (!creator) throw new Error("Creator not found");
     const totalPaidOut = creator.payoutsCents ?? 0;
-    const netCents = Math.round(creator.totalAmountCents * 0.95) - totalPaidOut;
+    const netCents = availablePayoutCents(creator.totalAmountCents, totalPaidOut);
     return {
       availableCents: Math.max(0, netCents),
       pendingCents: 0,
@@ -80,30 +81,37 @@ export const requestPayout = action({
     if (!creator) throw new Error("Creator not found");
     if (!(creator as any).paypalEmail)
       throw new Error("No PayPal email on file — please add one in Settings.");
-    if (amountCents < 100) throw new Error("Minimum payout is $1.00");
-
-    const totalPaidOut = creator.payoutsCents ?? 0;
-    const availableCents =
-      Math.round(creator.totalAmountCents * 0.95) - totalPaidOut;
-    if (amountCents > availableCents) {
-      throw new Error("Insufficient funds available for payout.");
+    if (!Number.isInteger(amountCents) || amountCents < 100) {
+      throw new Error("Minimum payout is $1.00");
     }
 
-    const feeCents = instant
-      ? Math.min(1000, Math.max(50, Math.round(amountCents * 0.015)))
-      : 0;
-    const netCents = amountCents - feeCents;
+    // Reserve the balance before calling PayPal so two concurrent requests
+    // cannot both pass the available-balance check.
+    const reserved = await ctx.runMutation(
+      internal.paypalConnectMutations.reservePayout,
+      {
+        creatorId: creator._id,
+        amountCents,
+      },
+    );
+
+    // PayPal Payouts sends to the saved email. The dashboard "instant" flag
+    // does not change the PayPal product, so no extra instant fee is withheld.
+    const feeCents = 0;
+    const netCents = amountCents;
 
     const clientId = process.env.PAYPAL_CLIENT_ID;
     const secret = process.env.PAYPAL_SECRET;
-    const batchId = `payout_${creator._id}_${Date.now()}`;
+    const batchId = `payout_${creator._id}_${reserved.payoutsCents}`;
 
     if (!clientId || !secret) {
-      // Simulation mode for development/preview environments without PayPal configured
-      await ctx.runMutation(internal.paypalConnectMutations.recordPayout, {
-        creatorId: creator._id,
-        amountCents,
-      });
+      if (process.env.PAYPAL_ALLOW_SIMULATION !== "true") {
+        await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+          creatorId: creator._id,
+          amountCents,
+        });
+        throw new Error("PayPal not configured");
+      }
       return {
         success: true,
         payoutId: `sim_${batchId}`,
@@ -121,6 +129,7 @@ export const requestPayout = action({
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        "PayPal-Request-Id": batchId,
       },
       body: JSON.stringify({
         sender_batch_header: {
@@ -141,12 +150,13 @@ export const requestPayout = action({
       }),
     });
 
-    if (!res.ok) throw new Error(`PayPal payout error: ${await res.text()}`);
-
-    await ctx.runMutation(internal.paypalConnectMutations.recordPayout, {
-      creatorId: creator._id,
-      amountCents,
-    });
+    if (!res.ok) {
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+        creatorId: creator._id,
+        amountCents,
+      });
+      throw new Error(`PayPal payout error: ${await res.text()}`);
+    }
 
     return {
       success: true,

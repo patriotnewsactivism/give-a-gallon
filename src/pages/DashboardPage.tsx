@@ -404,9 +404,7 @@ function PayoutPanel({ creator }: { creator: any }) {
       });
       setPayoutResult(result);
       toast.success(
-        instant
-          ? `⚡ $${(result.netCents / 100).toFixed(2)} on its way — hits your card in ~30 min!`
-          : `Payout initiated — $${(result.netCents / 100).toFixed(2)} arrives in 1–2 business days.`,
+        `Payout of $${(result.netCents / 100).toFixed(2)} sent to your PayPal email. Delivery time depends on PayPal.`,
       );
       const updated = await getBalance();
       setBalance(updated);
@@ -430,8 +428,7 @@ function PayoutPanel({ creator }: { creator: any }) {
             </span>
           </div>
           <p className="text-sm font-semibold">
-            Get your money in <span className="text-fuel">~30 minutes.</span>{" "}
-            Not days.
+            Payouts go to your PayPal email after you request them.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
             Other platforms make you wait 2–5 days. We don't. Gas when you need

@@ -5,6 +5,7 @@ import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 
 import { PLATFORM_FEE_PCT } from "./constants";
+import { availablePayoutCents } from "./payoutMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -177,8 +178,10 @@ export const getEligibleCreatorsForPayout = internalQuery({
     return creators
       .filter((c) => {
         if (!c.paypalEmail || !c.isActive) return false;
-        const owed =
-          c.totalAmountCents * (1 - PLATFORM_FEE_PCT) - (c.payoutsCents ?? 0);
+        const owed = availablePayoutCents(
+          c.totalAmountCents,
+          c.payoutsCents ?? 0,
+        );
         return owed >= MIN_PAYOUT_CENTS;
       })
       .map((c) => ({
