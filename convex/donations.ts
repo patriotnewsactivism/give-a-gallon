@@ -1,4 +1,6 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
+import { ownedCompletedDonations } from "./donorOwnership";
 import { internalMutation, query } from "./_generated/server";
 
 const GALLON_PRICE_CENTS = 425; // $4.25
@@ -43,7 +45,11 @@ export const create = internalMutation({
     isAnonymous: v.boolean(),
   },
   handler: async (ctx, args) => {
-    if (!Number.isInteger(args.gallons) || args.gallons < 1 || args.gallons > 1000) {
+    if (
+      !Number.isInteger(args.gallons) ||
+      args.gallons < 1 ||
+      args.gallons > 1000
+    ) {
       throw new Error("Gallons must be a whole number between 1 and 1000");
     }
 
@@ -140,17 +146,6 @@ export const platformStats = query({
   },
 });
 
-// Get a single donation by its Stripe session ID (for success page)
-export const getByStripeSession = query({
-  args: { sessionId: v.string() },
-  handler: async (ctx, { sessionId }) => {
-    return ctx.db
-      .query("donations")
-      .withIndex("by_stripeSession", q => q.eq("stripeSessionId", sessionId))
-      .first();
-  },
-});
-
 // Get all donations by a logged-in donor (by email)
 
 export const getByPayPalOrder = query({
@@ -158,19 +153,15 @@ export const getByPayPalOrder = query({
   handler: async (ctx, { sessionId }) => {
     // sessionId is the donation record ID for PayPal flows.
     // Return only the fields the success page needs — never the full document.
-    let donation = null;
-    try {
-      donation = await ctx.db.get(sessionId as any);
-    } catch {
-      donation = null;
-    }
+    const donationId = ctx.db.normalizeId("donations", sessionId);
+    let donation = donationId ? await ctx.db.get(donationId) : null;
     if (!donation) {
       donation = await ctx.db
         .query("donations")
         .withIndex("by_stripeSession", q => q.eq("stripeSessionId", sessionId))
         .first();
     }
-    if (!donation || !("creatorId" in donation)) return null;
+    if (!donation) return null;
     return {
       _id: donation._id,
       creatorId: donation.creatorId,
@@ -184,27 +175,9 @@ export const getByPayPalOrder = query({
 export const getMyDonations = query({
   args: {},
   handler: async ctx => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return [];
-
-    const user = await ctx.db
-      .query("users")
-      .filter(q => q.eq(q.field("email"), identity.email))
-      .first();
-    if (!user) return [];
-
-    // Match donations by email
-    const donations = await ctx.db
-      .query("donations")
-      .withIndex("by_status", q => q.eq("status", "completed"))
-      .order("desc")
-      .collect();
-
-    const myDonations = donations.filter(
-      d =>
-        d.donorEmail &&
-        d.donorEmail.toLowerCase() === (identity.email ?? "").toLowerCase(),
-    );
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    const myDonations = await ownedCompletedDonations(ctx, userId);
 
     const withCreators = await Promise.all(
       myDonations.map(async d => {
@@ -225,6 +198,7 @@ export const getMyDonations = query({
           amountCents: d.amountCents,
           message: d.message,
           createdAt: d.createdAt,
+          hasReceiptEmail: !!d.donorEmail,
           creatorId: d.creatorId,
           creatorSlug: creator?.slug ?? "",
           creatorName: creator?.displayName ?? "",
@@ -248,19 +222,9 @@ export const getMyDonations = query({
 export const getMyImpactSummary = query({
   args: {},
   handler: async ctx => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return null;
-
-    const donations = await ctx.db
-      .query("donations")
-      .withIndex("by_status", q => q.eq("status", "completed"))
-      .collect();
-
-    const myDonations = donations.filter(
-      d =>
-        d.donorEmail &&
-        d.donorEmail.toLowerCase() === (identity.email ?? "").toLowerCase(),
-    );
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const myDonations = await ownedCompletedDonations(ctx, userId);
 
     const totalGallons = myDonations.reduce((sum, d) => sum + d.gallons, 0);
     const totalAmountCents = myDonations.reduce(

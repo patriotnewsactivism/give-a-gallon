@@ -4,11 +4,13 @@ import { internal } from "./_generated/api";
 import {
   internalAction,
   internalMutation,
+  internalQuery,
   mutation,
 } from "./_generated/server";
+import { canAccessDonation } from "./donorOwnership";
 
 const TAX_NOTE =
-  "Donations are tax-deductible only if the creator is a registered 501(c)(3). Most are not. Your contribution is a voluntary gift.";
+  "This receipt records your payment; it does not establish tax deductibility. Consult a qualified tax adviser if needed.";
 
 function escapeHtml(value: string) {
   return value
@@ -25,23 +27,22 @@ export const resendMyReceipt = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Sign in to resend a receipt");
     const user = await ctx.db.get(userId);
-    const email = user?.email?.trim().toLowerCase();
-    if (!email) throw new Error("Your account has no email address");
-
     const donation = await ctx.db.get(donationId);
     if (!donation || donation.status !== "completed") {
       throw new Error("Completed donation not found");
     }
-    const donorEmail = donation.donorEmail?.trim().toLowerCase();
-    const ownsByUser = donation.donorUserId === userId;
-    const ownsByEmail = !!donorEmail && donorEmail === email;
-    if (!ownsByUser && !ownsByEmail) {
+    if (!canAccessDonation(donation, userId, user)) {
       throw new Error("You can only resend a receipt for your own donation");
     }
     if (!donation.donorEmail) {
       throw new Error("This donation has no saved email for a receipt");
     }
 
+    const now = Date.now();
+    if (donation.receiptLastRequestedAt !== undefined && now - donation.receiptLastRequestedAt < 60_000) {
+      throw new Error("Please wait a minute before requesting another receipt");
+    }
+    await ctx.db.patch(donationId, { receiptLastRequestedAt: now });
     await ctx.scheduler.runAfter(0, internal.receipts.deliverReceipt, {
       donationId,
     });
@@ -52,7 +53,7 @@ export const resendMyReceipt = mutation({
 export const deliverReceipt = internalAction({
   args: { donationId: v.id("donations") },
   handler: async (ctx, { donationId }) => {
-    const payload = await ctx.runMutation(internal.receipts.loadReceipt, {
+    const payload = await ctx.runQuery(internal.receipts.loadReceipt, {
       donationId,
     });
     if (!payload) return;
@@ -112,7 +113,7 @@ export const deliverReceipt = internalAction({
   },
 });
 
-export const loadReceipt = internalMutation({
+export const loadReceipt = internalQuery({
   args: { donationId: v.id("donations") },
   handler: async (ctx, { donationId }) => {
     const donation = await ctx.db.get(donationId);
@@ -128,7 +129,7 @@ export const loadReceipt = internalMutation({
       day: "numeric",
       year: "numeric",
     });
-    const link = "https://www.giveagallon.org/" + creatorSlug;
+    const link = "https://www.giveagallon.org/" + encodeURIComponent(creatorSlug);
     const subject = "Your Give-A-Gallon receipt for " + creatorName;
     const html =
       '<!DOCTYPE html><html><body style="font-family:sans-serif;background:#0a0a0a;color:#eee;padding:24px;">' +

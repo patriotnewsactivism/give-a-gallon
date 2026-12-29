@@ -2,30 +2,11 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { PLATFORM_FEE_PCT } from "./constants";
-
-function paypalBase(): string {
-  return process.env.PAYPAL_ENV === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
-}
-
-async function getPayPalToken(): Promise<string> {
-  const clientId = process.env.PAYPAL_CLIENT_ID;
-  const secret = process.env.PAYPAL_SECRET;
-  if (!clientId || !secret) throw new Error("PayPal not configured");
-  const base = paypalBase();
-  const res = await fetch(`${base}/v1/oauth2/token`, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${clientId}:${secret}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: "grant_type=client_credentials",
-  });
-  if (!res.ok) throw new Error(`PayPal token error: ${await res.text()}`);
-  return ((await res.json()) as { access_token: string }).access_token;
-}
+import { availableCreditCents, payoutSendCents } from "./payoutMath";
+import {
+  reconcileReservedPayout,
+  sendReservedPayout,
+} from "./paypalPayoutSend";
 
 export const triggerPayout = internalAction({
   args: {
@@ -36,7 +17,7 @@ export const triggerPayout = internalAction({
       internal.paypalMutations.getEligibleCreatorsForPayout,
       {},
     );
-    const creator = creators.find((c) => c._id === creatorId);
+    const creator = creators.find((c: { _id: string }) => c._id === creatorId);
     if (!creator) {
       return {
         success: false,
@@ -45,10 +26,11 @@ export const triggerPayout = internalAction({
       };
     }
 
-    const owed =
-      creator.totalAmountCents * (1 - PLATFORM_FEE_PCT) -
-      creator.payoutsCents;
-    const payoutAmountCents = Math.floor(owed);
+    const creditCents = availableCreditCents(
+      creator.creatorCreditCents ?? 0,
+      creator.payoutsCents,
+    );
+    const payoutAmountCents = payoutSendCents(creditCents);
 
     if (payoutAmountCents <= 0) {
       return {
@@ -58,69 +40,41 @@ export const triggerPayout = internalAction({
       };
     }
 
-    const payoutAmountUSD = (payoutAmountCents / 100).toFixed(2);
-    const token = await getPayPalToken();
-    const senderBatchId = `${creatorId}_${Date.now()}`;
+    const reserved = await ctx.runMutation(
+      internal.paypalConnectMutations.reservePayout,
+      { creatorId, amountCents: creditCents },
+    );
 
-    const res = await fetch(`${paypalBase()}/v1/payments/payouts`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "PayPal-Request-Id": senderBatchId,
-      },
-      body: JSON.stringify({
-        sender_batch_header: {
-          sender_batch_id: senderBatchId,
-          email_subject: "You received a payout from Give-A-Gallon!",
-          email_message:
-            "Thank you for your campaign on Give-A-Gallon. Here is your latest payout.",
-        },
-        items: [
-          {
-            recipient_type: "EMAIL",
-            amount: {
-              value: payoutAmountUSD,
-              currency: "USD",
-            },
-            note: "Give-A-Gallon campaign payout",
-            receiver: creator.paypalEmail,
-          },
-        ],
-      }),
+    const sent = await sendReservedPayout(ctx, {
+      creatorId,
+      paypalEmail: reserved.paypalEmail,
+      amountCents: reserved.amountCents,
+      sendCents: reserved.sendCents,
+      senderBatchId: reserved.senderBatchId,
     });
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      console.error(`PayPal Payout failed: ${errorText}`);
-      throw new Error(`PayPal Payout failed: ${errorText}`);
-    }
-
-    const data = (await res.json()) as {
-      batch_header: { payout_batch_id: string; batch_status: string };
-    };
-    const batchStatus = data.batch_header?.batch_status;
-
-    if (batchStatus === "SUCCESS" || batchStatus === "PENDING" || batchStatus === "PROCESSING") {
-      await ctx.runMutation(internal.paypalMutations.updatePayoutsCents, {
-        creatorId,
-        payoutAmountCents,
-      });
-
+    if (sent.outcome === "failed") {
       return {
-        success: true,
-        message: `Payout of $${payoutAmountUSD} sent (batch: ${data.batch_header.payout_batch_id})`,
-        payoutAmountCents,
+        success: false,
+        message: "PayPal did not complete the payout",
+        payoutAmountCents: 0,
       };
     }
 
-    throw new Error(`PayPal Payout batch status: ${batchStatus}`);
+    return {
+      success: sent.outcome === "paid",
+      message:
+        sent.outcome === "paid"
+          ? `Payout of $${(sent.sendCents / 100).toFixed(2)} sent`
+          : `Payout of $${(sent.sendCents / 100).toFixed(2)} is pending at PayPal`,
+      payoutAmountCents: sent.sendCents,
+    };
   },
 });
 
 export const runWeeklyPayouts = internalAction({
   args: {},
-  handler: async (ctx) => {
+  handler: async ctx => {
     const eligibleCreators = await ctx.runQuery(
       internal.paypalMutations.getEligibleCreatorsForPayout,
       {},
@@ -130,13 +84,20 @@ export const runWeeklyPayouts = internalAction({
       return { payoutsProcessed: 0, results: [] };
     }
 
-    const results: Array<{ creatorId: string; success: boolean; message: string }> = [];
+    const results: Array<{
+      creatorId: string;
+      success: boolean;
+      message: string;
+    }> = [];
 
     for (const creator of eligibleCreators) {
       try {
-        const result = await ctx.runAction(internal.paypalPayouts.triggerPayout, {
-          creatorId: creator._id as any,
-        });
+        const result = await ctx.runAction(
+          internal.paypalPayouts.triggerPayout,
+          {
+            creatorId: creator._id as any,
+          },
+        );
         results.push({
           creatorId: creator._id,
           success: result.success,
@@ -152,7 +113,35 @@ export const runWeeklyPayouts = internalAction({
       }
     }
 
-    const succeeded = results.filter((r) => r.success).length;
+    const succeeded = results.filter(r => r.success).length;
     return { payoutsProcessed: succeeded, results };
+  },
+});
+
+export const reconcilePendingPayout = internalAction({
+  args: { creatorId: v.id("creators") },
+  handler: async (ctx, { creatorId }) => {
+    const pending = await ctx.runQuery(
+      internal.paypalConnectMutations.getPendingPayout,
+      { creatorId },
+    );
+    if (!pending) return { pending: false };
+    const target = await ctx.runQuery(
+      internal.paypalConnectMutations.getCreatorPayoutTarget,
+      { creatorId },
+    );
+    const email = target?.paypalEmail ?? "";
+    const sent = await reconcileReservedPayout(ctx, {
+      creatorId,
+      paypalEmail: email,
+      amountCents: pending.reservedCents,
+      sendCents: pending.sendCents,
+      senderBatchId: pending.senderBatchId,
+      paypalBatchId: pending.paypalBatchId,
+    });
+    return {
+      pending: sent.outcome === "pending",
+      success: sent.outcome === "paid",
+    };
   },
 });

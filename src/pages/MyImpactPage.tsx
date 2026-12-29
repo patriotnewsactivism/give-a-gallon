@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Reveal } from "@/components/Reveal";
 import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
 
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString("en-US", {
@@ -228,7 +229,7 @@ function DonationCard({ donation }: { donation: any }) {
           <div className="text-xs text-muted-foreground">
             {formatDate(donation.createdAt)}
           </div>
-          <ResendReceiptButton donationId={donation._id} />
+          {donation.hasReceiptEmail && <ResendReceiptButton donationId={donation._id} />}
           <Link
             to={`/${donation.creatorSlug}`}
             className="flex items-center gap-1 text-xs text-fuel hover:underline ml-auto"
@@ -282,8 +283,8 @@ function EmptyState() {
   );
 }
 
-function ResendReceiptButton({ donationId }: { donationId: string }) {
-  const resend = useMutation((api as any).receipts.resendMyReceipt);
+function ResendReceiptButton({ donationId }: { donationId: Id<"donations"> }) {
+  const resend = useMutation(api.receipts.resendMyReceipt);
   const [sending, setSending] = useState(false);
   return (
     <button
@@ -293,7 +294,7 @@ function ResendReceiptButton({ donationId }: { donationId: string }) {
         setSending(true);
         try {
           await resend({ donationId });
-          toast.success("Receipt sent to your email");
+          toast.success("Receipt requested for the saved email");
         } catch (err: unknown) {
           toast.error(
             err instanceof Error ? err.message : "Could not resend receipt",

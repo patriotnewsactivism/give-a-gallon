@@ -22,8 +22,8 @@ function timeAgo(ts: number) {
 
 /**
  * WallSection — a public "wall of support" where signed-in users leave
- * messages of encouragement on a campaign. Authors and the campaign owner
- * can remove posts.
+ * messages of encouragement on a campaign. Supports anonymous posting,
+ * and allows authors and the campaign owner to remove posts.
  */
 export function WallSection({
   creatorId,
@@ -38,6 +38,7 @@ export function WallSection({
   const remove = useMutation(api.wall.remove);
 
   const [body, setBody] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [sending, setSending] = useState(false);
   const isOwner = !!me && me._id === creatorOwnerId;
 
@@ -45,11 +46,12 @@ export function WallSection({
     if (!body.trim()) return;
     setSending(true);
     try {
-      await post({ creatorId, body });
+      await post({ creatorId, body, ...(isAnonymous ? { isAnonymous: true } : {}) });
       setBody("");
       toast.success("Message posted");
-    } catch (err: any) {
-      toast.error(err?.message ?? "Could not post");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not post";
+      toast.error(msg);
     } finally {
       setSending(false);
     }
@@ -66,16 +68,27 @@ export function WallSection({
         <div className="mb-5 rounded-2xl border border-border/50 bg-card/50 p-4">
           <Textarea
             value={body}
-            onChange={e => setBody(e.target.value)}
+            onChange={(e) => setBody(e.target.value)}
             placeholder="Leave a message of support…"
             rows={2}
             maxLength={500}
             className="resize-none border-border/50 bg-background"
           />
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
-              {body.length}/500
-            </span>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-4">
+              <span className="text-xs text-muted-foreground">
+                {body.length}/500
+              </span>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground select-none">
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="size-3.5 rounded border-border accent-fuel"
+                />
+                Post anonymously
+              </label>
+            </div>
             <Button
               size="sm"
               onClick={submit}
@@ -110,8 +123,12 @@ export function WallSection({
         </p>
       ) : (
         <div className="space-y-3">
-          {posts.map(p => {
-            const canDelete = !!me && (me._id === p.userId || isOwner);
+          {posts.map((p) => {
+            // Support the old response shape while the Convex backend rolls out.
+            const deletionInfo: { canDelete?: boolean; userId?: Id<"users"> } = p;
+            const canDelete =
+              deletionInfo.canDelete ??
+              (!!me && (me._id === deletionInfo.userId || isOwner));
             return (
               <div
                 key={p._id}
