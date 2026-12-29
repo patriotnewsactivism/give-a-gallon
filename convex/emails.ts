@@ -113,7 +113,7 @@ function donationReceivedHtml({
     </div>
     <div style="padding:0 28px 28px;">
       <p style="color:#888;font-size:13px;line-height:1.6;margin:0 0 20px;">
-        This fuel goes directly to your campaign. A completed donation is available for payout as soon as PayPal capture completes. Payouts unlock 24 hours after the campaign is created. After that, you can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits your PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed. Post an impact update to show supporters where it's going.
+        This fuel goes directly to your campaign. A completed donation is available for payout as soon as PayPal capture completes. There is no multi-day clearing hold. Payouts unlock once you're verified. After that, you can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits your PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed. Post an impact update to show supporters where it's going.
       </p>
       <a href="${SITE}/${creatorSlug}" style="display:inline-block;background:${FUEL_COLOR};color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">
         Post an Impact Update →

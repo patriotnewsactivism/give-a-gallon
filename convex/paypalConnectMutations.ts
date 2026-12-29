@@ -50,7 +50,7 @@ export const reservePayout = internalMutation({
       throw new Error("No PayPal email on file");
     }
     if (!isPayoutVerified(creator.verificationStatus)) {
-      throw new Error("Payouts stay locked until the creator is verified");
+      throw new Error("Payouts unlock once you're verified");
     }
     const available = availableCreditCents(
       creator.creatorCreditCents ?? 0,

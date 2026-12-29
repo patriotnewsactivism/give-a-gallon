@@ -129,10 +129,10 @@ export function TermsOfServicePage() {
                     $0.25 PayPal Payouts fee per payout
                   </td>
                   <td className="py-3 px-4">
-                    Available when capture completes; unlocked 24 hours after
-                    campaign creation; sent on request or by the daily job at
-                    6:00 PM US Central during standard time, or 7:00 PM US
-                    Central during daylight saving time (00:00 UTC)
+                    Available when capture completes; unlocks once you're
+                    verified; sent on request or by the daily job at 6:00 PM US
+                    Central during standard time, or 7:00 PM US Central during
+                    daylight saving time (00:00 UTC)
                   </td>
                 </tr>
                 <tr className="border-b border-border/20">
@@ -191,15 +191,14 @@ export function TermsOfServicePage() {
             out to Campaign Creators' PayPal balances, refunds cannot be
             guaranteed once a donation is processed. A completed donation is
             available for payout as soon as PayPal capture completes. There is
-            no multi-day clearing hold. Payouts unlock 24 hours after the
-            campaign is created. After that, the creator can request a payout,
-            and the daily payout job also sends eligible balances at 6:00 PM US
-            Central during standard time, or 7:00 PM US Central during daylight
-            saving time (00:00 UTC). PayPal normally credits the recipient's
-            PayPal balance within minutes. If the payout email has no PayPal
-            account, the payout stays pending until it is claimed. If you
-            believe a donation was made fraudulently using your payment method,
-            contact us immediately at{" "}
+            no multi-day clearing hold. Payouts unlock once you're verified.
+            After that, you can request a payout, and the daily payout job also
+            sends eligible balances at 6:00 PM US Central during standard time,
+            or 7:00 PM US Central during daylight saving time (00:00 UTC).
+            PayPal normally credits the recipient's PayPal balance within
+            minutes. If the payout email has no PayPal account, the payout stays
+            pending until it is claimed. If you believe a donation was made
+            fraudulently using your payment method, contact us immediately at{" "}
             <a
               href="mailto:wtpjournalism@gmail.com"
               className="text-fuel hover:underline"
