@@ -23,7 +23,7 @@ import { FuelGauge } from "@/components/FuelGauge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { GALLON_PRICE } from "@/lib/constants";
+import { GALLON_PRICE, PAYOUT_TIMING_COPY } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 
 export function DashboardPage() {
@@ -431,7 +431,7 @@ function PayoutPanel({ creator }: { creator: any }) {
             </span>
           </div>
           <p className="text-sm font-semibold">
-            Payouts go to your PayPal email after you request them.
+            Payouts unlock 24 hours after the campaign is created.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
             Give A Gallon sends the payout to that PayPal balance. It does not
@@ -454,7 +454,10 @@ function PayoutPanel({ creator }: { creator: any }) {
                 icon: "🔒",
                 text: "Saving a PayPal email does not verify the account with PayPal",
               },
-              { icon: "💸", text: "Donations are captured to Give A Gallon's PayPal account, then paid out" },
+              {
+                icon: "💸",
+                text: "Donations are captured to Give A Gallon's PayPal account, then paid out",
+              },
             ].map(item => (
               <li
                 key={item.text}
@@ -607,10 +610,11 @@ function PayoutPanel({ creator }: { creator: any }) {
 
       <div className="p-4">
         <p className="text-xs text-muted-foreground mb-3">
-          Payouts go to your PayPal balance after a $0.25 PayPal Payouts fee
-          for that payout. If you later use PayPal Instant Transfer, PayPal charges 1.75%
-          for personal accounts (minimum $0.25, maximum $25) or 1.50% for
-          business accounts (minimum $0.50). Standard transfers are free.
+          {PAYOUT_TIMING_COPY} Payouts go to your PayPal balance after a $0.25
+          PayPal Payouts fee for that payout. If you later use PayPal Instant
+          Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25,
+          maximum $25) or 1.50% for business accounts (minimum $0.50). Standard
+          transfers are free.
         </p>
         <Button
           className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"
@@ -629,7 +633,8 @@ function PayoutPanel({ creator }: { creator: any }) {
 
         {!canPayout && available === 0 && (
           <p className="text-xs text-muted-foreground text-center mt-2">
-            No available balance. Pending funds clear in ~2 business days.
+            No available balance. A completed donation is available as soon as
+            PayPal capture completes.
           </p>
         )}
         {!canPayout && available > 0 && (
