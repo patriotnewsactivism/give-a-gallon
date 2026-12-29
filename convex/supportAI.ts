@@ -30,6 +30,7 @@ Facts you can rely on:
 - Donations are not tax-deductible unless the creator is a registered 501(c)(3)
   (most are not).
 - Payouts go to the creator PayPal balance after a $0.25 PayPal Payouts fee for that payout. Instant Transfer fees are charged by PayPal from the creator balance: 1.75% personal (minimum $0.25, maximum $25) or 1.50% business (minimum $0.50). Give A Gallon does not charge Instant Transfer fees. Standard transfers are free.
+- Payout timing: a completed donation is available for payout as soon as PayPal capture completes. There is no multi-day clearing hold. Payouts unlock 24 hours after the campaign is created. After that, the creator can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits the recipient's PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed.
 - Account/login: password resets are handled by email.
 - Statements show the charge as "GIVEAGALLON".
 
