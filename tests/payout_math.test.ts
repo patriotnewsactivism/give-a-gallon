@@ -3,6 +3,7 @@ import {
   availablePayoutCents,
   creatorNetCents,
   isPayPalEmail,
+  payoutBatchOutcome,
   platformFeeCents,
 } from "../convex/payoutMath";
 
@@ -18,5 +19,13 @@ describe("payout math", () => {
   it("rejects malformed payout emails", () => {
     expect(isPayPalEmail("creator@example.com")).toBe(true);
     expect(isPayPalEmail("not-an-email")).toBe(false);
+  });
+
+  it("treats only SUCCESS as a paid payout", () => {
+    expect(payoutBatchOutcome("SUCCESS")).toBe("paid");
+    expect(payoutBatchOutcome("PENDING")).toBe("pending");
+    expect(payoutBatchOutcome("PROCESSING")).toBe("pending");
+    expect(payoutBatchOutcome(undefined)).toBe("failed");
+    expect(payoutBatchOutcome("DENIED")).toBe("failed");
   });
 });

@@ -4,7 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action } from "./_generated/server";
-import { availablePayoutCents } from "./payoutMath";
+import { availablePayoutCents, payoutBatchOutcome } from "./payoutMath";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -105,20 +105,11 @@ export const requestPayout = action({
     const batchId = `payout_${creator._id}_${reserved.payoutsCents}`;
 
     if (!clientId || !secret) {
-      if (process.env.PAYPAL_ALLOW_SIMULATION !== "true") {
-        await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
-          creatorId: creator._id,
-          amountCents,
-        });
-        throw new Error("PayPal not configured");
-      }
-      return {
-        success: true,
-        payoutId: `sim_${batchId}`,
-        feeCents,
-        netCents,
-        method: instant ? "instant" : "standard",
-      };
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+        creatorId: creator._id,
+        amountCents,
+      });
+      throw new Error("PayPal not configured");
     }
 
     const token = await getPayPalToken();
@@ -158,12 +149,27 @@ export const requestPayout = action({
       throw new Error(`PayPal payout error: ${await res.text()}`);
     }
 
+    const data = (await res.json()) as {
+      batch_header?: { payout_batch_id?: string; batch_status?: string };
+    };
+    const outcome = payoutBatchOutcome(data.batch_header?.batch_status);
+    if (outcome === "failed") {
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+        creatorId: creator._id,
+        amountCents,
+      });
+      throw new Error(
+        `PayPal payout batch status: ${data.batch_header?.batch_status ?? "missing"}`,
+      );
+    }
+
     return {
-      success: true,
-      payoutId: batchId,
+      success: outcome === "paid",
+      pending: outcome === "pending",
+      payoutId: data.batch_header?.payout_batch_id ?? batchId,
       feeCents,
       netCents,
-      method: instant ? "instant" : "standard",
+      method: "paypal_balance",
     };
   },
 });
