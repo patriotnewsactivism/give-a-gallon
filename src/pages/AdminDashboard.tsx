@@ -32,6 +32,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { VerificationQueue } from "@/components/VerificationQueue";
 import { api } from "../../convex/_generated/api";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -115,7 +116,7 @@ export function AdminDashboard() {
   const seedDemoData = useMutation((api as any).admin.seedDemoData);
 
   const [tab, setTab] = useState<
-    "overview" | "creators" | "donations" | "notifications"
+    "overview" | "creators" | "donations" | "verification" | "notifications"
   >("overview");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
@@ -272,7 +273,13 @@ export function AdminDashboard() {
         {/* Tabs */}
         <div className="max-w-7xl mx-auto px-4 flex gap-1 pb-2">
           {(
-            ["overview", "creators", "donations", "notifications"] as const
+            [
+              "overview",
+              "creators",
+              "donations",
+              "verification",
+              "notifications",
+            ] as const
           ).map(t => (
             <button
               key={t}
@@ -852,6 +859,8 @@ export function AdminDashboard() {
             </div>
           </div>
         )}
+
+        {tab === "verification" && <VerificationQueue />}
       </div>
     </div>
   );

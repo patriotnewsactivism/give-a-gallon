@@ -110,7 +110,7 @@ export function MembershipPage() {
   const handleCancel = async () => {
     if (
       !confirm(
-        "Cancel your membership? You'll keep access until the end of your billing period.",
+        "Cancel your membership?",
       )
     )
       return;
@@ -118,7 +118,7 @@ export function MembershipPage() {
     try {
       await cancelSub({});
       toast.success(
-        "Membership canceled. You'll keep access until your billing period ends.",
+        "Membership canceled.",
       );
     } catch (err: unknown) {
       const message =
@@ -411,12 +411,16 @@ export function MembershipPage() {
                 a: "We're finishing recurring PayPal webhook verification, receipts, and transparent creator allocation before accepting paid memberships. Until then, you can support any creator directly with a one-time donation on the Explore page.",
               },
               {
-                q: "Can I cancel anytime once memberships launch?",
-                a: "Yes — you will be able to cancel anytime from this page or your My Impact dashboard. You keep access through the end of your billing period, then it stops.",
+                q: "How do I cancel an existing membership?",
+                a: "If you have an active membership, you can cancel it from this page. Contact support@giveagallon.org if you need help.",
+              },
+              {
+                q: "What's the 5% platform fee?",
+                a: "For one-time donations, the creator credit is the donation minus a 5% platform fee, rounded to the nearest cent, minus the actual PayPal checkout fee. A $0.25 PayPal Payouts fee is deducted once per payout.",
               },
               {
                 q: "How do I get help with a donation or membership?",
-                a: "Reach our team anytime at support@giveagallon.org and we'll take care of you.",
+                a: "Email support@giveagallon.org for help.",
               },
             ].map((item) => (
               <div

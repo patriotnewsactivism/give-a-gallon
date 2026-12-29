@@ -11,8 +11,12 @@ import {
   internalQuery,
   query,
 } from "./_generated/server";
+import { paypalBase } from "./paypalEnv";
 
 declare const process: { env: Record<string, string | undefined> };
+
+// Recurring billing receipts and creator allocation are not implemented yet.
+const MEMBERSHIP_CHECKOUT_ENABLED = false;
 
 const TIER_CONFIG: Record<
   string,
@@ -36,11 +40,7 @@ async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const secret = process.env.PAYPAL_SECRET;
   if (!clientId || !secret) throw new Error("PayPal not configured");
-  const base =
-    process.env.PAYPAL_ENV === "sandbox"
-      ? "https://api-m.sandbox.paypal.com"
-      : "https://api-m.paypal.com";
-  const res = await fetch(`${base}/v1/oauth2/token`, {
+  const res = await fetch(`${paypalBase()}/v1/oauth2/token`, {
     method: "POST",
     headers: {
       Authorization: `Basic ${btoa(`${clientId}:${secret}`)}`,
@@ -52,15 +52,12 @@ async function getPayPalToken(): Promise<string> {
   return ((await res.json()) as any).access_token as string;
 }
 
-function paypalBase() {
-  return process.env.PAYPAL_ENV === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
-}
-
 export const createSubscriptionOrder = action({
   args: { tierId: v.string(), donorName: v.optional(v.string()) },
   handler: async (ctx, args) => {
+    if (!MEMBERSHIP_CHECKOUT_ENABLED) {
+      throw new Error("Membership checkout is not available yet");
+    }
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Must be signed in to subscribe");
     const tier = TIER_CONFIG[args.tierId];
