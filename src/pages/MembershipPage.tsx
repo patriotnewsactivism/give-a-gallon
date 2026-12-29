@@ -94,6 +94,11 @@ const TIERS = [
   },
 ] as const;
 
+const PLANNED_PERKS: readonly string[] = [
+  "Supporter badge on donor wall",
+  "Monthly impact digest",
+];
+
 export function MembershipPage() {
   const [canceling, setCanceling] = useState(false);
 
@@ -266,6 +271,12 @@ export function MembershipPage() {
         </Reveal>
 
         {/* Tiers (preview only — checkout disabled until recurring billing is complete) */}
+        <div className="mb-6 text-center">
+          <h2 className="text-2xl font-bold">Membership preview</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            These tiers and perks are previews of upcoming memberships.
+          </p>
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
           {TIERS.map((tier, i) => {
             const Icon = tier.icon;
@@ -319,7 +330,14 @@ export function MembershipPage() {
                         <CheckCircle2
                           className={`size-3.5 mt-0.5 shrink-0 ${tier.color}`}
                         />
-                        <span className="text-muted-foreground">{perk}</span>
+                        <span className="text-muted-foreground">
+                          {perk}
+                          {PLANNED_PERKS.includes(perk) && (
+                            <span className="ml-1.5 inline-flex rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-foreground">
+                              Planned
+                            </span>
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -441,7 +459,7 @@ export function MembershipPage() {
               },
               {
                 q: "How do I get help with a donation or membership?",
-                a: "Reach our team anytime at support@giveagallon.org and we'll take care of you.",
+                a: "Email support@giveagallon.org. Some messages get an automated first reply, and our team follows up on account-specific issues.",
               },
             ].map(item => (
               <div
