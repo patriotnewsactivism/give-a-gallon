@@ -18,7 +18,9 @@ Payouts go to the PayPal email added in [Your Tank](https://www.giveagallon.org/
 
 Payouts stay locked until you're verified. If you haven't requested verification yet, submit the verification request form at [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days.
 
-[CONFIRM: payout timing per #55]
+A completed donation can be paid out as soon as PayPal finishes capturing it. There's no multi-day clearing hold. Once you're verified, you can request a payout at any time. A daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC).
+
+PayPal normally credits your PayPal balance within minutes. If the payout email doesn't have a PayPal account, the payout stays pending until it's claimed. Please check that the email is correct and claim the payout with PayPal if it's waiting for you.
 
 If you have a payout ID from your dashboard, reply with it and we'll include it in our check.
 

@@ -43,7 +43,16 @@ See [PayPal's published fees](https://www.paypal.com/us/digital-wallet/paypal-co
 
 ## Automatic and requested payouts
 
-Payout timing: [CONFIRM: payout timing per #55]
+A completed donation can be paid out as soon as PayPal finishes capturing it. There's no multi-day clearing hold.
+
+- **Request a payout:** Once you're verified, you can request a payout at any time.
+- **Daily payouts:** A daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC).
+
+PayPal normally credits your PayPal balance within minutes.
+
+### If your email doesn't have a PayPal account
+
+If the payout email doesn't have a PayPal account, the payout stays pending until it's claimed. Check that the email you entered is correct, and claim the payout with PayPal.
 
 ## Change your PayPal email
 

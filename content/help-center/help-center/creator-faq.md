@@ -40,7 +40,11 @@ Your payouts stay locked until you're verified. Submit the verification request 
 Payouts go to the PayPal email you add under **Connect PayPal to Get Paid** on [Your Tank](https://www.giveagallon.org/dashboard). See [Set up PayPal payouts](../guides/set-up-paypal-payouts.md).
 
 Once the money is in your PayPal balance, a standard transfer from PayPal to your bank is free. If you choose a PayPal instant transfer to your bank or debit card, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.5% for business accounts (minimum $0.50). Give-A-Gallon doesn't charge this fee.
-[CONFIRM: payout timing per #55]
+A completed donation can be paid out as soon as PayPal finishes capturing it. There's no multi-day clearing hold.
+
+Once you're verified, you can request a payout at any time from [Your Tank](https://www.giveagallon.org/dashboard). A daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits your PayPal balance within minutes.
+
+If the payout email doesn't have a PayPal account, the payout stays pending until it's claimed.
 
 ## Can I edit my campaign or change my goal?
 
