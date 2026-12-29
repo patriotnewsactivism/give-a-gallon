@@ -5,9 +5,16 @@ import { internalAction } from "./_generated/server";
 
 const TEST_USER = {
   email: "agent-9c1e22cf@test.local",
-  password: "a3VyS59UJ66Y4G7f2sPQ41J832bebuqh",
   name: "Test Agent",
 } as const;
+
+function testPassword(): string {
+  const password = process.env.TEST_USER_PASSWORD;
+  if (!password) {
+    throw new Error("TEST_USER_PASSWORD is not set");
+  }
+  return password;
+}
 
 export const seedTestUser = internalAction({
   args: {},
@@ -27,7 +34,7 @@ export const seedTestUser = internalAction({
     }
 
     try {
-      const hashedPassword = await new Scrypt().hash(TEST_USER.password);
+      const hashedPassword = await new Scrypt().hash(testPassword());
       await createAccount(ctx, {
         provider: "test",
         account: {

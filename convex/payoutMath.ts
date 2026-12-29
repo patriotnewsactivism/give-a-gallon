@@ -21,7 +21,9 @@ export function platformFeeCents(amountCents: number): number {
 }
 
 /** Parse a PayPal money string into integer cents. Returns null if unusable. */
-export function paypalFeeToCents(value: string | undefined | null): number | null {
+export function paypalFeeToCents(
+  value: string | undefined | null,
+): number | null {
   if (!value || !/^\d+(\.\d{1,2})?$/.test(value)) return null;
   const [dollars, fraction = ""] = value.split(".");
   return Number(dollars) * 100 + Number((fraction + "00").slice(0, 2));
@@ -41,7 +43,10 @@ export function donationCredit(
   paypalFeeValue: string | undefined | null,
 ): DonationCredit {
   if (!Number.isInteger(grossCents) || grossCents <= 0) {
-    return { status: "needs_review", reason: "Donation amount is not a positive integer number of cents" };
+    return {
+      status: "needs_review",
+      reason: "Donation amount is not a positive integer number of cents",
+    };
   }
   const paypalFeeCents = paypalFeeToCents(paypalFeeValue);
   if (paypalFeeCents === null) {
@@ -50,7 +55,10 @@ export function donationCredit(
   const platformFee = platformFeeCents(grossCents);
   const creatorCreditCents = grossCents - platformFee - paypalFeeCents;
   if (creatorCreditCents < 0) {
-    return { status: "needs_review", reason: "Fees exceed the donation amount" };
+    return {
+      status: "needs_review",
+      reason: "Fees exceed the donation amount",
+    };
   }
   return {
     status: "credited",
@@ -102,4 +110,49 @@ export function payoutBatchOutcome(
     return "pending";
   }
   return "failed";
+}
+
+export type CronCreator = {
+  isActive: boolean;
+  paypalEmail?: string | null;
+  verificationStatus?: string | null;
+  creatorCreditCents?: number | null;
+  payoutsCents?: number | null;
+};
+
+/** Cron eligibility and send amount, using stored creator credit. */
+export function cronPayoutPlan(
+  creator: CronCreator,
+): { creditCents: number; sendCents: number } | null {
+  if (!creator.isActive || !creator.paypalEmail) return null;
+  if (!isPayoutVerified(creator.verificationStatus)) return null;
+  const creditCents = availableCreditCents(
+    creator.creatorCreditCents ?? 0,
+    creator.payoutsCents ?? 0,
+  );
+  const sendCents = payoutSendCents(creditCents);
+  if (creditCents < MIN_PAYOUT_CENTS || sendCents <= 0) return null;
+  return { creditCents, sendCents };
+}
+
+/**
+ * Classify a PayPal payout HTTP result.
+ * A missing status means the request threw before a response arrived.
+ */
+export function classifyPayoutHttp(
+  status: number | null,
+): "ok" | "definitive" | "ambiguous" {
+  if (status === null) return "ambiguous";
+  if (status >= 200 && status < 300) return "ok";
+  if (status === 408 || status === 429 || status >= 500) return "ambiguous";
+  if (status >= 400) return "definitive";
+  return "ambiguous";
+}
+
+export function isDuplicateSenderBatch(body: string): boolean {
+  const text = body.toLowerCase();
+  return (
+    text.includes("sender_batch_id") &&
+    (text.includes("duplicate") || text.includes("already"))
+  );
 }
