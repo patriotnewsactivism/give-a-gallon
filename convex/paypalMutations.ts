@@ -14,6 +14,7 @@ export const createPendingDonation = internalMutation({
     platformFeeCents: v.number(),
     donorName: v.optional(v.string()),
     donorEmail: v.optional(v.string()),
+    donorUserId: v.optional(v.id("users")),
     message: v.optional(v.string()),
     isAnonymous: v.boolean(),
     referralCode: v.optional(v.string()),
@@ -34,8 +35,15 @@ export const createPendingDonation = internalMutation({
     if (args.amountCents !== expectedCents) {
       throw new Error("Donation amount does not match gallon price");
     }
+    const donor = args.donorUserId ? await ctx.db.get(args.donorUserId) : null;
+    const explicitEmail = args.donorEmail?.trim().toLowerCase();
+    const donorEmail = explicitEmail || donor?.email?.trim().toLowerCase() || undefined;
+    if (donorEmail && (donorEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail))) {
+      throw new Error("Enter a valid receipt email or leave it blank");
+    }
     return ctx.db.insert("donations", {
       ...args,
+      donorEmail,
       status: "pending",
       createdAt: Date.now(),
     });

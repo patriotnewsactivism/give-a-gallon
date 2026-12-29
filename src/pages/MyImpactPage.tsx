@@ -1,18 +1,22 @@
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
   Award,
   ExternalLink,
   Fuel,
   Heart,
+  Mail,
   MapPin,
   TrendingUp,
   Users,
   Zap,
 } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import { RefundRequestButton } from "@/components/RefundRequestButton";
 import { Reveal } from "@/components/Reveal";
 import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
 
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString("en-US", {
@@ -226,6 +230,7 @@ function DonationCard({ donation }: { donation: any }) {
           <div className="text-xs text-muted-foreground">
             {formatDate(donation.createdAt)}
           </div>
+          {donation.hasReceiptEmail && <ResendReceiptButton donationId={donation._id} />}
           <Link
             to={`/${donation.creatorSlug}`}
             className="flex items-center gap-1 text-xs text-fuel hover:underline ml-auto"
@@ -277,5 +282,33 @@ function EmptyState() {
         </Link>
       </div>
     </Reveal>
+  );
+}
+
+function ResendReceiptButton({ donationId }: { donationId: Id<"donations"> }) {
+  const resend = useMutation(api.receipts.resendMyReceipt);
+  const [sending, setSending] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={sending}
+      onClick={async () => {
+        setSending(true);
+        try {
+          await resend({ donationId });
+          toast.success("Receipt requested for the saved email");
+        } catch (err: unknown) {
+          toast.error(
+            err instanceof Error ? err.message : "Could not resend receipt",
+          );
+        } finally {
+          setSending(false);
+        }
+      }}
+      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-fuel"
+    >
+      <Mail className="size-3" />
+      {sending ? "Sending…" : "Resend receipt"}
+    </button>
   );
 }

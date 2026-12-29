@@ -38,6 +38,7 @@ import type * as paypalPayouts from "../paypalPayouts.js";
 import type * as payoutMath from "../payoutMath.js";
 import type * as platform from "../platform.js";
 import type * as recentDonationsQuery from "../recentDonationsQuery.js";
+import type * as receipts from "../receipts.js";
 import type * as refunds from "../refunds.js";
 import type * as referrals from "../referrals.js";
 import type * as reports from "../reports.js";
@@ -90,6 +91,7 @@ declare const fullApi: ApiFromModules<{
   payoutMath: typeof payoutMath;
   platform: typeof platform;
   recentDonationsQuery: typeof recentDonationsQuery;
+  receipts: typeof receipts;
   refunds: typeof refunds;
   referrals: typeof referrals;
   reports: typeof reports;

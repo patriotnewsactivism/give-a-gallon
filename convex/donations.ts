@@ -1,4 +1,6 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
+import { ownedCompletedDonations } from "./donorOwnership";
 import { internalMutation, query } from "./_generated/server";
 
 const GALLON_PRICE_CENTS = 425; // $4.25
@@ -173,27 +175,9 @@ export const getByPayPalOrder = query({
 export const getMyDonations = query({
   args: {},
   handler: async ctx => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return [];
-
-    const user = await ctx.db
-      .query("users")
-      .filter(q => q.eq(q.field("email"), identity.email))
-      .first();
-    if (!user) return [];
-
-    // Match donations by email
-    const donations = await ctx.db
-      .query("donations")
-      .withIndex("by_status", q => q.eq("status", "completed"))
-      .order("desc")
-      .collect();
-
-    const myDonations = donations.filter(
-      d =>
-        d.donorEmail &&
-        d.donorEmail.toLowerCase() === (identity.email ?? "").toLowerCase(),
-    );
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    const myDonations = await ownedCompletedDonations(ctx, userId);
 
     const withCreators = await Promise.all(
       myDonations.map(async d => {
@@ -214,6 +198,7 @@ export const getMyDonations = query({
           amountCents: d.amountCents,
           message: d.message,
           createdAt: d.createdAt,
+          hasReceiptEmail: !!d.donorEmail,
           creatorId: d.creatorId,
           creatorSlug: creator?.slug ?? "",
           creatorName: creator?.displayName ?? "",
@@ -237,19 +222,9 @@ export const getMyDonations = query({
 export const getMyImpactSummary = query({
   args: {},
   handler: async ctx => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return null;
-
-    const donations = await ctx.db
-      .query("donations")
-      .withIndex("by_status", q => q.eq("status", "completed"))
-      .collect();
-
-    const myDonations = donations.filter(
-      d =>
-        d.donorEmail &&
-        d.donorEmail.toLowerCase() === (identity.email ?? "").toLowerCase(),
-    );
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const myDonations = await ownedCompletedDonations(ctx, userId);
 
     const totalGallons = myDonations.reduce((sum, d) => sum + d.gallons, 0);
     const totalAmountCents = myDonations.reduce(

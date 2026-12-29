@@ -617,6 +617,7 @@ function DonationForm({
   const [customGallons, setCustomGallons] = useState("");
   const [isCustom, setIsCustom] = useState(false);
   const [donorName, setDonorName] = useState("");
+  const [donorEmail, setDonorEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -636,12 +637,17 @@ function DonationForm({
       toast.error("Please enter your name or donate anonymously");
       return;
     }
+    if (donorEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.trim())) {
+      toast.error("Enter a valid receipt email or leave it blank");
+      return;
+    }
     setSubmitting(true);
     try {
       const { url } = await createCheckout({
         creatorId: creatorId as any,
         gallons: effectiveGallons,
         donorName: isAnonymous ? undefined : donorName.trim(),
+        donorEmail: donorEmail.trim() || undefined,
         message: message.trim() || undefined,
         isAnonymous,
         referralCode,
@@ -710,6 +716,25 @@ function DonationForm({
           className="bg-background border-border/50"
         />
       )}
+      <div>
+        <label
+          htmlFor="donor-receipt-email"
+          className="text-xs text-muted-foreground mb-1.5 block font-medium"
+        >
+          Email for your receipt (optional)
+        </label>
+        <input
+          id="donor-receipt-email"
+          type="email"
+          maxLength={254}
+          disabled={submitting}
+          value={donorEmail}
+          onChange={e => setDonorEmail(e.target.value)}
+          placeholder="you@example.com"
+          className="w-full rounded-lg border border-border/50 bg-background px-3 py-2 text-sm"
+        />
+      </div>
+
       <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
         <input
           type="checkbox"

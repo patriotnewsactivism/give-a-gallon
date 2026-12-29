@@ -103,6 +103,7 @@ const schema = defineSchema({
     donorName: v.optional(v.string()),
     donorEmail: v.optional(v.string()),
     donorUserId: v.optional(v.id("users")),
+    receiptLastRequestedAt: v.optional(v.number()),
     gallons: v.number(),
     amountCents: v.number(),
     platformFeeCents: v.number(),
@@ -129,7 +130,8 @@ const schema = defineSchema({
     .index("by_stripeSession", ["stripeSessionId"])
     .index("by_creator", ["creatorId", "createdAt"])
     .index("by_status", ["status", "createdAt"])
-    .index("by_donorUser", ["donorUserId", "createdAt"]),
+    .index("by_donorUser", ["donorUserId", "createdAt"])
+    .index("by_donorEmail", ["donorEmail", "createdAt"]),
 
   // ── Subscriptions (recurring memberships) ──────────────────────────────────
   subscriptions: defineTable({
