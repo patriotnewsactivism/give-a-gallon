@@ -30,6 +30,7 @@ import {
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { RefundQueue } from "@/components/RefundQueue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -119,7 +120,13 @@ export function AdminDashboard() {
   const seedDemoData = useMutation((api as any).admin.seedDemoData);
 
   const [tab, setTab] = useState<
-    "overview" | "creators" | "donations" | "verification" | "reports" | "notifications"
+    | "overview"
+    | "creators"
+    | "donations"
+    | "verification"
+    | "reports"
+    | "refunds"
+    | "notifications"
   >("overview");
   const [reportFilter, setReportFilter] = useState<"open" | "reviewing" | "resolved" | "dismissed" | "all">("open");
   const { results: reports, status: reportPageStatus, loadMore: loadMoreReports } = usePaginatedQuery(
@@ -282,7 +289,15 @@ export function AdminDashboard() {
         {/* Tabs */}
         <div className="max-w-7xl mx-auto px-4 flex gap-1 pb-2">
           {(
-            ["overview", "creators", "donations", "verification", "reports", "notifications"] as const
+            [
+              "overview",
+              "creators",
+              "donations",
+              "verification",
+              "reports",
+              "refunds",
+              "notifications",
+            ] as const
           ).map(t => (
             <button
               key={t}
@@ -866,6 +881,7 @@ export function AdminDashboard() {
           </div>
         )}
 
+        {tab === "refunds" && <RefundQueue />}
         {tab === "verification" && <VerificationQueue />}
         {/* ── REPORTS REVIEW QUEUE TAB ───────────────────────────────────── */}
         {tab === "reports" && (

@@ -291,6 +291,27 @@ const schema = defineSchema({
     provider: v.string(),
     processedAt: v.number(),
   }).index("by_eventKey", ["eventKey"]),
+  refundRequests: defineTable({
+    donationId: v.id("donations"),
+    creatorId: v.id("creators"),
+    requesterUserId: v.id("users"),
+    requesterEmail: v.optional(v.string()),
+    reason: v.string(),
+    status: v.union(
+      v.literal("open"),
+      v.literal("approved"),
+      v.literal("denied"),
+    ),
+    reviewNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.id("users")),
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_donation", ["donationId"])
+    .index("by_requester", ["requesterUserId"])
+    .index("by_status", ["status"])
+    .index("by_createdAt", ["createdAt"]),
+
   verificationRequests: defineTable({
     creatorId: v.id("creators"),
     userId: v.id("users"),
