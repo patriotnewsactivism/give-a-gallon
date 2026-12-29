@@ -2,7 +2,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { PLATFORM_FEE_PCT } from "./constants";
+import { availableCreditCents, payoutBatchOutcome, payoutSendCents } from "./payoutMath";
 
 function paypalBase(): string {
   return process.env.PAYPAL_ENV === "sandbox"
@@ -45,10 +45,11 @@ export const triggerPayout = internalAction({
       };
     }
 
-    const owed =
-      creator.totalAmountCents * (1 - PLATFORM_FEE_PCT) -
-      creator.payoutsCents;
-    const payoutAmountCents = Math.floor(owed);
+    const creditCents = availableCreditCents(
+      creator.creatorCreditCents ?? 0,
+      creator.payoutsCents,
+    );
+    const payoutAmountCents = payoutSendCents(creditCents);
 
     if (payoutAmountCents <= 0) {
       return {
@@ -58,9 +59,14 @@ export const triggerPayout = internalAction({
       };
     }
 
-    const payoutAmountUSD = (payoutAmountCents / 100).toFixed(2);
+    const reserved = await ctx.runMutation(
+      internal.paypalConnectMutations.reservePayout,
+      { creatorId, amountCents: creditCents },
+    );
+
+    const payoutAmountUSD = (reserved.sendCents / 100).toFixed(2);
     const token = await getPayPalToken();
-    const senderBatchId = `${creatorId}_${Date.now()}`;
+    const senderBatchId = `cron_${creatorId}_${reserved.payoutsCents}`;
 
     const res = await fetch(`${paypalBase()}/v1/payments/payouts`, {
       method: "POST",
@@ -92,6 +98,10 @@ export const triggerPayout = internalAction({
 
     if (!res.ok) {
       const errorText = await res.text();
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+        creatorId,
+        amountCents: reserved.amountCents,
+      });
       console.error(`PayPal Payout failed: ${errorText}`);
       throw new Error(`PayPal Payout failed: ${errorText}`);
     }
@@ -101,19 +111,22 @@ export const triggerPayout = internalAction({
     };
     const batchStatus = data.batch_header?.batch_status;
 
-    if (batchStatus === "SUCCESS" || batchStatus === "PENDING" || batchStatus === "PROCESSING") {
-      await ctx.runMutation(internal.paypalMutations.updatePayoutsCents, {
-        creatorId,
-        payoutAmountCents,
-      });
-
+    const outcome = payoutBatchOutcome(batchStatus);
+    if (outcome === "paid" || outcome === "pending") {
       return {
-        success: true,
-        message: `Payout of $${payoutAmountUSD} sent (batch: ${data.batch_header.payout_batch_id})`,
-        payoutAmountCents,
+        success: outcome === "paid",
+        message:
+          outcome === "paid"
+            ? `Payout of $${payoutAmountUSD} sent (batch: ${data.batch_header.payout_batch_id})`
+            : `Payout of $${payoutAmountUSD} is pending at PayPal (batch: ${data.batch_header.payout_batch_id})`,
+        payoutAmountCents: reserved.sendCents,
       };
     }
 
+    await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+      creatorId,
+      amountCents: reserved.amountCents,
+    });
     throw new Error(`PayPal Payout batch status: ${batchStatus}`);
   },
 });

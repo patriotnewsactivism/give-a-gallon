@@ -7,6 +7,9 @@ export const FEE_SPLIT_COPY =
 
 export const PAYOUT_COPY =
   "Payouts go to your PayPal balance after the $0.25 PayPal Payouts fee for that payout. If you later move the balance to a bank or card with PayPal Instant Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.50% for business accounts (minimum $0.50). Give A Gallon does not charge Instant Transfer fees. Standard transfers are free.";
+
+export const PAYOUT_TIMING_COPY =
+  "A completed donation is available for payout as soon as PayPal capture completes. There is no multi-day clearing hold. Payouts unlock once you're verified. After that, you can request a payout, and the daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits the recipient's PayPal balance within minutes. If the payout email has no PayPal account, the payout stays pending until it is claimed.";
 export const GALLON_PRESETS = [1, 3, 5, 10, 20];
 
 export const CATEGORIES = [

@@ -3,6 +3,13 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
+import {
+  availableCreditCents,
+  isPayoutVerified,
+  isPayPalEmail,
+  MIN_PAYOUT_CENTS,
+  payoutSendCents,
+} from "./payoutMath";
 
 export const getMyCreator = internalQuery({
   args: {},
@@ -19,22 +26,65 @@ export const getMyCreator = internalQuery({
 export const setPayPalEmail = internalMutation({
   args: { creatorId: v.id("creators"), paypalEmail: v.string() },
   handler: async (ctx, { creatorId, paypalEmail }) => {
+    const email = paypalEmail.trim().toLowerCase();
+    if (!isPayPalEmail(email)) {
+      throw new Error("Enter a valid PayPal email address");
+    }
     await ctx.db.patch(creatorId, {
-      paypalEmail,
+      paypalEmail: email,
       stripeAccountId: "paypal_payout",
       stripeAccountStatus: "active",
     });
   },
 });
 
-export const recordPayout = internalMutation({
+export const reservePayout = internalMutation({
+  args: { creatorId: v.id("creators"), amountCents: v.number() },
+  handler: async (ctx, { creatorId, amountCents }) => {
+    if (!Number.isInteger(amountCents) || amountCents < MIN_PAYOUT_CENTS) {
+      throw new Error("Minimum payout is $1.00");
+    }
+    const creator = await ctx.db.get(creatorId);
+    if (!creator) throw new Error("Creator not found");
+    if (!creator.paypalEmail) {
+      throw new Error("No PayPal email on file");
+    }
+    if (!isPayoutVerified(creator.verificationStatus)) {
+      throw new Error("Payouts unlock once you're verified");
+    }
+    const available = availableCreditCents(
+      creator.creatorCreditCents ?? 0,
+      creator.payoutsCents ?? 0,
+    );
+    if (available < MIN_PAYOUT_CENTS || amountCents > available) {
+      throw new Error("Insufficient funds available for payout.");
+    }
+    const sendCents = payoutSendCents(available);
+    if (sendCents <= 0) {
+      throw new Error(
+        "Payout would not be positive after the PayPal payout fee.",
+      );
+    }
+    // Settle the full available credit. PayPal receives that credit minus the
+    // $0.25 payout fee, so the fee cannot make the transfer negative.
+    const payoutsCents = (creator.payoutsCents ?? 0) + available;
+    await ctx.db.patch(creatorId, { payoutsCents });
+    return {
+      paypalEmail: creator.paypalEmail,
+      amountCents: available,
+      sendCents,
+      payoutsCents,
+    };
+  },
+});
+
+export const releasePayout = internalMutation({
   args: { creatorId: v.id("creators"), amountCents: v.number() },
   handler: async (ctx, { creatorId, amountCents }) => {
     const creator = await ctx.db.get(creatorId);
     if (!creator) throw new Error("Creator not found");
-    const currentPayouts = creator.payoutsCents ?? 0;
     await ctx.db.patch(creatorId, {
-      payoutsCents: currentPayouts + amountCents,
+      payoutsCents: Math.max(0, (creator.payoutsCents ?? 0) - amountCents),
     });
   },
 });

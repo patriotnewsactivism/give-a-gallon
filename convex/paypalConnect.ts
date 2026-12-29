@@ -4,6 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action } from "./_generated/server";
+import { availableCreditCents, MIN_PAYOUT_CENTS, payoutBatchOutcome, payoutSendCents } from "./payoutMath";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -58,7 +59,9 @@ export const getBalance = action({
     );
     if (!creator) throw new Error("Creator not found");
     const totalPaidOut = creator.payoutsCents ?? 0;
-    const netCents = Math.round(creator.totalAmountCents * 0.95) - totalPaidOut;
+    const netCents = payoutSendCents(
+      availableCreditCents(creator.creatorCreditCents ?? 0, totalPaidOut),
+    );
     return {
       availableCents: Math.max(0, netCents),
       pendingCents: 0,
@@ -80,37 +83,35 @@ export const requestPayout = action({
     if (!creator) throw new Error("Creator not found");
     if (!(creator as any).paypalEmail)
       throw new Error("No PayPal email on file — please add one in Settings.");
-    if (amountCents < 100) throw new Error("Minimum payout is $1.00");
-
-    const totalPaidOut = creator.payoutsCents ?? 0;
-    const availableCents =
-      Math.round(creator.totalAmountCents * 0.95) - totalPaidOut;
-    if (amountCents > availableCents) {
-      throw new Error("Insufficient funds available for payout.");
+    if (!Number.isInteger(amountCents) || amountCents < MIN_PAYOUT_CENTS) {
+      throw new Error("Minimum payout is $1.00");
     }
 
-    const feeCents = instant
-      ? Math.min(1000, Math.max(50, Math.round(amountCents * 0.015)))
-      : 0;
-    const netCents = amountCents - feeCents;
+    // Reserve the balance before calling PayPal so two concurrent requests
+    // cannot both pass the available-balance check.
+    const reserved = await ctx.runMutation(
+      internal.paypalConnectMutations.reservePayout,
+      {
+        creatorId: creator._id,
+        amountCents,
+      },
+    );
+
+    // PayPal charges $0.25 per payout item. That fee is deducted once from
+    // this payout, not from each donation.
+    const feeCents = 25;
+    const netCents = reserved.sendCents;
 
     const clientId = process.env.PAYPAL_CLIENT_ID;
     const secret = process.env.PAYPAL_SECRET;
-    const batchId = `payout_${creator._id}_${Date.now()}`;
+    const batchId = `payout_${creator._id}_${reserved.payoutsCents}`;
 
     if (!clientId || !secret) {
-      // Simulation mode for development/preview environments without PayPal configured
-      await ctx.runMutation(internal.paypalConnectMutations.recordPayout, {
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
         creatorId: creator._id,
-        amountCents,
+        amountCents: reserved.amountCents,
       });
-      return {
-        success: true,
-        payoutId: `sim_${batchId}`,
-        feeCents,
-        netCents,
-        method: instant ? "instant" : "standard",
-      };
+      throw new Error("PayPal not configured");
     }
 
     const token = await getPayPalToken();
@@ -121,6 +122,7 @@ export const requestPayout = action({
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        "PayPal-Request-Id": batchId,
       },
       body: JSON.stringify({
         sender_batch_header: {
@@ -141,19 +143,35 @@ export const requestPayout = action({
       }),
     });
 
-    if (!res.ok) throw new Error(`PayPal payout error: ${await res.text()}`);
+    if (!res.ok) {
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+        creatorId: creator._id,
+        amountCents: reserved.amountCents,
+      });
+      throw new Error(`PayPal payout error: ${await res.text()}`);
+    }
 
-    await ctx.runMutation(internal.paypalConnectMutations.recordPayout, {
-      creatorId: creator._id,
-      amountCents,
-    });
+    const data = (await res.json()) as {
+      batch_header?: { payout_batch_id?: string; batch_status?: string };
+    };
+    const outcome = payoutBatchOutcome(data.batch_header?.batch_status);
+    if (outcome === "failed") {
+      await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
+        creatorId: creator._id,
+        amountCents: reserved.amountCents,
+      });
+      throw new Error(
+        `PayPal payout batch status: ${data.batch_header?.batch_status ?? "missing"}`,
+      );
+    }
 
     return {
-      success: true,
-      payoutId: batchId,
+      success: outcome === "paid",
+      pending: outcome === "pending",
+      payoutId: data.batch_header?.payout_batch_id ?? batchId,
       feeCents,
       netCents,
-      method: instant ? "instant" : "standard",
+      method: "paypal_balance",
     };
   },
 });
