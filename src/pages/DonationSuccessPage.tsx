@@ -251,7 +251,7 @@ export function DonationSuccessPage() {
           {donation && (
             <p className="text-xs text-muted-foreground mb-4">
               ${(donation.amountCents / 100).toFixed(2)} processed · 5% platform
-              fee · ~92% to creator
+              platform fee and actual PayPal checkout fee deducted from the creator credit
             </p>
           )}
 

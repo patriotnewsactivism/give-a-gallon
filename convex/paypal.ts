@@ -2,7 +2,11 @@
 // Give a Gallon — PayPal Checkout actions (Node.js runtime)
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action } from "./_generated/server";
+import { internalAction, action } from "./_generated/server";
+import {
+  assertCapturedPayment,
+  isWholeGallonCount,
+} from "./paypalMoney";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -30,6 +34,74 @@ function paypalBase(): string {
     : "https://api-m.paypal.com";
 }
 
+type PayPalCapture = {
+  id?: string;
+  status?: string;
+  custom_id?: string;
+  amount?: { currency_code?: string; value?: string };
+};
+
+async function readCapture(
+  token: string,
+  captureId: string,
+): Promise<PayPalCapture> {
+  const res = await fetch(`${paypalBase()}/v2/payments/captures/${captureId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to load PayPal capture: ${await res.text()}`);
+  }
+  return (await res.json()) as PayPalCapture;
+}
+
+async function creditCapturedDonation(
+  ctx: { runQuery: Function; runMutation: Function },
+  token: string,
+  donation: {
+    _id: string;
+    amountCents: number;
+    status: string;
+    stripeSessionId?: string;
+  },
+  captureId: string,
+): Promise<void> {
+  const capture = await readCapture(token, captureId);
+  let customId = capture.custom_id;
+  if (!customId && donation.stripeSessionId) {
+    const orderRes = await fetch(
+      `${paypalBase()}/v2/checkout/orders/${donation.stripeSessionId}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!orderRes.ok) {
+      throw new Error(`Failed to load PayPal order: ${await orderRes.text()}`);
+    }
+    const order = (await orderRes.json()) as {
+      purchase_units?: Array<{
+        custom_id?: string;
+        payments?: { captures?: Array<{ id?: string }> };
+      }>;
+    };
+    const unit = order.purchase_units?.[0];
+    const listed = unit?.payments?.captures?.some(c => c.id === captureId);
+    if (!listed) throw new Error("Capture is not part of the donation order");
+    customId = unit?.custom_id;
+  }
+  assertCapturedPayment({
+    donationId: donation._id,
+    expectedAmountCents: donation.amountCents,
+    captureId: capture.id,
+    captureStatus: capture.status,
+    currency: capture.amount?.currency_code,
+    capturedValue: capture.amount?.value,
+    customId,
+  });
+  await ctx.runMutation(internal.paypalMutations.completeDonation, {
+    donationId: donation._id,
+    paypalCaptureId: captureId,
+    capturedAmountCents: donation.amountCents,
+  });
+}
+
 export const createCheckoutSession = action({
   args: {
     creatorId: v.id("creators"),
@@ -44,9 +116,9 @@ export const createCheckoutSession = action({
     ctx,
     args,
   ): Promise<{ url: string; orderId: string; donationId: string }> => {
-    if (args.gallons < 1 || args.gallons > 1000)
-      throw new Error("Gallons must be between 1 and 1000");
-    const amountCents = Math.round(args.gallons * 425);
+    if (!isWholeGallonCount(args.gallons))
+      throw new Error("Gallons must be a whole number between 1 and 1000");
+    const amountCents = args.gallons * 425;
     const platformFeeCents = Math.round(amountCents * 0.05);
     const amountUSD = (amountCents / 100).toFixed(2);
 
@@ -121,6 +193,15 @@ export const captureOrder = action({
     ctx,
     { orderId },
   ): Promise<{ success: boolean; donationId: string }> => {
+    const donation = await ctx.runQuery(
+      internal.paypalMutations.getDonationByPayPalOrderId,
+      { paypalOrderId: orderId },
+    );
+    if (!donation) throw new Error("Unknown PayPal order");
+    if (donation.status === "completed") {
+      return { success: true, donationId: donation._id };
+    }
+
     const token = await getPayPalToken();
     const res = await fetch(
       `${paypalBase()}/v2/checkout/orders/${orderId}/capture`,
@@ -129,32 +210,44 @@ export const captureOrder = action({
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
+          "PayPal-Request-Id": `capture-${donation._id}`,
         },
       },
     );
-    if (!res.ok)
-      throw new Error(`Failed to capture PayPal order: ${await res.text()}`);
-    const data = (await res.json()) as {
-      purchase_units: Array<{
-        custom_id?: string;
-        reference_id?: string;
-        payments?: { captures?: Array<{ id: string }> };
-      }>;
-    };
-    const unit = data.purchase_units?.[0];
-    const donationId = unit?.custom_id || unit?.reference_id;
-    const captureId = unit?.payments?.captures?.[0]?.id;
-    if (!donationId)
-      throw new Error("No donationId in PayPal capture response");
-    await ctx.runMutation(internal.paypalMutations.completeDonation, {
-      donationId,
-      paypalCaptureId: captureId,
-    });
-    return { success: true, donationId };
+
+    let captureId: string | undefined;
+    if (res.ok) {
+      const data = (await res.json()) as {
+        purchase_units?: Array<{
+          payments?: { captures?: Array<{ id?: string }> };
+        }>;
+      };
+      captureId = data.purchase_units?.[0]?.payments?.captures?.[0]?.id;
+    } else {
+      // A retry after a successful capture is safe: reload the order and
+      // credit only if PayPal already captured this donation's amount.
+      const orderRes = await fetch(
+        `${paypalBase()}/v2/checkout/orders/${orderId}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!orderRes.ok) {
+        throw new Error(`Failed to capture PayPal order: ${await res.text()}`);
+      }
+      const order = (await orderRes.json()) as {
+        purchase_units?: Array<{
+          payments?: { captures?: Array<{ id?: string }> };
+        }>;
+      };
+      captureId = order.purchase_units?.[0]?.payments?.captures?.[0]?.id;
+    }
+
+    if (!captureId) throw new Error("PayPal capture id missing");
+    await creditCapturedDonation(ctx, token, donation, captureId);
+    return { success: true, donationId: donation._id };
   },
 });
 
-export const handleWebhook = action({
+export const handleWebhook = internalAction({
   args: { payload: v.string(), headers: v.string() },
   handler: async (ctx, { payload, headers }): Promise<{ received: boolean }> => {
     const parsedHeaders = JSON.parse(headers) as Record<string, string>;
@@ -165,7 +258,13 @@ export const handleWebhook = action({
     const authAlgo = parsedHeaders["paypal-auth-algo"];
     const transmissionSig = parsedHeaders["paypal-transmission-sig"];
 
-    if (!transmissionId || !transmissionTime || !certUrl || !authAlgo || !transmissionSig) {
+    if (
+      !transmissionId ||
+      !transmissionTime ||
+      !certUrl ||
+      !authAlgo ||
+      !transmissionSig
+    ) {
       throw new Error("Missing PayPal webhook signature headers");
     }
 
@@ -213,29 +312,37 @@ export const handleWebhook = action({
     }
 
     const event = JSON.parse(payload) as {
+      id?: string;
       event_type: string;
       resource: {
         id?: string;
         custom_id?: string;
-        purchase_units?: Array<{ custom_id?: string }>;
       };
     };
-    const eventType = event.event_type;
-    if (
-      eventType === "CHECKOUT.ORDER.APPROVED" ||
-      eventType === "PAYMENT.CAPTURE.COMPLETED"
-    ) {
-      const resource = event.resource;
-      const donationId =
-        resource?.custom_id || resource?.purchase_units?.[0]?.custom_id;
-      const captureId = resource?.id;
-      if (donationId) {
-        await ctx.runMutation(internal.paypalMutations.completeDonation, {
-          donationId,
-          paypalCaptureId: captureId,
-        });
-      }
+
+    // Approval is not payment. Credit only a completed capture, after PayPal
+    // confirms amount, currency, and donation id.
+    if (event.event_type !== "PAYMENT.CAPTURE.COMPLETED") {
+      return { received: true };
     }
+
+    const captureId = event.resource?.id;
+    const donationId = event.resource?.custom_id;
+    if (!captureId || !donationId) {
+      throw new Error("Capture webhook missing capture id or donation id");
+    }
+
+    const donation = await ctx.runQuery(
+      internal.paypalMutations.getDonationForCapture,
+      { donationId },
+    );
+    if (!donation) throw new Error("Donation not found for capture");
+    // Credit first. completeDonation is idempotent, so a PayPal retry after a
+    // crash still records the gift. Claiming the event first would drop the retry.
+    await creditCapturedDonation(ctx, token, donation, captureId);
+    await ctx.runMutation(internal.paypalMutations.claimWebhookEvent, {
+      eventKey: event.id || transmissionId,
+    });
     return { received: true };
   },
 });

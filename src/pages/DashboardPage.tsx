@@ -444,11 +444,11 @@ function PayoutPanel({ creator }: { creator: any }) {
             {[
               {
                 icon: "⚡",
-                text: "Instant payout — ~30 min to your debit card (1.5% fee, min $0.50)",
+                text: "Payouts are sent to the PayPal email you save here",
               },
               {
                 icon: "🏦",
-                text: "Standard payout — 1–2 business days, no fee",
+                text: "If you later use PayPal Instant Transfer, PayPal charges 1.75% personal or 1.50% business. Standard transfers are free.",
               },
               {
                 icon: "🔒",
@@ -626,13 +626,10 @@ function PayoutPanel({ creator }: { creator: any }) {
           {canPayout && (
             <span className="text-foreground/70">
               {" "}
-              Stripe charges{" "}
-              <strong>${(instantFeeCents / 100).toFixed(2)}</strong> to process
-              instantly — you receive{" "}
-              <strong className="text-fuel">
-                ${(instantNetCents / 100).toFixed(2)}
-              </strong>
-              . We keep nothing.
+              Payouts go to your PayPal balance after a $0.25 PayPal Payouts fee
+              for that payout. If you later use PayPal Instant Transfer, PayPal charges 1.75%
+              for personal accounts (minimum $0.25, maximum $25) or 1.50% for
+              business accounts (minimum $0.50). Standard transfers are free.
             </span>
           )}
         </p>
@@ -698,9 +695,8 @@ function PayoutPanel({ creator }: { creator: any }) {
           {payoutResult.method === "instant" ? (
             <>
               ⚡ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
-              on its way — ~30 min to your card. (Stripe processing fee: $
-              {(payoutResult.feeCents / 100).toFixed(2)} — passed through at
-              cost)
+              sent to your PayPal balance after the $0.25 PayPal Payouts fee.
+              Give A Gallon does not charge an Instant Transfer fee.
             </>
           ) : (
             <>
