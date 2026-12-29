@@ -2,7 +2,20 @@
   "buildCommand": "vite build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "functions": {
+    "api/campaign.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|embed(?:/|$)|explore$|impact$|membership$|login$|signup$|donation-success$|donation-cancel$|leaderboard$|privacy$|privacy-policy$|terms$|tos$|support$|browse$|campaigns$|start$|dashboard$|settings$|my-impact$|referrals$|admin$|sitemap\\.xml$|robots\\.txt$)[^/.]+)",
+      "destination": "/api/campaign?slug=$1"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
