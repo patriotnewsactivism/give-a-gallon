@@ -619,16 +619,10 @@ function PayoutPanel({ creator }: { creator: any }) {
           <span className="ml-auto text-xs text-muted-foreground">~30 min</span>
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          Money on your debit card in about 30 minutes. No waiting days.
-          {canPayout && (
-            <span className="text-foreground/70">
-              {" "}
-              Payouts go to your PayPal balance after a $0.25 PayPal Payouts fee
-              for that payout. If you later use PayPal Instant Transfer, PayPal charges 1.75%
-              for personal accounts (minimum $0.25, maximum $25) or 1.50% for
-              business accounts (minimum $0.50). Standard transfers are free.
-            </span>
-          )}
+          Payouts go to your PayPal balance after a $0.25 PayPal Payouts fee
+          for that payout. If you later use PayPal Instant Transfer, PayPal charges 1.75%
+          for personal accounts (minimum $0.25, maximum $25) or 1.50% for
+          business accounts (minimum $0.50). Standard transfers are free.
         </p>
         <Button
           className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"

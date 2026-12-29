@@ -60,6 +60,7 @@ const schema = defineSchema({
     isFeatured: v.optional(v.boolean()),
     featuredNote: v.optional(v.string()),
     networkSource: v.optional(v.string()),
+    creatorCreditCents: v.optional(v.number()),
     // Referral
     referralCode: v.optional(v.string()),
     referralCount: v.optional(v.number()),
@@ -105,6 +106,9 @@ const schema = defineSchema({
     gallons: v.number(),
     amountCents: v.number(),
     platformFeeCents: v.number(),
+    paypalFeeCents: v.optional(v.number()),
+    creatorCreditCents: v.optional(v.number()),
+    feeReviewRequired: v.optional(v.boolean()),
     message: v.optional(v.string()),
     isAnonymous: v.boolean(),
     status: v.union(

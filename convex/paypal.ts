@@ -39,6 +39,7 @@ type PayPalCapture = {
   status?: string;
   custom_id?: string;
   amount?: { currency_code?: string; value?: string };
+  seller_receivable_breakdown?: { paypal_fee?: { value?: string } };
 };
 
 async function readCapture(
@@ -99,6 +100,7 @@ async function creditCapturedDonation(
     donationId: donation._id,
     paypalCaptureId: captureId,
     capturedAmountCents: donation.amountCents,
+    paypalFeeValue: capture.seller_receivable_breakdown?.paypal_fee?.value,
   });
 }
 

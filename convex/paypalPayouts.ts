@@ -2,7 +2,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { availablePayoutCents, payoutBatchOutcome } from "./payoutMath";
+import { availableCreditCents, payoutBatchOutcome, payoutSendCents } from "./payoutMath";
 
 function paypalBase(): string {
   return process.env.PAYPAL_ENV === "sandbox"
@@ -45,10 +45,11 @@ export const triggerPayout = internalAction({
       };
     }
 
-    const payoutAmountCents = availablePayoutCents(
-      creator.totalAmountCents,
+    const creditCents = availableCreditCents(
+      creator.creatorCreditCents ?? 0,
       creator.payoutsCents,
     );
+    const payoutAmountCents = payoutSendCents(creditCents);
 
     if (payoutAmountCents <= 0) {
       return {
@@ -60,10 +61,10 @@ export const triggerPayout = internalAction({
 
     const reserved = await ctx.runMutation(
       internal.paypalConnectMutations.reservePayout,
-      { creatorId, amountCents: payoutAmountCents },
+      { creatorId, amountCents: creditCents },
     );
 
-    const payoutAmountUSD = (reserved.amountCents / 100).toFixed(2);
+    const payoutAmountUSD = (reserved.sendCents / 100).toFixed(2);
     const token = await getPayPalToken();
     const senderBatchId = `cron_${creatorId}_${reserved.payoutsCents}`;
 
@@ -118,7 +119,7 @@ export const triggerPayout = internalAction({
           outcome === "paid"
             ? `Payout of $${payoutAmountUSD} sent (batch: ${data.batch_header.payout_batch_id})`
             : `Payout of $${payoutAmountUSD} is pending at PayPal (batch: ${data.batch_header.payout_batch_id})`,
-        payoutAmountCents: reserved.amountCents,
+        payoutAmountCents: reserved.sendCents,
       };
     }
 

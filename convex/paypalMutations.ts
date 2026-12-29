@@ -5,7 +5,11 @@ import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 
 import { PLATFORM_FEE_PCT } from "./constants";
-import { availablePayoutCents, MIN_PAYOUT_CENTS } from "./payoutMath";
+import {
+  availableCreditCents,
+  donationCredit,
+  MIN_PAYOUT_CENTS,
+} from "./payoutMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -91,8 +95,12 @@ export const completeDonation = internalMutation({
     donationId: v.string(),
     paypalCaptureId: v.string(),
     capturedAmountCents: v.number(),
+    paypalFeeValue: v.optional(v.string()),
   },
-  handler: async (ctx, { donationId, paypalCaptureId, capturedAmountCents }) => {
+  handler: async (
+    ctx,
+    { donationId, paypalCaptureId, capturedAmountCents, paypalFeeValue },
+  ) => {
     const donation = (await ctx.db.get(
       donationId as any,
     )) as Doc<"donations"> | null;
@@ -110,8 +118,21 @@ export const completeDonation = internalMutation({
       throw new Error("Captured amount does not match donation");
     }
 
+    const credit = donationCredit(donation.amountCents, paypalFeeValue);
+    if (credit.status === "needs_review") {
+      await ctx.db.patch(donation._id, {
+        feeReviewRequired: true,
+        ...(paypalCaptureId ? { stripePaymentIntentId: paypalCaptureId } : {}),
+      });
+      return;
+    }
+
     await ctx.db.patch(donation._id, {
       status: "completed",
+      paypalFeeCents: credit.paypalFeeCents,
+      creatorCreditCents: credit.creatorCreditCents,
+      platformFeeCents: credit.platformFeeCents,
+      feeReviewRequired: false,
       ...(paypalCaptureId ? { stripePaymentIntentId: paypalCaptureId } : {}),
     });
 
@@ -123,6 +144,8 @@ export const completeDonation = internalMutation({
         totalGallons: creator.totalGallons + donation.gallons,
         totalDonations: creator.totalDonations + 1,
         totalAmountCents: creator.totalAmountCents + donation.amountCents,
+        creatorCreditCents:
+          (creator.creatorCreditCents ?? 0) + credit.creatorCreditCents,
       });
     }
 
@@ -177,8 +200,8 @@ export const getEligibleCreatorsForPayout = internalQuery({
     return creators
       .filter((c) => {
         if (!c.paypalEmail || !c.isActive) return false;
-        const owed = availablePayoutCents(
-          c.totalAmountCents,
+        const owed = availableCreditCents(
+          c.creatorCreditCents ?? 0,
           c.payoutsCents ?? 0,
         );
         return owed >= MIN_PAYOUT_CENTS;
