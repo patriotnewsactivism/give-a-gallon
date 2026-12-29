@@ -8,6 +8,7 @@ import { PLATFORM_FEE_PCT } from "./constants";
 import {
   availableCreditCents,
   donationCredit,
+  isPayoutVerified,
   MIN_PAYOUT_CENTS,
 } from "./payoutMath";
 
@@ -198,15 +199,16 @@ export const getEligibleCreatorsForPayout = internalQuery({
     const creators = await ctx.db.query("creators").collect();
 
     return creators
-      .filter((c) => {
+      .filter(c => {
         if (!c.paypalEmail || !c.isActive) return false;
+        if (!isPayoutVerified(c.verificationStatus)) return false;
         const owed = availableCreditCents(
           c.creatorCreditCents ?? 0,
           c.payoutsCents ?? 0,
         );
         return owed >= MIN_PAYOUT_CENTS;
       })
-      .map((c) => ({
+      .map(c => ({
         _id: c._id,
         paypalEmail: c.paypalEmail!,
         totalAmountCents: c.totalAmountCents,

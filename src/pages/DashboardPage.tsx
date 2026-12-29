@@ -23,7 +23,7 @@ import { FuelGauge } from "@/components/FuelGauge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { GALLON_PRICE, PAYOUT_TIMING_COPY } from "@/lib/constants";
+import { GALLON_PRICE } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 
 export function DashboardPage() {
@@ -428,7 +428,7 @@ function PayoutPanel({ creator }: { creator: any }) {
             </span>
           </div>
           <p className="text-sm font-semibold">
-            Payouts unlock 24 hours after the campaign is created.
+            Payouts stay locked until the creator is verified.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
             Other platforms make you wait 2–5 days. We don't. Gas when you need
@@ -567,7 +567,12 @@ function PayoutPanel({ creator }: { creator: any }) {
   // ── Active — full payout UI ──
   const available = balance?.availableCents ?? 0;
   const pending = balance?.pendingCents ?? 0;
-  const canPayout = available >= 100;
+  const verified =
+    creator.verificationStatus === "community" ||
+    creator.verificationStatus === "journalist" ||
+    creator.verificationStatus === "organization" ||
+    creator.verificationStatus === "platform";
+  const canPayout = verified && available >= 100;
 
   // Instant fee preview: 1.5%, min $0.50, max $10
   const instantFeeCents = canPayout
@@ -622,10 +627,17 @@ function PayoutPanel({ creator }: { creator: any }) {
           <span className="ml-auto text-xs text-muted-foreground">~30 min</span>
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          {PAYOUT_TIMING_COPY} Payouts go to your PayPal balance after a $0.25
-          PayPal Payouts fee for that payout. If you later use PayPal Instant
-          Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25,
-          maximum $25) or 1.50% for business accounts (minimum $0.50). Standard
+          Payouts stay locked until the creator is verified. A completed
+          donation is available for payout as soon as PayPal capture completes.
+          After verification, you can request a payout, and the daily payout job
+          also sends eligible balances at 6:00 PM US Central during standard
+          time, or 7:00 PM US Central during daylight saving time (00:00 UTC).
+          PayPal normally credits your PayPal balance within minutes. If the
+          payout email has no PayPal account, the payout stays pending until it
+          is claimed. Payouts go to your PayPal balance after a $0.25 PayPal
+          Payouts fee for that payout. If you later use PayPal Instant Transfer,
+          PayPal charges 1.75% for personal accounts (minimum $0.25, maximum
+          $25) or 1.50% for business accounts (minimum $0.50). Standard
           transfers are free.
         </p>
         <Button
@@ -676,7 +688,12 @@ function PayoutPanel({ creator }: { creator: any }) {
             PayPal capture completes.
           </p>
         )}
-        {!canPayout && available > 0 && (
+        {!verified && (
+          <p className="text-xs text-yellow-500 text-center mt-2">
+            Payouts stay locked until the creator is verified.
+          </p>
+        )}
+        {verified && !canPayout && available > 0 && (
           <p className="text-xs text-yellow-500 text-center mt-2">
             Minimum payout is $1.00 — you're almost there.
           </p>
