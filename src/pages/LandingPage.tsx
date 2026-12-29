@@ -20,6 +20,7 @@ import { DonationTicker } from "@/components/DonationTicker";
 import { FeaturedCampaigns } from "@/components/FeaturedCampaigns";
 import { FuelGauge } from "@/components/FuelGauge";
 import { FuelGaugeMark } from "@/components/FuelGaugeMark";
+import { GoFundMeCallout } from "@/components/GoFundMeCallout";
 import { NetworkBanner } from "@/components/NetworkBanner";
 import { NewestCreators } from "@/components/NewestCreators";
 import { Reveal } from "@/components/Reveal";
@@ -1234,6 +1235,7 @@ export function LandingPage() {
   return (
     <div className="flex flex-col">
       <HeroSection />
+      <GoFundMeCallout />
       <CategoryBrowseSection />
       <FounderStorySection />
       <NewestCreators />
