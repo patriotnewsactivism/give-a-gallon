@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 
 export function TermsOfServicePage() {
   useEffect(() => {
+    const id = window.location.hash.replace("#", "");
+    if (id) {
+      document.getElementById(id)?.scrollIntoView();
+      return;
+    }
     window.scrollTo(0, 0);
   }, []);
 
@@ -271,7 +276,7 @@ export function TermsOfServicePage() {
           </p>
         </Section>
 
-        <Section title="9. Removal and Suspension">
+        <Section id="removal" title="9. Removal and Suspension">
           <p>
             We reserve the right to remove any campaign or suspend any account
             that:
@@ -419,14 +424,16 @@ export function TermsOfServicePage() {
 }
 
 function Section({
+  id,
   title,
   children,
 }: {
+  id?: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-10">
+    <section id={id} className="mb-10">
       <h2
         className="text-lg font-bold uppercase text-fuel tracking-wide mb-4"
         style={{ fontFamily: "var(--font-display)" }}

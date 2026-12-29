@@ -20,13 +20,14 @@ import { DonationTicker } from "@/components/DonationTicker";
 import { FeaturedCampaigns } from "@/components/FeaturedCampaigns";
 import { FuelGauge } from "@/components/FuelGauge";
 import { FuelGaugeMark } from "@/components/FuelGaugeMark";
+import { GoFundMeCallout } from "@/components/GoFundMeCallout";
 import { NetworkBanner } from "@/components/NetworkBanner";
 import { NewestCreators } from "@/components/NewestCreators";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
+import { FEE_COPY } from "@/content/fees";
 import { CATEGORIES, GALLON_PRICE } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
-import { VERIFICATION_TIERS } from "../../convex/constants";
 
 function HeroSection() {
   const stats = useQuery(api.donations.platformStats);
@@ -180,7 +181,7 @@ function HeroSection() {
             <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
               Give one gallon at a time to{" "}
               <span className="font-semibold text-foreground">
-                verified activists, journalists, veterans, and families
+                activists, journalists, veterans, and families
               </span>{" "}
               who need to get somewhere important. Fast, transparent, and
               direct.
@@ -224,7 +225,11 @@ function HeroSection() {
                 payouts
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="size-3.5 text-fuel" /> Live in 60 seconds
+                <Sparkles className="size-3.5 text-fuel" />{" "}
+                <span>
+                  Campaigns go live immediately. New campaigns are unverified
+                  until reviewed.
+                </span>
               </span>
             </div>
 
@@ -422,7 +427,7 @@ function HowItWorksSection() {
       num: "01",
       title: "Tell Your Story",
       description:
-        "Sign up as an activist, journalist, or creator. Describe what you're covering and where you need to go. Live in under a minute.",
+        "Sign up as an activist, journalist, or creator. Describe what you're covering and where you need to go. Campaigns go live immediately. New campaigns are unverified until reviewed.",
       icon: Users,
     },
     {
@@ -435,7 +440,7 @@ function HowItWorksSection() {
       num: "03",
       title: "Cover the Distance",
       description:
-        "Funds hit your account fast. Gas up, hit the road, and do the work. Your supporters literally put you on the ground.",
+        "Payouts sent to your PayPal account. Gas up, hit the road, and do the work. Your supporters literally put you on the ground.",
       icon: TrendingUp,
     },
   ];
@@ -484,30 +489,6 @@ function HowItWorksSection() {
 }
 
 function TrustSection() {
-  const tiers = [
-    {
-      title: "Community Vouched",
-      desc: "Vetted by the Give-A-Gallon community through successful previous campaigns and social proof.",
-      icon: Users,
-      color: "text-blue-400",
-      badge: "✓",
-    },
-    {
-      title: "Journalist Verified",
-      desc: "Verified as an independent reporter or documentarian covering real-world events.",
-      icon: Megaphone,
-      color: "text-violet-400",
-      badge: "✓✓",
-    },
-    {
-      title: "Platform Verified",
-      desc: "The highest level of trust. Identity and mission manually verified by the Give-A-Gallon team.",
-      icon: Shield,
-      color: "text-fuel",
-      badge: "✦",
-    },
-  ];
-
   return (
     <section className="border-t border-border/30 py-20 sm:py-28 bg-fuel/[0.01]">
       <div className="container">
@@ -526,23 +507,9 @@ function TrustSection() {
               </span>
             </h2>
             <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-              Transparency isn't just a feature — it's our foundation. We use a
-              multi-tiered verification system to ensure every gallon fuels a
-              real mission.
+              Transparency isn't just a feature — it's our foundation.
             </p>
             <div className="space-y-6">
-              <div className="flex gap-4">
-                <div className="mt-1 size-10 rounded-xl bg-fuel/10 flex items-center justify-center shrink-0">
-                  <Shield className="size-5 text-fuel" />
-                </div>
-                <div>
-                  <h4 className="font-bold mb-1">PayPal Protected</h4>
-                  <p className="text-sm text-muted-foreground">
-                    All payments are processed securely through PayPal, trusted
-                    by hundreds of millions of people worldwide.
-                  </p>
-                </div>
-              </div>
               <div className="flex gap-4">
                 <div className="mt-1 size-10 rounded-xl bg-fuel/10 flex items-center justify-center shrink-0">
                   <Zap className="size-5 text-fuel fill-fuel" />
@@ -559,29 +526,10 @@ function TrustSection() {
           </Reveal>
 
           <Reveal delayMs={200}>
-            <div className="grid gap-4">
-              {tiers.map(t => (
-                <div
-                  key={t.title}
-                  className="group p-5 rounded-2xl border border-border/50 bg-card/50 hover:border-fuel/40 transition-all"
-                >
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className={`text-sm font-bold ${t.color}`}>
-                      {t.badge} {t.title}
-                    </div>
-                    <t.icon className={`size-4 ml-auto ${t.color}`} />
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {t.desc}
-                  </p>
-                </div>
-              ))}
-              <div className="mt-4 p-4 rounded-xl border border-dashed border-border/50 text-center">
-                <p className="text-xs text-muted-foreground italic">
-                  Donors can filter campaigns by verification level to choose
-                  their preferred level of trust.
-                </p>
-              </div>
+            <div className="p-5 rounded-2xl border border-border/50 bg-card/50 text-center">
+              <p className="text-base text-foreground leading-relaxed">
+                Creators can request verification.
+              </p>
             </div>
           </Reveal>
         </div>
@@ -835,11 +783,6 @@ function CreatorCard({
     verificationStatus?: string;
   };
 }) {
-  const tier =
-    VERIFICATION_TIERS[
-      (creator.verificationStatus ??
-        "unverified") as keyof typeof VERIFICATION_TIERS
-    ];
   const milesFunded = Math.round(creator.totalGallons * 25);
 
   return (
@@ -861,14 +804,6 @@ function CreatorCard({
             <h3 className="truncate text-sm font-semibold transition-colors group-hover:text-fuel">
               {creator.displayName}
             </h3>
-            {tier && creator.verificationStatus !== "unverified" && (
-              <span
-                className={`${tier.color} text-[10px] font-bold`}
-                title={tier.label}
-              >
-                {tier.badge}
-              </span>
-            )}
           </div>
           {creator.location && (
             <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
@@ -954,35 +889,6 @@ function InstantPayoutSection() {
             </div>
             {/* Right — comparison */}
             <div className="p-8 sm:p-10 border-t sm:border-t-0 sm:border-l border-fuel/20 flex flex-col justify-center gap-4">
-              {/* Them */}
-              <div className="rounded-xl border border-border/40 bg-card/40 p-4">
-                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-                  Other Platforms
-                </div>
-                {[
-                  {
-                    label: "Payout speed",
-                    val: "2–5 business days",
-                    bad: true,
-                  },
-                  {
-                    label: "Instant option",
-                    val: "Usually not available",
-                    bad: true,
-                  },
-                  { label: "You wait", val: "Up to a week", bad: true },
-                ].map(row => (
-                  <div
-                    key={row.label}
-                    className="flex items-center justify-between py-1.5 text-sm border-b border-border/20 last:border-0"
-                  >
-                    <span className="text-muted-foreground">{row.label}</span>
-                    <span className="text-red-400 font-medium text-xs">
-                      {row.val}
-                    </span>
-                  </div>
-                ))}
-              </div>
               {/* Us */}
               <div className="rounded-xl border border-fuel/30 bg-fuel/[0.06] p-4">
                 <div className="text-xs font-black text-fuel uppercase tracking-wider mb-3 flex items-center gap-1.5">
@@ -1020,23 +926,6 @@ function InstantPayoutSection() {
 }
 
 function PlatformFeeSection() {
-  const tiers = [
-    {
-      value: "5%",
-      label: "Platform fee, nearest cent",
-      accent: "text-foreground",
-    },
-    {
-      value: "PayPal",
-      label: "Actual checkout fee",
-      accent: "text-muted-foreground",
-    },
-    {
-      value: "$0.25",
-      label: "Payout fee, once per payout",
-      accent: "text-fuel",
-    },
-  ];
   return (
     <section className="border-t border-border/30 py-20 sm:py-28">
       <div className="container">
@@ -1048,28 +937,20 @@ function PlatformFeeSection() {
           >
             TRANSPARENT. <span className="text-fuel">ALWAYS.</span>
           </h2>
-          <p className="mb-8 text-muted-foreground">
-            No hidden fees. No surprise deductions. Here's exactly where every
-            dollar goes.
-          </p>
-
-          <div className="grid grid-cols-3 gap-3 text-center">
-            {tiers.map(t => (
-              <div
-                key={t.label}
-                className="rounded-2xl border border-border/50 bg-card/50 p-4"
-              >
-                <div
-                  className={`text-2xl font-bold ${t.accent}`}
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {t.value}
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {t.label}
-                </div>
-              </div>
-            ))}
+          <div className="rounded-2xl border border-border/50 bg-card/50 p-5 text-left text-base leading-relaxed text-foreground sm:p-8">
+            <ul className="space-y-4">
+              {FEE_COPY.breakdown.map(line => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <div className="mt-5 border-t border-border/50 pt-5">
+              <h3 className="mb-3 font-bold">Examples</h3>
+              <ul className="space-y-2">
+                {FEE_COPY.examples.map(example => (
+                  <li key={example}>{example}</li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <p className="mt-4 text-xs text-muted-foreground">
@@ -1239,6 +1120,7 @@ export function LandingPage() {
   return (
     <div className="flex flex-col">
       <HeroSection />
+      <GoFundMeCallout />
       <CategoryBrowseSection />
       <FounderStorySection />
       <NewestCreators />
