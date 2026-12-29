@@ -100,4 +100,26 @@ export default defineSchema({
     provider: v.string(),
     processedAt: v.number(),
   }).index("by_eventKey", ["eventKey"]),
+  reports: defineTable({
+    creatorId: v.id("creators"),
+    targetType: v.union(v.literal("campaign"), v.literal("wall_post")),
+    targetId: v.optional(v.string()),
+    reason: v.string(),
+    details: v.optional(v.string()),
+    reporterEmail: v.optional(v.string()),
+    reporterUserId: v.optional(v.id("users")),
+    status: v.union(
+      v.literal("open"),
+      v.literal("reviewing"),
+      v.literal("resolved"),
+      v.literal("dismissed"),
+    ),
+    resolutionNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.string()),
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_status", ["status"])
+    .index("by_creator", ["creatorId"])
+    .index("by_createdAt", ["createdAt"]),
 });
