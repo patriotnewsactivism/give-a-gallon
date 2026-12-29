@@ -1,9 +1,10 @@
-import { useAction, useConvexAuth, useQuery } from "convex/react";
+import { useAction, useQuery } from "convex/react";
 import {
   AlertCircle,
   ArrowRight,
   BadgeCheck,
   CheckCircle2,
+  Clock,
   Crown,
   Flame,
   Heart,
@@ -14,10 +15,11 @@ import {
   Zap,
 } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
+import { FEE_SPLIT_COPY, PAYOUT_COPY } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 
 const TIERS = [
@@ -32,11 +34,7 @@ const TIERS = [
     bgClass: "bg-card/40",
     buttonVariant: "outline" as const,
     buttonClass: "border-border/50 text-foreground hover:border-fuel/50",
-    perks: [
-      "1 gallon/month to any campaign",
-      "Supporter badge on donor wall",
-      "Monthly impact digest",
-    ],
+    perks: ["Supporter badge on donor wall", "Monthly impact digest"],
   },
   {
     id: "community-builder",
@@ -50,7 +48,6 @@ const TIERS = [
     buttonVariant: "outline" as const,
     buttonClass: "border-blue-500/40 text-blue-400 hover:bg-blue-500/10",
     perks: [
-      "3 gallons/month to split across campaigns",
       "Community Builder badge",
       "Weekly impact updates",
       "Early access to new campaigns",
@@ -69,7 +66,6 @@ const TIERS = [
     buttonClass: "bg-fuel text-fuel-foreground hover:bg-fuel/90",
     badge: "Most Popular",
     perks: [
-      "7 gallons/month across campaigns",
       "Freedom Partner badge",
       "Payouts go to the creator's PayPal balance",
       "Direct creator updates in feed",
@@ -90,7 +86,6 @@ const TIERS = [
     buttonClass: "border-amber-500/40 text-amber-400 hover:bg-amber-500/10",
     badge: "Top Tier",
     perks: [
-      "17 gallons/month — maximum impact",
       "Impact Champion badge",
       "Payouts go to the creator's PayPal balance",
       "Named in campaign updates",
@@ -101,32 +96,17 @@ const TIERS = [
   },
 ] as const;
 
+const PLANNED_PERKS: readonly string[] = [
+  "Supporter badge on donor wall",
+  "Monthly impact digest",
+];
+
 export function MembershipPage() {
-  const { isAuthenticated } = useConvexAuth();
-  const navigate = useNavigate();
-  const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const [canceling, setCanceling] = useState(false);
 
   const mySubscription = useQuery(api.subscriptions.getMySubscription);
   const stats = useQuery(api.subscriptions.getSubscriptionStats);
-  const createCheckout = useAction(api.subscriptions.createSubscriptionOrder);
   const cancelSub = useAction(api.subscriptions.cancelSubscription);
-
-  const handleSubscribe = async (tierId: string) => {
-    if (!isAuthenticated) {
-      navigate("/signup");
-      return;
-    }
-    setLoadingTier(tierId);
-    try {
-      const { url } = await createCheckout({ tierId });
-      window.location.href = url;
-    } catch (err: any) {
-      toast.error(err.message ?? "Something went wrong — please try again.");
-    } finally {
-      setLoadingTier(null);
-    }
-  };
 
   const handleCancel = async () => {
     if (
@@ -141,8 +121,12 @@ export function MembershipPage() {
       toast.success(
         "Membership canceled. You'll keep access until your billing period ends.",
       );
-    } catch (err: any) {
-      toast.error(err.message ?? "Failed to cancel — contact support.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to cancel — contact support@giveagallon.org.";
+      toast.error(message);
     } finally {
       setCanceling(false);
     }
@@ -154,9 +138,9 @@ export function MembershipPage() {
     <div className="min-h-screen">
       <div className="container py-12 sm:py-20 max-w-5xl">
         {/* Header */}
-        <Reveal className="text-center mb-14">
+        <Reveal className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-fuel/10 text-fuel text-xs font-semibold mb-5">
-            <Star className="size-3.5" /> RECURRING GIVING
+            <Star className="size-3.5" /> RECURRING GIVING — COMING SOON
           </div>
           <h1
             className="text-4xl sm:text-5xl font-bold tracking-tight mb-4"
@@ -167,8 +151,9 @@ export function MembershipPage() {
             EVERY MONTH
           </h1>
           <p className="text-muted-foreground max-w-xl mx-auto text-lg">
-            A one-time donation changes a day. A membership changes a life. Join
-            monthly supporters keeping the fight funded.
+            A one-time donation changes a day. A membership changes a life.
+            Monthly memberships are launching soon — preview the upcoming tiers
+            below.
           </p>
 
           {/* Live subscriber count */}
@@ -181,13 +166,48 @@ export function MembershipPage() {
                 <strong className="text-fuel">
                   {stats.totalGallonsPerMonth.toLocaleString()}
                 </strong>{" "}
-                gal/month flowing
+                gal/month in recorded memberships
               </span>
             </div>
           )}
         </Reveal>
 
-        {/* Active subscription banner */}
+        {/* Launch-readiness notice: checkout disabled until recurring webhooks & allocation are live */}
+        <Reveal className="mb-10">
+          <div
+            role="status"
+            className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.07] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          >
+            <div className="flex items-start gap-3">
+              <Clock className="size-5 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold text-sm text-foreground mb-1">
+                  Monthly membership checkout is temporarily unavailable
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  We&apos;re finalizing automated recurring billing receipts and
+                  creator allocation before opening paid memberships. In the
+                  meantime, you can fuel any campaign directly with a one-time
+                  donation. Questions? Email{" "}
+                  <a
+                    href="mailto:support@giveagallon.org"
+                    className="text-fuel underline underline-offset-2"
+                  >
+                    support@giveagallon.org
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+            <Link to="/explore" className="shrink-0">
+              <Button className="bg-fuel text-fuel-foreground hover:bg-fuel/90 font-semibold whitespace-nowrap">
+                Explore Campaigns <ArrowRight className="size-4 ml-1.5" />
+              </Button>
+            </Link>
+          </div>
+        </Reveal>
+
+        {/* Active subscription banner (kept so existing subscribers can cancel) */}
         {mySubscription && mySubscription.status === "active" && (
           <Reveal>
             <div className="mb-8 rounded-2xl border border-fuel/30 bg-fuel/[0.06] p-5 flex items-center justify-between gap-4 flex-wrap">
@@ -195,7 +215,7 @@ export function MembershipPage() {
                 <BadgeCheck className="size-6 text-fuel shrink-0" />
                 <div>
                   <div className="font-bold text-sm">
-                    You're a {mySubscription.tierName}
+                    You&apos;re a {mySubscription.tierName}
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {mySubscription.gallonsPerMonth} gal/month ·{" "}
@@ -223,7 +243,7 @@ export function MembershipPage() {
           </Reveal>
         )}
 
-        {/* Instant payout creator callout */}
+        {/* Creator callout */}
         <Reveal className="mb-10">
           <div className="rounded-2xl border border-fuel/30 bg-gradient-to-r from-fuel/10 to-fuel/[0.03] p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="rounded-xl bg-fuel/15 p-3 shrink-0">
@@ -231,7 +251,7 @@ export function MembershipPage() {
             </div>
             <div className="flex-1">
               <div className="text-xs font-black tracking-widest text-fuel uppercase mb-1">
-                For Creators & Campaigners
+                For Creators &amp; Campaigners
               </div>
               <h3 className="font-bold text-lg leading-tight mb-1">
                 Payouts go to your PayPal balance.
@@ -253,12 +273,17 @@ export function MembershipPage() {
           </div>
         </Reveal>
 
-        {/* Tiers */}
+        {/* Tiers (preview only — checkout disabled until recurring billing is complete) */}
+        <div className="mb-6 text-center">
+          <h2 className="text-2xl font-bold">Membership preview</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            These tiers and perks are previews of upcoming memberships.
+          </p>
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
           {TIERS.map((tier, i) => {
             const Icon = tier.icon;
             const isActive = activeTierId === tier.id;
-            const isLoading = loadingTier === tier.id;
 
             return (
               <Reveal key={tier.id} delayMs={i * 80}>
@@ -271,7 +296,7 @@ export function MembershipPage() {
                 >
                   {"badge" in tier && tier.badge && !isActive && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-fuel text-fuel-foreground text-xs font-bold whitespace-nowrap">
-                      {(tier as any).badge}
+                      {tier.badge}
                     </div>
                   )}
                   {isActive && (
@@ -308,7 +333,14 @@ export function MembershipPage() {
                         <CheckCircle2
                           className={`size-3.5 mt-0.5 shrink-0 ${tier.color}`}
                         />
-                        <span className="text-muted-foreground">{perk}</span>
+                        <span className="text-muted-foreground">
+                          {perk}
+                          {PLANNED_PERKS.includes(perk) && (
+                            <span className="ml-1.5 inline-flex rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-foreground">
+                              Planned
+                            </span>
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -324,23 +356,13 @@ export function MembershipPage() {
                     </Button>
                   ) : (
                     <Button
-                      variant={tier.buttonVariant}
+                      variant="outline"
                       size="sm"
-                      className={`w-full font-semibold ${tier.buttonClass}`}
-                      onClick={() => handleSubscribe(tier.id)}
-                      disabled={isLoading || !!activeTierId}
+                      className="w-full font-semibold border-border/50 text-muted-foreground cursor-not-allowed"
+                      disabled
+                      aria-disabled="true"
                     >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="size-3.5 animate-spin mr-1" />{" "}
-                          Redirecting…
-                        </>
-                      ) : (
-                        <>
-                          {isAuthenticated ? "Subscribe" : "Get Started"}{" "}
-                          <ArrowRight className="size-3.5 ml-1" />
-                        </>
-                      )}
+                      <Clock className="size-3.5 mr-1.5" /> Coming Soon
                     </Button>
                   )}
                 </div>
@@ -363,7 +385,7 @@ export function MembershipPage() {
                 {
                   icon: Zap,
                   title: "Predictable fuel",
-                  desc: "Creators know what's coming. Predictable funding means they can plan investigations, file records requests, and commit to long-term campaigns.",
+                  desc: "Memberships are planned as monthly contributions. No automatic distribution to campaigns is available yet.",
                 },
                 {
                   icon: Shield,
@@ -393,6 +415,28 @@ export function MembershipPage() {
           </div>
         </Reveal>
 
+        {/* Membership fees */}
+        <Reveal className="mt-10">
+          <section
+            aria-labelledby="fees-heading"
+            className="rounded-2xl border border-border/50 bg-card/50 p-5 text-base leading-relaxed text-foreground sm:p-8"
+          >
+            <h2
+              id="fees-heading"
+              className="mb-4 text-2xl font-bold"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Fees and payouts
+            </h2>
+            <p className="mb-4 font-semibold">{FEE_SPLIT_COPY}</p>
+            <ul className="list-disc space-y-2 pl-5">
+              {[PAYOUT_COPY].map(line => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
+
         {/* FAQ */}
         <Reveal className="mt-10">
           <div className="space-y-4">
@@ -401,16 +445,24 @@ export function MembershipPage() {
             </h2>
             {[
               {
-                q: "Can I cancel anytime?",
-                a: "Yes — cancel from this page or your dashboard. You keep access through the end of your billing period, then it stops. No runaround.",
+                q: "When will monthly memberships open?",
+                a: "We're finishing recurring PayPal webhook verification, receipts, and transparent creator allocation before accepting paid memberships. Until then, you can support any creator directly with a one-time donation on the Explore page.",
               },
               {
-                q: "Where do my monthly gallons go?",
-                a: "Right now monthly gallons pool into the platform fuel fund and flow to the most urgent active campaigns. Campaign-level allocation is coming soon.",
+                q: "How do I cancel an existing membership?",
+                a: "If your active membership appears on this page, use Cancel Membership here. Canceling stops the recurring PayPal subscription. There is no cancel option on the dashboard. If your membership does not appear here, contact support@giveagallon.org.",
+              },
+              {
+                q: "Where do monthly membership payments go?",
+                a: "Paid memberships are not currently available. There is no way to choose a campaign or split membership payments across campaigns, and membership payments are not automatically distributed to campaigns. To support a specific campaign, make a one-time contribution directly to that campaign.",
               },
               {
                 q: "What's the 5% platform fee?",
                 a: "The creator credit is the donation minus a 5% platform fee, rounded to the nearest cent, minus the actual PayPal checkout fee. A $0.25 PayPal Payouts fee is deducted once per payout.",
+              },
+              {
+                q: "How do I get help with a donation or membership?",
+                a: "Email support@giveagallon.org. Some messages get an automated first reply, and our team follows up on account-specific issues.",
               },
             ].map(item => (
               <div
