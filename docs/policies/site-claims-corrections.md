@@ -1,0 +1,123 @@
+# Site claims corrections
+
+**DRAFT - not published - requires owner approval and legal review**
+
+This draft is not legal advice. It has not been reviewed by counsel. It does not change any live page, route, footer, or marketing copy. It lists risky public claims found in the repository at `main` `b65a1ff`, with a suggested replacement for later owner and counsel review.
+
+Replacement wording uses Give-A-Gallon and `support@giveagallon.org`. Fee replacements keep the 92% versus 95% choice in brackets, because that decision is still open. Current payout code calculates 95% of gross donations. Current marketing often says 92%.
+
+Severity follows the audit: critical, high, medium-high, low-medium, low.
+
+## Decisions needed
+
+1. [DECISION: creator share] and [DECISION: platform fee 5%] before any fee replacement is published.
+2. [DECISION: instant payout deduction] before payout replacements are published.
+3. [DECISION: Community Vouched criteria] and the other verification decisions in `creator-verification-tiers.md`.
+4. [DECISION: pooled-fund allocation rule] before membership replacements are published.
+5. Confirm the PayPal statement descriptor, or use the generic replacement below.
+6. Confirm whether `/wtpnews` is operated by the platform owner before adding a conflict disclosure.
+
+Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified.
+
+Campaigns go live immediately, with no pre-approval. New campaigns are unverified. Replacements below follow that owner decision.
+
+## Claims table
+
+| Severity | Current claim | File and line | Suggested replacement |
+|---|---|---|---|
+| Critical | "puts 92% in creators' tanks" | `index.html` line 8 | "Give-A-Gallon deducts [DECISION: platform fee 5%]. [DECISION: creator share]." |
+| Critical | "puts 92% in creators' tanks" | `index.html` line 26 | Same as the previous row. |
+| Critical | "92% goes directly to creators." | `index.html` line 36 | "Contributions are collected through PayPal. [DECISION: creator share] is paid to the creator's PayPal account." |
+| Critical | "92% goes directly to the creator" | `src/pages/LandingPage.tsx` line 131 | "[DECISION: creator share] is paid to the creator's PayPal account after the platform fee." |
+| Critical | "92%" / "of every donation goes directly to the creator" | `src/pages/LandingPage.tsx` lines 152–155 | Use the decided creator share. Do not say "directly" while funds are collected by the platform first. |
+| Critical | "92% to activists" | `src/pages/LandingPage.tsx` line 224 | "[DECISION: creator share] to creators" |
+| Critical | "Here's exactly where every dollar goes." plus 92% / 5% / ~3% | `src/pages/LandingPage.tsx` lines 1032–1077 | "Give-A-Gallon collects the contribution through PayPal and deducts [DECISION: platform fee 5%]. [DECISION: creator share] is paid to the creator's PayPal account. [DECISION: who pays PayPal Checkout processing fees]." |
+| Critical | "~92% to creators" and "~3% PayPal processing" | `src/components/Footer.tsx` lines 148–154 | "5% platform fee" only after the fee decision; replace the 92% and ~3% lines with the decided split. Footer is not changed in this PR. |
+| Critical | Platform fee 5%, PayPal processing ~3%, net ~92% | `src/pages/TermsOfServicePage.tsx` lines 104–119 | Match the decided fee schedule in `fees-and-payouts.md`. Current payout code does not deduct ~3%. |
+| Critical | "After a 5% platform fee and ~3% PayPal processing, 92% goes directly to the creator." | `src/pages/SupportPage.tsx` line 22 | Same decided fee sentence as the homepage. |
+| Critical | "~92%" goes to creators, "Net after PayPal processing"; "~3%" PayPal processing | `src/pages/ImpactPage.tsx` lines 187–205 | Same decided fee sentence. Do not say the creator net is after a processing deduction unless code deducts it. |
+| Critical | "5% platform fee · ~92% to creator" | `src/pages/DonationSuccessPage.tsx` lines 253–254 | "5% platform fee · [DECISION: creator share] to the creator's PayPal account" |
+| Critical | Support assistant: "5% platform fee + ~3% Stripe processing; creators net ~92%" | `convex/supportAI.ts` line 26 | Use the decided PayPal fee sentence. Remove Stripe. |
+| Critical | "Instant Payouts" / "Eligible accounts get money on your debit card in ~30 minutes." | `src/pages/LandingPage.tsx` lines 123–128 | "Payouts are sent to your PayPal email. Delivery depends on PayPal and any review." |
+| Critical | "Instant payouts" | `src/pages/LandingPage.tsx` line 227 | "Payouts to your PayPal email" |
+| Critical | "Live in 60 seconds. Get paid instantly." | `src/pages/LandingPage.tsx` line 355 | "Create and publish your campaign page quickly. New campaigns are marked Unverified until reviewed, and payouts require identity verification before release." |
+| Critical | "Standard payouts arrive in 1–2 business days" and instant debit-card "~30 minutes"; PayPal "~3%" passed through | `src/pages/LandingPage.tsx` lines 944–953 | "Payouts are sent to your PayPal email when you request an eligible balance, or automatically each day once the balance reaches $5. [DECISION: instant payout deduction]. We do not transfer funds to a debit card." |
+| Critical | Comparison table: standard "1–2 business days", instant "~30 min", "We charge you Nothing extra. Ever." | `src/pages/LandingPage.tsx` lines 999–1004 | Remove the timing promises unless confirmed. Replace "Nothing extra. Ever." with the decided fee sentence. A 5% platform fee is a charge. |
+| Critical | "Instant payout uses PayPal's standard processing fee." "New accounts have a standard verification period before first payout." "Give-A-Gallon keeps nothing extra." | `src/pages/LandingPage.tsx` lines 1018–1020 | Describe the coded 1.5% deduction only if that option stays. Do not mention a verification period until a hold exists in code. |
+| Critical | Terms: standard payout "1–2 business days"; instant "~3% (PayPal processing fee)" at cost | `src/pages/TermsOfServicePage.tsx` lines 123–130 | Match `fees-and-payouts.md`. Code does not measure 1–2 business days. Instant deduction in code is 1.5%, min $0.50, max $10. |
+| Critical | "Standard payouts take 1–2 business days (free); instant payouts use PayPal's standard processing fee. New accounts may have a brief verification period. Give-A-Gallon never adds fees beyond what PayPal charges." | `src/pages/SupportPage.tsx` line 30 | "Payouts go to your PayPal email. [DECISION: instant payout deduction]. Give-A-Gallon deducts a 5% platform fee." |
+| Critical | "Get your money in 30 minutes." Debit card. "~1.5%" passed through at cost. | `src/pages/MembershipPage.tsx` lines 237–247 | Remove the debit-card and 30-minute promise. If the optional deduction stays, state 1.5%, minimum $0.50, maximum $10, and that both options pay a PayPal email. |
+| Critical | Dashboard: "hits your card in ~30 min"; "arrives in 1–2 business days" | `src/pages/DashboardPage.tsx` lines 407–409 | "Payout sent to your PayPal email." |
+| Critical | "Instant Payouts Available" / "~30 minutes" / "Other platforms make you wait 2–5 days." | `src/pages/DashboardPage.tsx` lines 429–438 | "Add the PayPal email that should receive payouts." Remove the competitor timing claim. |
+| Critical | "Instant payout — ~30 min to your debit card (1.5% fee, min $0.50)"; "Standard payout — 1–2 business days"; "Quick KYC — name, DOB, SSN last-4, debit card"; "Donations route straight to your account" | `src/pages/DashboardPage.tsx` lines 447–457 | "Payouts go to the PayPal email you save. Optional payout deduction: [DECISION]. Identity checks before payout: [DECISION: identity documents or PayPal checks required before first payout]. Donations are collected by Give-A-Gallon, then paid out." |
+| Critical | "Money on your debit card in about 30 minutes." "Stripe charges … We keep nothing." | `src/pages/DashboardPage.tsx` lines 625–636 | "Send this payout to your PayPal email. Optional deduction: $X, using the decided formula." Remove Stripe. |
+| Critical | "Transfer … to Bank" / "Transfer to Bank" | `src/pages/DashboardPage.tsx` lines 677–678 | "Send to PayPal" |
+| Critical | "Pending funds clear in ~2 business days." | `src/pages/DashboardPage.tsx` line 683 | Remove unless a pending period is added to code. `getBalance` currently returns `pendingCents: 0`. |
+| Critical | Instant confirmation: "~30 min to your card" and "Stripe processing fee" | `src/pages/DashboardPage.tsx` lines 700–703 | "Payout submitted to PayPal for your saved PayPal email." |
+| Critical | Standard confirmation: "arrives in 1–2 business days." | `src/pages/DashboardPage.tsx` line 708 | "Payout submitted to PayPal." |
+| Critical | "Instant payouts unlock once verified." | `src/pages/DashboardPage.tsx` line 517 | Remove. Saving a PayPal email currently marks the account active. No verification unlock exists. |
+| Critical | Firm onboarding: "Donations arrive on your PayPal account in ~30 minutes." | `src/pages/FirmOnboardingPage.tsx` lines 98–99 | "Payouts are sent to the campaign's PayPal email after any required checks." |
+| Critical | Support assistant: Stripe Connect, 1–2 business days, instant ~1% | `convex/supportAI.ts` lines 32–36 | Describe PayPal email payouts and the decided deduction. Remove Stripe. |
+| High | "verified activists, journalists, veterans, and families" | `src/pages/LandingPage.tsx` lines 186–188 | "activists, journalists, veterans, and families. Some campaigns are new and have not been reviewed." |
+| High | "We use a multi-tiered verification system to ensure every gallon fuels a real mission." | `src/pages/LandingPage.tsx` lines 532–534 | "Creators may request verification. New campaigns are unverified. A badge is not a guarantee." |
+| High | Community Vouched: "Vetted by the Give-A-Gallon community through successful previous campaigns and social proof." | `src/pages/LandingPage.tsx` lines 492–493 | "Assigned after [DECISION: Community Vouched criteria], following a verification request." |
+| High | Journalist Verified: "Verified as an independent reporter or documentarian covering real-world events." | `src/pages/LandingPage.tsx` lines 499–500 | "We reviewed published work submitted by this creator." |
+| High | Platform Verified: "Identity and mission manually verified by the Give-A-Gallon team." | `src/pages/LandingPage.tsx` lines 506–507 | "We checked this creator's identity and reviewed the stated purpose on [date]." Use only after that review exists. |
+| High | "Donors can filter campaigns by verification level" | `src/pages/LandingPage.tsx` lines 584–585 | Remove, or build the filter. `/explore` filters by search and category only (`src/pages/ExplorePage.tsx` lines 46–55). |
+| High | Frontend label "Community Verified" | `src/lib/constants.ts` line 77 | Use one public name. Homepage says "Community Vouched." |
+| High | Backend label "Community"; highest key `platform_verified` | `convex/constants.ts` lines 76–98 | Align with the frontend key `platform` or change the frontend. A mismatch hides the badge. |
+| High | "Donations are not tax-deductible unless the Campaign Creator is a registered 501(c)(3) organization (which most are not)." | `src/pages/TermsOfServicePage.tsx` lines 74–75 | "Contributions through Give-A-Gallon are generally not tax-deductible. A contribution may be deductible only if it is made to a qualified charity that we have confirmed and is received under that charity's control." |
+| High | "Only if the creator is a registered 501(c)(3) — most are not. Your contribution is a voluntary gift." | `src/pages/SupportPage.tsx` line 34 | Same replacement as the Terms tax row. Show it before payment. |
+| High | Support assistant tax line matching the current 501(c)(3) sentence | `convex/supportAI.ts` lines 30–31 | Same replacement as the Terms tax row. |
+| High | "Live in 60 seconds" | `src/pages/LandingPage.tsx` line 230 | "Publish your campaign page quickly. New campaigns are unverified." |
+| High | "Live in under a minute." | `src/pages/LandingPage.tsx` line 428 | Same as the previous row. Immediate publishing is allowed; do not pair it with "verified." |
+| High | "1 gallon/month to any campaign" and similar donor-choice perk lines | `src/pages/MembershipPage.tsx` lines 36, 53, 72, 93 | If funds stay pooled: "Monthly contributions are pooled and distributed by Give-A-Gallon to active campaigns according to [criteria]. You do not choose individual campaigns." |
+| High | "Yes — cancel from this page or your dashboard." | `src/pages/MembershipPage.tsx` line 409 | "Cancel on the membership page after subscription recording works, or in your PayPal account." The dashboard has no cancel control. In-app cancel depends on a subscription record the code does not store. |
+| High | "Right now monthly gallons pool into the platform fuel fund and flow to the most urgent active campaigns." | `src/pages/MembershipPage.tsx` line 413 | Keep a pooled description only after [DECISION: pooled-fund allocation rule] and allocation code exist. No allocation function was found. |
+| High | "Give-A-Gallon takes 5% to cover PayPal fees, server costs, and platform development. The rest goes directly to creators via PayPal Payouts." | `src/pages/MembershipPage.tsx` line 417 | Use the decided fee sentence. Do not say membership money already reached creators until allocation is recorded. |
+| High | "$30 and $75 tiers: Instant payouts — get paid in ~30 min, not days" | `src/pages/MembershipPage.tsx` lines 74 and 95 | Remove. Membership does not change payout method. |
+| High | Membership checkout has no auto-renewal disclosure | `src/pages/MembershipPage.tsx` lines 115–128 and 320–347 | Before PayPal: "Your membership renews automatically each month at $[price] through PayPal until you cancel." |
+| Medium-high | "Proof After Payout — Creators post updates, photos, and receipts" | `src/pages/LandingPage.tsx` lines 554–557 | "Creators are asked to post updates after payout; not every creator does." Updates render only when at least one exists (`src/pages/CreatorProfilePage.tsx` line 407). |
+| Medium-high | "They'll post an update showing the impact" | `src/pages/DonationSuccessPage.tsx` line 265 | "The creator may post an update on the campaign page." |
+| Medium-high | "Creator receives your gallons immediately" | `src/pages/DonationSuccessPage.tsx` line 264 | "Your contribution was recorded for this campaign. Payout to the creator depends on the payout schedule and any review." |
+| Medium-high | "$4.25 buys a gallon. A gallon gets you 25-30 miles." | `src/pages/LandingPage.tsx` line 717 | "A gallon is a $4.25 contribution unit. Estimated travel of 25–30 miles is an illustration, not a measured trip." |
+| Medium-high | Campaign cards estimate miles as gallons × 25 | `src/pages/LandingPage.tsx` line 846 | Label the figure as an estimate, and use one miles-per-gallon assumption. |
+| Medium-high | "Every number here is a real person who got somewhere they needed to be. We publish everything — donations, fees, outcomes." | `src/pages/ImpactPage.tsx` lines 115–116 | "These figures are platform totals. Miles are estimates. Outcomes are not independently verified." |
+| Medium-high | "≈ [gallons × 30] miles of travel" | `src/pages/ImpactPage.tsx` line 136 | "Estimated miles assume 30 miles per gallon funded." |
+| Medium-high | "Unique Donors" / "People who fueled someone" | `src/pages/ImpactPage.tsx` lines 148–149 | Label "Contributions" unless unique donors are actually counted. On `main`, each completed donation increments `totalDonors` (`convex/paypalMutations.ts` line 71). The fallback stats path counts unique emails (`convex/platform.ts` lines 29–31). |
+| Medium-high | "Active Campaigns" from `platformStats.totalCampaigns` | `src/pages/ImpactPage.tsx` line 151 | Use one definition. The audit found `/explore` listing 2 campaigns while `/impact` showed 1 active. Fallback stats count active creators (`convex/platform.ts` lines 38–39). |
+| Medium-high | "[successRate]% success rate" | `src/pages/ImpactPage.tsx` line 156 | "Funded campaigns are campaigns that received at least one contribution." Fallback stats set `successfulCampaigns` from creators with `totalGallons > 0` (`convex/platform.ts` line 39). |
+| Medium-high | "We don't stop at the donation. We track what happened" | `src/pages/ImpactPage.tsx` lines 287–288 | "Creators may post updates. Give-A-Gallon does not verify every outcome." |
+| Medium-high | "PayPal Protected" | `src/pages/LandingPage.tsx` line 542 | "Payments are processed by PayPal. We don't store your card details." |
+| Medium-high | "Secured by PayPal" | `src/pages/LandingPage.tsx` line 221 | "Payments processed by PayPal." |
+| Medium-high | Privacy: "We collect only what's needed to process donations and payouts." | `src/pages/PrivacyPolicyPage.tsx` lines 35–37 | See `privacy-policy-redline.md`. Name the processors and the support automation. |
+| Medium-high | Privacy: "industry-standard security measures" and "Regular monitoring for unauthorized access" | `src/pages/PrivacyPolicyPage.tsx` lines 174–179 | "Payments are processed by PayPal. We don't store your card details." Describe controls that exist after authorization gaps are fixed. |
+| Medium-high | Privacy: anonymous donation, and "first name" display | `src/pages/PrivacyPolicyPage.tsx` lines 68–69 and 168–169 | "Anonymous hides your name on the site. We and PayPal may still receive information about the payment." Align "first name" with the checkout field "Your name" (`src/pages/CreatorProfilePage.tsx` line 663). |
+| Medium-high | Terms: "a platform, not a party to donations" | `src/pages/TermsOfServicePage.tsx` lines 40–46 | "Donors pay Give-A-Gallon through PayPal. Give-A-Gallon later pays the creator." |
+| Medium-high | Terms: creators must complete PayPal identity verification | `src/pages/TermsOfServicePage.tsx` line 56 | Do not state this as a current requirement until the check exists. Proposed payout rule: identity and PayPal-account checks before payout. |
+| Low-medium | "Every other platform makes you wait 2–5 business days." | `src/pages/MembershipPage.tsx` line 241 | Remove, or cite a current source. |
+| Low-medium | "Most platforms hold your money for 2–5 business days." | `src/pages/LandingPage.tsx` line 945 | Remove, or cite a current source. |
+| Low-medium | Dashboard: "Other platforms make you wait 2–5 days." | `src/pages/DashboardPage.tsx` lines 437–438 | Remove, or cite a current source. |
+| Low-medium | Comparison values "Usually not available" and "Up to a week" | `src/pages/LandingPage.tsx` lines 977–979 | Remove, or cite a current source. |
+| Low | "Most messages get an answer within minutes" | `src/pages/SupportPage.tsx` lines 85–86 | "Support messages may receive an initial automated response. For account-specific issues, our team will follow up." |
+| Low | "Charges appear as “GIVEAGALLON.”" | `src/pages/SupportPage.tsx` line 38 | Confirm the descriptor in PayPal, or say the payment appears as processed through PayPal. Code does not set a descriptor. |
+| Low | Support assistant: statements show "GIVEAGALLON" | `convex/supportAI.ts` line 38 | Same as the previous row. |
+| Low | "$4.25 buys a gallon." | `src/pages/LandingPage.tsx` line 717 | "A gallon is a $4.25 contribution unit." |
+| Low | Checkout shows "Creator receives" as donation minus 5% | `src/pages/CreatorProfilePage.tsx` lines 696–701 | Keep only if the decided creator share is 95% and no other deduction applies before payout. Add the tax sentence and policy links before payment. |
+| Low | Signup and donation form have no Terms, refund, or tax acknowledgment | `src/pages/SignupPage.tsx`; `src/pages/CreatorProfilePage.tsx` donation form | Add links and recorded acceptance after the policies are approved. Not changed in this PR. |
+| Low | Founder-affiliated campaign disclosure | `/wtpnews` (audit). Confirm current owner. | If the operator runs a campaign, say so on that campaign page. |
+
+## Notes on file and line checks
+
+- Line numbers are from `main` at `b65a1ff`.
+- `src/pages/LandingPage.tsx` imports verification labels from `convex/constants.ts` (line 29). Explore and campaign pages use `src/lib/constants.ts`.
+- The footer claim is listed because the audit ranked it. This PR does not edit the footer.
+- Dashboard claims are in the repository and in the live JavaScript bundle. They were not re-checked in a signed-in browser session for this draft.
+- No "0% fees" or "100% goes to the creator" claim was found.
+
+## Contact
+
+Give-A-Gallon  
+[LEGAL ENTITY NAME]  
+[MAILING ADDRESS]  
+Email: support@giveagallon.org
