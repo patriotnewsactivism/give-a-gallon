@@ -699,10 +699,18 @@ function DonationForm({
             <span>Platform fee (5%)</span>
             <span>−${platformFee.toFixed(2)}</span>
           </div>
+          <div className="flex justify-between text-muted-foreground/70">
+            <span>PayPal checkout fee</span>
+            <span>Actual fee at capture</span>
+          </div>
           <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1 text-green-400">
             <span>Creator credited</span>
-            <span>${creatorCredit.toFixed(2)}</span>
+            <span>After 5% and the actual PayPal fee</span>
           </div>
+          <p className="text-muted-foreground/70">
+            A $0.25 PayPal Payouts fee is deducted once when the creator is paid,
+            not from this checkout.
+          </p>
         </div>
       )}
 

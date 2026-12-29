@@ -107,21 +107,21 @@ export function TermsOfServicePage() {
                 </tr>
                 <tr className="border-b border-border/20">
                   <td className="py-3 px-4">PayPal checkout fee</td>
-                  <td className="py-3 px-4">PayPal's published rate for the payment method</td>
-                  <td className="py-3 px-4">Paid by Give A Gallon, not deducted from the creator credit</td>
+                  <td className="py-3 px-4">Actual fee from the PayPal capture</td>
+                  <td className="py-3 px-4">Deducted from the creator credit</td>
                 </tr>
                 <tr className="border-b border-border/20">
                   <td className="py-3 px-4 text-foreground font-medium">
                     Net to Campaign Creator
                   </td>
                   <td className="py-3 px-4 text-foreground font-medium">
-                    95%
+                    Donation minus 5% and the actual PayPal checkout fee
                   </td>
                   <td className="py-3 px-4">—</td>
                 </tr>
                 <tr className="border-b border-border/20">
                   <td className="py-3 px-4">Payout to PayPal balance</td>
-                  <td className="py-3 px-4">No Give A Gallon fee</td>
+                  <td className="py-3 px-4">$0.25 PayPal Payouts fee per payout</td>
                   <td className="py-3 px-4">Sent when requested or by the daily payout job</td>
                 </tr>
                 <tr className="border-b border-border/20">

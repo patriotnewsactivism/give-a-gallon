@@ -607,8 +607,8 @@ function PayoutPanel({ creator }: { creator: any }) {
 
       <div className="p-4">
         <p className="text-xs text-muted-foreground mb-3">
-          Payouts go to your PayPal balance. Give A Gallon does not charge a
-          fee. If you later use PayPal Instant Transfer, PayPal charges 1.75%
+          Payouts go to your PayPal balance after a $0.25 PayPal Payouts fee
+          for that payout. If you later use PayPal Instant Transfer, PayPal charges 1.75%
           for personal accounts (minimum $0.25, maximum $25) or 1.50% for
           business accounts (minimum $0.50). Standard transfers are free.
         </p>

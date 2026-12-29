@@ -106,7 +106,7 @@ function donationReceivedHtml({
         </div>
         <div style="text-align:right;">
           <div style="color:#fff;font-size:20px;font-weight:700;">${amountDollars}</div>
-          <div style="color:#555;font-size:11px;">after 5% platform fee</div>
+          <div style="color:#555;font-size:11px;">after the 5% platform fee and the actual PayPal checkout fee</div>
         </div>
       </div>
       ${message ? `<div style="margin-top:14px;padding:12px;background:#0a0a0a;border-radius:8px;border-left:3px solid ${FUEL_COLOR};color:#ccc;font-size:13px;font-style:italic;">"${message}"</div>` : ""}

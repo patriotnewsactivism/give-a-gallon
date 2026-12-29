@@ -138,17 +138,39 @@ export const captureOrder = action({
       purchase_units: Array<{
         custom_id?: string;
         reference_id?: string;
-        payments?: { captures?: Array<{ id: string }> };
+        payments?: {
+          captures?: Array<{
+            id: string;
+            seller_receivable_breakdown?: {
+              paypal_fee?: { value?: string };
+            };
+          }>;
+        };
       }>;
     };
     const unit = data.purchase_units?.[0];
     const donationId = unit?.custom_id || unit?.reference_id;
-    const captureId = unit?.payments?.captures?.[0]?.id;
+    const capture = unit?.payments?.captures?.[0];
+    const captureId = capture?.id;
     if (!donationId)
       throw new Error("No donationId in PayPal capture response");
+    let paypalFeeValue = capture?.seller_receivable_breakdown?.paypal_fee?.value;
+    if (!paypalFeeValue && captureId) {
+      const captureRes = await fetch(
+        `${paypalBase()}/v2/payments/captures/${captureId}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (captureRes.ok) {
+        const captureData = (await captureRes.json()) as {
+          seller_receivable_breakdown?: { paypal_fee?: { value?: string } };
+        };
+        paypalFeeValue = captureData.seller_receivable_breakdown?.paypal_fee?.value;
+      }
+    }
     await ctx.runMutation(internal.paypalMutations.completeDonation, {
       donationId,
       paypalCaptureId: captureId,
+      paypalFeeValue,
     });
     return { success: true, donationId };
   },
@@ -214,10 +236,11 @@ export const handleWebhook = action({
 
     const event = JSON.parse(payload) as {
       event_type: string;
-      resource: {
+        resource: {
         id?: string;
         custom_id?: string;
         purchase_units?: Array<{ custom_id?: string }>;
+        seller_receivable_breakdown?: { paypal_fee?: { value?: string } };
       };
     };
     const eventType = event.event_type;
@@ -230,9 +253,25 @@ export const handleWebhook = action({
         resource?.custom_id || resource?.purchase_units?.[0]?.custom_id;
       const captureId = resource?.id;
       if (donationId) {
+        let paypalFeeValue =
+          resource?.seller_receivable_breakdown?.paypal_fee?.value;
+        if (!paypalFeeValue && captureId) {
+          const captureRes = await fetch(
+            `${paypalBase()}/v2/payments/captures/${captureId}`,
+            { headers: { Authorization: `Bearer ${token}` } },
+          );
+          if (captureRes.ok) {
+            const captureData = (await captureRes.json()) as {
+              seller_receivable_breakdown?: { paypal_fee?: { value?: string } };
+            };
+            paypalFeeValue =
+              captureData.seller_receivable_breakdown?.paypal_fee?.value;
+          }
+        }
         await ctx.runMutation(internal.paypalMutations.completeDonation, {
           donationId,
           paypalCaptureId: captureId,
+          paypalFeeValue,
         });
       }
     }

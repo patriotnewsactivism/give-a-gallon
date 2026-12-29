@@ -33,6 +33,7 @@ export default defineSchema({
     balanceCents: v.number(),
     disbursedCents: v.number(),
     paypalEmail: v.optional(v.string()),
+    creatorCreditCents: v.optional(v.number()),
     stripeConnectAccountId: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -54,6 +55,9 @@ export default defineSchema({
     status: v.union(v.literal("pending"), v.literal("completed"), v.literal("failed")),
     stripeSessionId: v.optional(v.string()),
     stripePaymentIntentId: v.optional(v.string()),
+    paypalFeeCents: v.optional(v.number()),
+    creatorCreditCents: v.optional(v.number()),
+    feeReviewRequired: v.optional(v.boolean()),
     createdAt: v.number(),
   })
     .index("by_creator_and_created", ["creatorId", "createdAt"])

@@ -4,7 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action } from "./_generated/server";
-import { availablePayoutCents, MIN_PAYOUT_CENTS, payoutBatchOutcome } from "./payoutMath";
+import { availableCreditCents, MIN_PAYOUT_CENTS, payoutBatchOutcome, payoutSendCents } from "./payoutMath";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -59,7 +59,9 @@ export const getBalance = action({
     );
     if (!creator) throw new Error("Creator not found");
     const totalPaidOut = creator.payoutsCents ?? 0;
-    const netCents = availablePayoutCents(creator.totalAmountCents, totalPaidOut);
+    const netCents = payoutSendCents(
+      availableCreditCents(creator.creatorCreditCents ?? 0, totalPaidOut),
+    );
     return {
       availableCents: Math.max(0, netCents),
       pendingCents: 0,
@@ -95,10 +97,10 @@ export const requestPayout = action({
       },
     );
 
-    // PayPal Payouts sends to the saved email. The dashboard "instant" flag
-    // does not change the PayPal product, so no extra instant fee is withheld.
-    const feeCents = 0;
-    const netCents = amountCents;
+    // PayPal charges $0.25 per payout item. That fee is deducted once from
+    // this payout, not from each donation.
+    const feeCents = 25;
+    const netCents = reserved.sendCents;
 
     const clientId = process.env.PAYPAL_CLIENT_ID;
     const secret = process.env.PAYPAL_SECRET;
@@ -107,7 +109,7 @@ export const requestPayout = action({
     if (!clientId || !secret) {
       await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
         creatorId: creator._id,
-        amountCents,
+        amountCents: reserved.amountCents,
       });
       throw new Error("PayPal not configured");
     }
@@ -144,7 +146,7 @@ export const requestPayout = action({
     if (!res.ok) {
       await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
         creatorId: creator._id,
-        amountCents,
+        amountCents: reserved.amountCents,
       });
       throw new Error(`PayPal payout error: ${await res.text()}`);
     }
@@ -156,7 +158,7 @@ export const requestPayout = action({
     if (outcome === "failed") {
       await ctx.runMutation(internal.paypalConnectMutations.releasePayout, {
         creatorId: creator._id,
-        amountCents,
+        amountCents: reserved.amountCents,
       });
       throw new Error(
         `PayPal payout batch status: ${data.batch_header?.batch_status ?? "missing"}`,

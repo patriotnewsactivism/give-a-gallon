@@ -186,9 +186,9 @@ export function ImpactPage() {
             <div className="grid sm:grid-cols-3 gap-4">
               {[
                 {
-                  pct: "95%",
+                  pct: "Fees",
                   label: "Credited to creators",
-                  desc: "After the 5% platform fee",
+                  desc: "Donation minus 5% and the actual PayPal checkout fee",
                   color: "text-fuel",
                 },
                 {
@@ -198,9 +198,9 @@ export function ImpactPage() {
                   color: "text-muted-foreground",
                 },
                 {
-                  pct: "PayPal",
-                  label: "Checkout fee",
-                  desc: "Paid by Give A Gallon, not deducted from the creator credit",
+                  pct: "$0.25",
+                  label: "Payout fee",
+                  desc: "Deducted once per payout, not per donation",
                   color: "text-muted-foreground",
                 },
               ].map(item => (

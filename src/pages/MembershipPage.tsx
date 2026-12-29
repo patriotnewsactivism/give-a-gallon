@@ -410,7 +410,7 @@ export function MembershipPage() {
               },
               {
                 q: "What's the 5% platform fee?",
-                a: "Give A Gallon keeps a 5% platform fee and credits the creator the remaining 95%. PayPal checkout fees are paid by Give A Gallon and are not deducted from that credit.",
+                a: "The creator credit is the donation minus a 5% platform fee, rounded to the nearest cent, minus the actual PayPal checkout fee. A $0.25 PayPal Payouts fee is deducted once per payout.",
               },
             ].map(item => (
               <div

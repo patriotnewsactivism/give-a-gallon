@@ -148,10 +148,10 @@ export function Footer() {
                   <span className="text-xs">5% platform fee</span>
                 </li>
                 <li>
-                  <span className="text-xs">PayPal checkout fee paid by Give A Gallon</span>
+                  <span className="text-xs">Actual PayPal checkout fee deducted</span>
                 </li>
                 <li>
-                  <span className="text-xs">95% credited to creators</span>
+                  <span className="text-xs">$0.25 payout fee per payout</span>
                 </li>
                 <li>
                   <Link

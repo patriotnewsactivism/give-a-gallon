@@ -124,11 +124,8 @@ function HeroSection() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-                Payouts go to the creator's PayPal balance.{" "}
-                <strong className="text-foreground">
-                  95% is credited to the creator
-                </strong>{" "}
-                after the 5% platform fee.
+                Creators are credited after the 5% platform fee and the actual
+                PayPal checkout fee. Payouts go to the creator's PayPal balance.
               </p>
               <Link to="/signup">
                 <Button
@@ -147,10 +144,10 @@ function HeroSection() {
                 className="text-3xl font-extrabold text-fuel mb-1"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                95%
+                $3.15
               </div>
               <div className="text-xs text-muted-foreground">
-                of every donation is credited to the creator after the 5% platform fee
+                example payout from one $4.25 gallon, using PayPal's published 3.49% + $0.49 rate
               </div>
             </div>
           </div>
@@ -219,7 +216,7 @@ function HeroSection() {
                 <Shield className="size-3.5 text-fuel" /> Secured by PayPal
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Fuel className="size-3.5 text-fuel" /> 95% credited to activists
+                <Fuel className="size-3.5 text-fuel" /> Credit after fees
               </span>
               <span className="inline-flex items-center gap-1.5 text-fuel font-bold">
                 <Zap className="size-3.5 fill-fuel text-fuel" /> PayPal balance payouts
@@ -1022,13 +1019,9 @@ function InstantPayoutSection() {
 
 function PlatformFeeSection() {
   const tiers = [
-    { value: "95%", label: "Credited to the activist", accent: "text-fuel" },
-    { value: "5%", label: "Platform Fee", accent: "text-foreground" },
-    {
-      value: "PayPal",
-      label: "Checkout fee paid by Give A Gallon",
-      accent: "text-muted-foreground",
-    },
+    { value: "5%", label: "Platform fee, nearest cent", accent: "text-foreground" },
+    { value: "PayPal", label: "Actual checkout fee", accent: "text-muted-foreground" },
+    { value: "$0.25", label: "Payout fee, once per payout", accent: "text-fuel" },
   ];
   return (
     <section className="border-t border-border/30 py-20 sm:py-28">
@@ -1066,9 +1059,13 @@ function PlatformFeeSection() {
           </div>
 
           <p className="mt-4 text-xs text-muted-foreground">
-            5% is the platform fee. The creator is credited the remaining 95%.
-            PayPal's checkout fee is paid by Give A Gallon and is not deducted
-            from that credit.
+            Creator credit = donation − 5% platform fee, rounded to the nearest
+            cent, − the actual PayPal checkout fee. A $0.25 payout fee is
+            deducted once per payout. Example at PayPal's published 3.49% +
+            $0.49 rate, actual fees vary: a $4.25 gallon has a $0.21 platform
+            fee and about a $0.64 checkout fee, credits about $3.40, and pays
+            out about $3.15 if paid alone. Larger gifts and batched payouts keep
+            a larger share.
           </p>
         </Reveal>
       </div>
