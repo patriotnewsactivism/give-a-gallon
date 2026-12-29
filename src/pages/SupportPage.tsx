@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FEE_COPY } from "@/content/fees";
 import { api } from "../../convex/_generated/api";
 
 const CATEGORIES = [
@@ -19,7 +20,7 @@ const CATEGORIES = [
 const FAQS = [
   {
     q: "How much is a gallon, and where does my money go?",
-    a: "One gallon of fuel is $4.25. After a 5% platform fee and ~3% PayPal processing, 92% goes directly to the creator.",
+    a: `One gallon of fuel is $4.25. ${FEE_COPY.short}`,
   },
   {
     q: "Can I get a refund?",
@@ -27,7 +28,7 @@ const FAQS = [
   },
   {
     q: "When do creators get paid?",
-    a: "Payouts go through PayPal. Standard payouts take 1–2 business days (free); instant payouts use PayPal's standard processing fee. New accounts may have a brief verification period. Give-A-Gallon never adds fees beyond what PayPal charges.",
+    a: `Payouts go to the creator's PayPal email. ${FEE_COPY.short}`,
   },
   {
     q: "Are donations tax-deductible?",
@@ -82,15 +83,14 @@ export function SupportPage() {
           How can we <span className="text-fuel">help?</span>
         </h1>
         <p className="text-sm text-muted-foreground mb-12 max-w-xl">
-          Reach our support team any time. Most messages get an answer within
-          minutes — email us directly at{" "}
           <a
             href="mailto:support@giveagallon.org"
             className="text-fuel hover:underline"
           >
-            support@giveagallon.org
-          </a>{" "}
-          or use the form below.
+            Email support@giveagallon.org
+          </a>
+          . Some messages get an automated first reply, and our team follows up
+          on account-specific issues. You can also use the form below.
         </p>
 
         {/* FAQ */}
