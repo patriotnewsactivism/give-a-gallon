@@ -28,8 +28,12 @@ const PasswordProvider = Password<DataModel>({
   ...(emailEnabled ? { verify: ResendEmail, reset: ResendPasswordReset } : {}),
 });
 
+const testAuthEnabled = process.env.ALLOW_TEST_AUTH === "true";
+
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [PasswordProvider, TestCredentials],
+  providers: testAuthEnabled
+    ? [PasswordProvider, TestCredentials]
+    : [PasswordProvider],
 });
 
 export const currentUser = query({

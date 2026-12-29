@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUploadFile } from "@/hooks/useUploadFile";
-import { GALLON_PRICE } from "@/lib/constants";
+import { GALLON_PRICE, PAYOUT_TIMING_COPY } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 
@@ -286,6 +286,12 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<Id<"updates"> | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
   function resetForm() {
     setEditingId(null);
     setTitle("");
@@ -340,7 +346,7 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
   }
 
   async function handleSubmit() {
-    if (!title.trim() || !body.trim()) return;
+    if (saving || uploading || !title.trim() || !body.trim()) return;
     setSaving(true);
     try {
       if (editingId) {
@@ -410,12 +416,16 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
           <Input
             placeholder="Update title (e.g. 'Records filed!')"
             value={title}
+            maxLength={200}
+            disabled={saving || uploading}
             onChange={(e) => setTitle(e.target.value)}
             className="bg-background border-border/50 text-sm"
           />
           <Textarea
             placeholder="Tell supporters what happened. Be specific — what did the fuel make possible?"
             value={body}
+            maxLength={5000}
+            disabled={saving || uploading}
             onChange={(e) => setBody(e.target.value)}
             rows={3}
             className="bg-background border-border/50 text-sm resize-none"
@@ -423,6 +433,8 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
           <Input
             placeholder="Impact tag (optional — e.g. 'Records request filed', 'Case won')"
             value={impactTag}
+            maxLength={100}
+            disabled={saving || uploading}
             onChange={(e) => setImpactTag(e.target.value)}
             className="bg-background border-border/50 text-sm"
           />
@@ -443,7 +455,7 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
                 accept="image/*"
                 className="hidden"
                 onChange={handleImageSelect}
-                disabled={uploading}
+                disabled={uploading || saving}
               />
             </label>
             {imagePreview && (
@@ -460,6 +472,7 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
                     setImagePreview(null);
                     setClearImage(true);
                   }}
+                  disabled={uploading || saving}
                   aria-label="Remove attached image"
                   className="absolute -top-2 -right-2 rounded-full bg-background border border-border p-1 text-muted-foreground hover:text-destructive"
                 >
@@ -482,7 +495,7 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
               )}
               {editingId ? "Save Changes" : "Post Update"}
             </Button>
-            <Button size="sm" variant="ghost" onClick={resetForm}>
+            <Button size="sm" variant="ghost" onClick={resetForm} disabled={saving || uploading}>
               Cancel
             </Button>
           </div>
@@ -525,6 +538,7 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
                 <button
                   type="button"
                   onClick={() => startEdit(u)}
+                  disabled={saving || uploading}
                   aria-label="Edit update"
                   className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40"
                 >
@@ -533,7 +547,7 @@ function PostUpdatePanel({ creatorId }: { creatorId: Id<"creators"> }) {
                 <button
                   type="button"
                   onClick={() => handleDelete(u._id)}
-                  disabled={deletingId === u._id}
+                  disabled={saving || uploading || deletingId !== null}
                   aria-label="Delete update"
                   className="rounded p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 >
@@ -556,6 +570,7 @@ function PayoutPanel({ creator }: { creator: any }) {
   const startOnboarding = useAction(api.paypalConnect.startOnboarding);
   const getBalance = useAction(api.paypalConnect.getBalance);
   const requestPayout = useAction(api.paypalConnect.requestPayout);
+  const reconcilePayout = useAction(api.paypalConnect.reconcileMyPayout);
 
   const [loading, setLoading] = useState(false);
   const [paypalEmailInput, setPaypalEmailInput] = useState("");
@@ -564,8 +579,10 @@ function PayoutPanel({ creator }: { creator: any }) {
     feeCents: number;
     netCents: number;
     method: string;
+    pending?: boolean;
   } | null>(null);
   const [balance, setBalance] = useState<{
+    creditCents?: number;
     availableCents: number;
     pendingCents: number;
     accountStatus: string;
@@ -575,9 +592,17 @@ function PayoutPanel({ creator }: { creator: any }) {
 
   useEffect(() => {
     if (status === "active") {
-      getBalance().then(setBalance).catch(console.error);
+      getBalance()
+        .then(async next => {
+          setBalance(next);
+          if ((next.pendingCents ?? 0) > 0) {
+            await reconcilePayout();
+            setBalance(await getBalance());
+          }
+        })
+        .catch(console.error);
     }
-  }, [status, getBalance]);
+  }, [status, getBalance, reconcilePayout]);
 
   async function handleConnect() {
     if (!paypalEmailInput.trim()) {
@@ -596,7 +621,8 @@ function PayoutPanel({ creator }: { creator: any }) {
   }
 
   async function handlePayout(instant: boolean) {
-    if (!balance || balance.availableCents < 100) {
+    const creditCents = balance?.creditCents ?? balance?.availableCents ?? 0;
+    if (!balance || creditCents < 100) {
       toast.error("No available balance to pay out");
       return;
     }
@@ -604,15 +630,19 @@ function PayoutPanel({ creator }: { creator: any }) {
     setPayoutResult(null);
     try {
       const result = await requestPayout({
-        amountCents: balance.availableCents,
+        amountCents: creditCents,
         instant,
       });
       setPayoutResult(result);
-      toast.success(
-        instant
-          ? `⚡ $${(result.netCents / 100).toFixed(2)} on its way — hits your card in ~30 min!`
-          : `Payout initiated — $${(result.netCents / 100).toFixed(2)} arrives in 1–2 business days.`,
-      );
+      if (result.pending) {
+        toast.message(
+          `Payout of $${(result.netCents / 100).toFixed(2)} is pending at PayPal.`,
+        );
+      } else {
+        toast.success(
+          `Payout of $${(result.netCents / 100).toFixed(2)} sent to your PayPal balance.`,
+        );
+      }
       const updated = await getBalance();
       setBalance(updated);
     } catch (e: any) {
@@ -631,16 +661,14 @@ function PayoutPanel({ creator }: { creator: any }) {
           <div className="flex items-center gap-2 mb-1">
             <Zap className="size-4 text-fuel fill-fuel" />
             <span className="text-xs font-black tracking-widest text-fuel uppercase">
-              Instant Payouts Available
+              PayPal balance payouts
             </span>
           </div>
           <p className="text-sm font-semibold">
-            Get your money in <span className="text-fuel">~30 minutes.</span>{" "}
-            Not days.
+            Payouts unlock once you're verified.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Other platforms make you wait 2–5 days. We don't. Gas when you need
-            it — <em>now.</em>
+            Payouts go to your PayPal balance after you are verified.
           </p>
         </div>
         <div className="p-5">
@@ -649,17 +677,20 @@ function PayoutPanel({ creator }: { creator: any }) {
             {[
               {
                 icon: "⚡",
-                text: "Instant payout — ~30 min to your debit card (1.5% fee, min $0.50)",
+                text: "Payouts are sent to the PayPal email you save here",
               },
               {
                 icon: "🏦",
-                text: "Standard payout — 1–2 business days, no fee",
+                text: "If you later use PayPal Instant Transfer, PayPal charges 1.75% personal or 1.50% business. Standard transfers are free.",
               },
               {
                 icon: "🔒",
                 text: "Quick KYC — name, DOB, SSN last-4, debit card",
               },
-              { icon: "💸", text: "Donations route straight to your account" },
+              {
+                icon: "💸",
+                text: "Donations are captured to Give A Gallon's PayPal account, then paid out",
+              },
             ].map(item => (
               <li
                 key={item.text}
@@ -715,11 +746,10 @@ function PayoutPanel({ creator }: { creator: any }) {
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold mb-1">Almost There — Finish Setup</h3>
             <p className="text-sm text-muted-foreground mb-1">
-              Complete your PayPal onboarding to unlock payouts — including
-              instant.
+              Save a PayPal email to receive payouts.
             </p>
             <p className="text-xs text-fuel font-medium mb-4">
-              ⚡ Instant payouts unlock once verified.
+              Payouts unlock once you're verified.
             </p>
             <Button
               variant="outline"
@@ -770,15 +800,17 @@ function PayoutPanel({ creator }: { creator: any }) {
   }
 
   // ── Active — full payout UI ──
-  const available = balance?.availableCents ?? 0;
+  const creditCents = balance?.creditCents ?? balance?.availableCents ?? 0;
+  const netCents = balance?.creditCents
+    ? (balance.availableCents ?? 0)
+    : Math.max(0, creditCents - 25);
   const pending = balance?.pendingCents ?? 0;
-  const canPayout = available >= 100;
-
-  // Instant fee preview: 1.5%, min $0.50, max $10
-  const instantFeeCents = canPayout
-    ? Math.min(1000, Math.max(50, Math.round(available * 0.015)))
-    : 50;
-  const instantNetCents = available - instantFeeCents;
+  const verified =
+    creator.verificationStatus === "community" ||
+    creator.verificationStatus === "journalist" ||
+    creator.verificationStatus === "organization" ||
+    creator.verificationStatus === "platform";
+  const canPayout = verified && creditCents >= 100 && pending === 0;
 
   return (
     <div className="rounded-xl border border-fuel/20 bg-fuel/[0.03] overflow-hidden">
@@ -799,10 +831,13 @@ function PayoutPanel({ creator }: { creator: any }) {
               className="text-2xl font-bold text-fuel"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              ${(available / 100).toFixed(2)}
+              ${(creditCents / 100).toFixed(2)}
             </div>
             <div className="text-xs text-muted-foreground mt-0.5">
-              Available
+              Credit available
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              ${(netCents / 100).toFixed(2)} after the $0.25 payout fee
             </div>
           </div>
           <div className="rounded-lg border border-border/50 bg-card/50 p-3 text-center">
@@ -817,59 +852,16 @@ function PayoutPanel({ creator }: { creator: any }) {
         </div>
       </div>
 
-      {/* ⚡ INSTANT PAYOUT — hero option */}
-      <div className="p-4 border-b border-border/20 bg-gradient-to-r from-fuel/10 to-transparent">
-        <div className="flex items-center gap-1.5 mb-1">
-          <Zap className="size-3.5 text-fuel fill-fuel" />
-          <span className="text-xs font-black tracking-wider text-fuel uppercase">
-            Instant Payout
-          </span>
-          <span className="ml-auto text-xs text-muted-foreground">~30 min</span>
-        </div>
+      <div className="p-4">
         <p className="text-xs text-muted-foreground mb-3">
-          Money on your debit card in about 30 minutes. No waiting days.
-          {canPayout && (
-            <span className="text-foreground/70">
-              {" "}
-              Stripe charges{" "}
-              <strong>${(instantFeeCents / 100).toFixed(2)}</strong> to process
-              instantly — you receive{" "}
-              <strong className="text-fuel">
-                ${(instantNetCents / 100).toFixed(2)}
-              </strong>
-              . We keep nothing.
-            </span>
-          )}
+          {PAYOUT_TIMING_COPY} Payouts go to your PayPal balance after a $0.25
+          PayPal Payouts fee for that payout. If you later use PayPal Instant
+          Transfer, PayPal charges 1.75% for personal accounts (minimum $0.25,
+          maximum $25) or 1.50% for business accounts (minimum $0.50). Standard
+          transfers are free.
         </p>
         <Button
           className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"
-          onClick={() => handlePayout(true)}
-          disabled={!canPayout || loading}
-        >
-          {loading ? (
-            <Loader2 className="size-4 mr-1.5 animate-spin" />
-          ) : (
-            <Zap className="size-4 mr-1.5 fill-current" />
-          )}
-          {canPayout
-            ? `⚡ Get $${(instantNetCents / 100).toFixed(2)} Now`
-            : "⚡ Instant Payout"}
-        </Button>
-      </div>
-
-      {/* Standard payout — secondary option */}
-      <div className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-            Standard Payout
-          </span>
-          <span className="text-xs text-muted-foreground">
-            1–2 business days · free
-          </span>
-        </div>
-        <Button
-          variant="outline"
-          className="w-full"
           onClick={() => handlePayout(false)}
           disabled={!canPayout || loading}
         >
@@ -879,16 +871,22 @@ function PayoutPanel({ creator }: { creator: any }) {
             <ArrowDownToLine className="size-4 mr-1.5" />
           )}
           {canPayout
-            ? `Transfer $${(available / 100).toFixed(2)} to Bank`
-            : "Transfer to Bank"}
+            ? `Send $${(netCents / 100).toFixed(2)} to PayPal`
+            : "Send payout to PayPal"}
         </Button>
 
-        {!canPayout && available === 0 && (
+        {!canPayout && creditCents === 0 && pending === 0 && (
           <p className="text-xs text-muted-foreground text-center mt-2">
-            No available balance. Pending funds clear in ~2 business days.
+            No available balance. A completed donation is available as soon as
+            PayPal capture completes.
           </p>
         )}
-        {!canPayout && available > 0 && (
+        {!verified && (
+          <p className="text-xs text-yellow-500 text-center mt-2">
+            Payouts unlock once you're verified.
+          </p>
+        )}
+        {verified && pending === 0 && !canPayout && creditCents > 0 && (
           <p className="text-xs text-yellow-500 text-center mt-2">
             Minimum payout is $1.00 — you're almost there.
           </p>
@@ -897,20 +895,17 @@ function PayoutPanel({ creator }: { creator: any }) {
 
       {/* Post-payout confirmation */}
       {payoutResult && (
-        <div
-          className={`mx-4 mb-4 rounded-lg border p-3 text-xs ${payoutResult.method === "instant" ? "border-fuel/30 bg-fuel/5 text-fuel" : "border-border/50 bg-card/50 text-muted-foreground"}`}
-        >
-          {payoutResult.method === "instant" ? (
+        <div className="mx-4 mb-4 rounded-lg border border-border/50 bg-card/50 p-3 text-xs text-muted-foreground">
+          {payoutResult.pending ? (
             <>
-              ⚡ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
-              on its way — ~30 min to your card. (Stripe processing fee: $
-              {(payoutResult.feeCents / 100).toFixed(2)} — passed through at
-              cost)
+              <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
+              pending at PayPal. This stays pending until PayPal reports
+              success.
             </>
           ) : (
             <>
-              ✓ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong>{" "}
-              transfer initiated — arrives in 1–2 business days.
+              <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> was
+              sent to your PayPal balance after the $0.25 PayPal Payouts fee.
             </>
           )}
           <div className="text-muted-foreground/60 mt-0.5">

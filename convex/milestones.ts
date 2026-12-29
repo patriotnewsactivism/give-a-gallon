@@ -31,6 +31,10 @@ export const upsert = mutation({
     if (!creator) throw new Error("Creator profile not found");
 
     if (args.milestoneId) {
+      const existing = await ctx.db.get(args.milestoneId);
+      if (!existing || existing.creatorId !== creator._id) {
+        throw new Error("Milestone not found");
+      }
       await ctx.db.patch(args.milestoneId, {
         title: args.title,
         description: args.description,
