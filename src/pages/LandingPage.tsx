@@ -25,6 +25,7 @@ import { NetworkBanner } from "@/components/NetworkBanner";
 import { NewestCreators } from "@/components/NewestCreators";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
+import { FEE_COPY } from "@/content/fees";
 import { CATEGORIES, GALLON_PRICE } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 
@@ -125,11 +126,7 @@ function HeroSection() {
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-3">
                 Payouts sent to your PayPal account.{" "}
-                {/* TODO: fee pending Matthew's decision */}
-                <strong className="text-foreground">
-                  Low, transparent fees
-                </strong>
-                .
+                <strong className="text-foreground">{FEE_COPY.short}</strong>
               </p>
               <Link to="/signup">
                 <Button
@@ -142,13 +139,9 @@ function HeroSection() {
               </Link>
             </div>
 
-            {/* TODO: fee pending Matthew's decision */}
             <div className="rounded-2xl border border-border/40 bg-card/50 p-4 text-center">
-              <div
-                className="text-xl font-extrabold text-fuel"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Low, transparent fees
+              <div className="text-sm font-semibold leading-relaxed text-foreground">
+                {FEE_COPY.short}
               </div>
             </div>
           </div>
@@ -217,16 +210,18 @@ function HeroSection() {
                 <Shield className="size-3.5 text-fuel" /> Secured by PayPal
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Fuel className="size-3.5 text-fuel" /> Low, transparent fees
-                {/* TODO: fee pending Matthew's decision */}
+                <Fuel className="size-3.5 text-fuel" /> {FEE_COPY.short}
               </span>
               <span className="inline-flex items-center gap-1.5 text-fuel font-bold">
                 <Zap className="size-3.5 fill-fuel text-fuel" /> Payouts sent to
                 your PayPal account
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="size-3.5 text-fuel" /> Campaigns go live
-                immediately
+                <Sparkles className="size-3.5 text-fuel" />{" "}
+                <span>
+                  Campaigns go live immediately. New campaigns are unverified
+                  until reviewed.
+                </span>
               </span>
             </div>
 
@@ -351,7 +346,8 @@ function HeroSection() {
               <Fuel className="size-8 text-fuel mx-auto mb-2" />
               <div className="text-sm font-bold mb-1">Start Your Campaign</div>
               <div className="text-xs text-muted-foreground mb-3">
-                Campaigns go live immediately.
+                Campaigns go live immediately. New campaigns are unverified
+                until reviewed.
               </div>
               <Link to="/signup">
                 <Button
@@ -424,7 +420,7 @@ function HowItWorksSection() {
       num: "01",
       title: "Tell Your Story",
       description:
-        "Sign up as an activist, journalist, or creator. Describe what you're covering and where you need to go. Campaigns go live immediately.",
+        "Sign up as an activist, journalist, or creator. Describe what you're covering and where you need to go. Campaigns go live immediately. New campaigns are unverified until reviewed.",
       icon: Users,
     },
     {
@@ -906,7 +902,6 @@ function InstantPayoutSection() {
 }
 
 function PlatformFeeSection() {
-  // TODO: fee pending Matthew's decision
   return (
     <section className="border-t border-border/30 py-20 sm:py-28">
       <div className="container">
@@ -918,9 +913,21 @@ function PlatformFeeSection() {
           >
             TRANSPARENT. <span className="text-fuel">ALWAYS.</span>
           </h2>
-          <p className="text-xl font-semibold text-fuel">
-            Low, transparent fees
-          </p>
+          <div className="rounded-2xl border border-border/50 bg-card/50 p-5 text-left text-base leading-relaxed text-foreground sm:p-8">
+            <ul className="space-y-4">
+              {FEE_COPY.breakdown.map(line => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <div className="mt-5 border-t border-border/50 pt-5">
+              <h3 className="mb-3 font-bold">Examples</h3>
+              <ul className="space-y-2">
+                {FEE_COPY.examples.map(example => (
+                  <li key={example}>{example}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>

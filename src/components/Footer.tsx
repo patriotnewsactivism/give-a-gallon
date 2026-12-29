@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { FEE_COPY } from "@/content/fees";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -145,8 +146,7 @@ export function Footer() {
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  {/* TODO: fee pending Matthew's decision */}
-                  <span className="text-xs">Low, transparent fees</span>
+                  <span className="text-xs">{FEE_COPY.short}</span>
                 </li>
                 <li>
                   <Link

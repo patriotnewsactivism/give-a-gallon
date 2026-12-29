@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button";
 const GOFUNDME_CALLOUT_COPY = {
   headline:
     "GoFundMe bought gofuckme.com so nobody else could say it. We built the alternative instead.",
-  safetyBody:
+  // Alternate headline (option 2), for Matthew to choose from.
+  // To use it, replace the headline value above with the following text:
+  // "GoFundMe, Inc. owns gofuckme.com. We built the alternative instead."
+  ourRemovalPolicy:
     "We don't remove campaigns for their viewpoint. Ever. Removals happen only for fraud, illegal activity, or payment-processor rule violations, and we tell you why.",
-  // These words in the safety text must match exactly to become the link.
-  safetyRulesLinkText: "payment-processor rule violations",
-  safetyRulesTo: "/terms",
+  // Our removal policy: these words must match exactly to become the link.
+  ourRemovalPolicyLinkText: "payment-processor rule violations",
+  ourRemovalPolicyTo: "/terms",
   subhead: "Find and support creators on Give-A-Gallon.",
   ctaLabel: "Browse Campaigns",
   ctaTo: "/explore",
@@ -26,8 +29,10 @@ export function GoFundMeCallout() {
   const copy = GOFUNDME_CALLOUT_COPY;
   const linkStart = copy.footnote.indexOf(copy.footnoteLinkText);
   const linkEnd = linkStart + copy.footnoteLinkText.length;
-  const rulesStart = copy.safetyBody.indexOf(copy.safetyRulesLinkText);
-  const rulesEnd = rulesStart + copy.safetyRulesLinkText.length;
+  const rulesStart = copy.ourRemovalPolicy.indexOf(
+    copy.ourRemovalPolicyLinkText,
+  );
+  const rulesEnd = rulesStart + copy.ourRemovalPolicyLinkText.length;
 
   return (
     <section
@@ -48,24 +53,28 @@ export function GoFundMeCallout() {
             >
               {copy.headline}
             </h2>
-            <div className="mx-auto mt-7 max-w-3xl rounded-2xl border border-border/60 bg-background/60 px-4 py-5 sm:px-8 sm:py-6 [overflow-wrap:anywhere]">
+            {/* Our removal policy */}
+            <section
+              aria-label="Our removal policy"
+              className="mx-auto mt-7 max-w-3xl rounded-2xl border border-border/60 bg-background/60 px-4 py-5 sm:px-8 sm:py-6 [overflow-wrap:anywhere]"
+            >
               <p className="text-base leading-relaxed text-foreground sm:text-lg">
                 {rulesStart >= 0 ? (
                   <>
-                    {copy.safetyBody.slice(0, rulesStart)}
+                    {copy.ourRemovalPolicy.slice(0, rulesStart)}
                     <Link
-                      to={copy.safetyRulesTo}
+                      to={copy.ourRemovalPolicyTo}
                       className="rounded-sm font-medium text-fuel underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                      {copy.safetyRulesLinkText}
+                      {copy.ourRemovalPolicyLinkText}
                     </Link>
-                    {copy.safetyBody.slice(rulesEnd)}
+                    {copy.ourRemovalPolicy.slice(rulesEnd)}
                   </>
                 ) : (
-                  copy.safetyBody
+                  copy.ourRemovalPolicy
                 )}
               </p>
-            </div>
+            </section>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-foreground/90 sm:text-lg">
               {copy.subhead}
             </p>
