@@ -121,12 +121,12 @@ function HeroSection() {
               <div className="flex items-center gap-1.5 mb-2">
                 <Zap className="size-4 text-fuel fill-fuel" />
                 <span className="text-xs font-black text-fuel uppercase tracking-wider">
-                  PayPal Payouts
+                  PayPal balance payouts
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-                Payouts sent to your PayPal account.{" "}
-                <strong className="text-foreground">{FEE_COPY.short}</strong>
+                Creators are credited after the 5% platform fee and the actual
+                PayPal checkout fee. Payouts go to the creator's PayPal balance.
               </p>
               <Link to="/signup">
                 <Button
@@ -139,9 +139,17 @@ function HeroSection() {
               </Link>
             </div>
 
+            {/* creator credit stat */}
             <div className="rounded-2xl border border-border/40 bg-card/50 p-4 text-center">
-              <div className="text-sm font-semibold leading-relaxed text-foreground">
-                {FEE_COPY.short}
+              <div
+                className="text-3xl font-extrabold text-fuel mb-1"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                $3.15
+              </div>
+              <div className="text-xs text-muted-foreground">
+                example payout from one $4.25 gallon, using PayPal's published
+                3.49% + $0.49 rate
               </div>
             </div>
           </div>
@@ -210,11 +218,11 @@ function HeroSection() {
                 <Shield className="size-3.5 text-fuel" /> Secured by PayPal
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Fuel className="size-3.5 text-fuel" /> {FEE_COPY.short}
+                <Fuel className="size-3.5 text-fuel" /> Credit after fees
               </span>
               <span className="inline-flex items-center gap-1.5 text-fuel font-bold">
-                <Zap className="size-3.5 fill-fuel text-fuel" /> Payouts sent to
-                your PayPal account
+                <Zap className="size-3.5 fill-fuel text-fuel" /> PayPal balance
+                payouts
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-fuel" />{" "}
@@ -346,8 +354,7 @@ function HeroSection() {
               <Fuel className="size-8 text-fuel mx-auto mb-2" />
               <div className="text-sm font-bold mb-1">Start Your Campaign</div>
               <div className="text-xs text-muted-foreground mb-3">
-                Campaigns go live immediately. New campaigns are unverified
-                until reviewed.
+                Live in 60 seconds. Payouts go to your PayPal balance.
               </div>
               <Link to="/signup">
                 <Button
@@ -863,9 +870,15 @@ function InstantPayoutSection() {
                 GAS WHEN YOU
                 <br />
                 <span className="text-fuel">NEED IT MOST.</span>
+                <br />
+                TO YOUR PAYPAL BALANCE.
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6">
-                Payouts sent to your PayPal account.
+                Payouts go to your PayPal balance. Give A Gallon does not charge
+                a fee to send that payout. If you later move the balance to a
+                bank or card with PayPal Instant Transfer, PayPal charges 1.75%
+                for personal accounts (minimum $0.25, maximum $25) or 1.50% for
+                business accounts (minimum $0.50). Standard transfers are free.
               </p>
               <Link to="/signup">
                 <Button className="bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold w-full sm:w-auto">
@@ -881,7 +894,14 @@ function InstantPayoutSection() {
                 <div className="text-xs font-black text-fuel uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Zap className="size-3.5 fill-fuel" /> Give-A-Gallon
                 </div>
-                {[{ label: "Payout method", val: "PayPal" }].map(row => (
+                {[
+                  { label: "Payout destination", val: "Your PayPal balance" },
+                  {
+                    label: "Instant Transfer",
+                    val: "PayPal fee: 1.75% personal / 1.50% business",
+                  },
+                  { label: "Standard transfer", val: "Free" },
+                ].map(row => (
                   <div
                     key={row.label}
                     className="flex items-center justify-between py-1.5 text-sm border-b border-fuel/10 last:border-0"
@@ -893,6 +913,10 @@ function InstantPayoutSection() {
                   </div>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground text-center">
+                Give A Gallon does not charge the Instant Transfer fee. PayPal
+                charges it only if you choose that transfer.
+              </p>
             </div>
           </div>
         </div>
@@ -928,6 +952,16 @@ function PlatformFeeSection() {
               </ul>
             </div>
           </div>
+
+          <p className="mt-4 text-xs text-muted-foreground">
+            Creator credit = donation − 5% platform fee, rounded to the nearest
+            cent, − the actual PayPal checkout fee. A $0.25 payout fee is
+            deducted once per payout. Example at PayPal's published 3.49% +
+            $0.49 rate, actual fees vary: a $4.25 gallon has a $0.21 platform
+            fee and about a $0.64 checkout fee, credits about $3.40, and pays
+            out about $3.15 if paid alone. Larger gifts and batched payouts keep
+            a larger share.
+          </p>
         </Reveal>
       </div>
     </section>

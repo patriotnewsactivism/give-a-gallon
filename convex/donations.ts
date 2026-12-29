@@ -1,98 +1,246 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { GALLON_PRICE_CENTS, PLATFORM_FEE_PERCENTAGE } from "./constants";
+import { ownedCompletedDonations } from "./donorOwnership";
+import { internalMutation, query } from "./_generated/server";
 
-export const getLiveTicker = query({
-  args: {
-    limit: v.optional(v.number()),
-  },
-  handler: async (ctx, args) => {
-    const limit = Math.min(args.limit ?? 10, 50);
-    const recent = await ctx.db
+const GALLON_PRICE_CENTS = 425; // $4.25
+const PLATFORM_FEE_PCT = 0.05; // 5%
+
+// Get recent donations for a creator (public)
+export const listForCreator = query({
+  args: { creatorId: v.id("creators"), limit: v.optional(v.number()) },
+  handler: async (ctx, { creatorId, limit }) => {
+    const donations = await ctx.db
       .query("donations")
-      .withIndex("by_status_and_created", (q) => q.eq("status", "completed"))
+      .withIndex("by_creator", q => q.eq("creatorId", creatorId))
       .order("desc")
-      .take(limit);
+      .take(Math.min((limit ?? 50) * 3, 150));
 
-    const results = [];
-    for (const d of recent) {
-      const creator = await ctx.db.get(d.creatorId);
-      results.push({
+    // Public campaign pages only show completed gifts. Pending checkout ids
+    // must not be listed, and donor emails are never returned.
+    return donations
+      .filter(d => d.status === "completed")
+      .slice(0, limit ?? 50)
+      .map(d => ({
         _id: d._id,
         gallons: d.gallons,
-        donorName: d.donorName,
+        amountCents: d.amountCents,
+        donorName: d.isAnonymous ? "Anonymous" : d.donorName || "Someone",
+        message: d.message,
+        isAnonymous: d.isAnonymous,
         createdAt: d.createdAt,
-        creatorSlug: creator?.slug ?? "",
-        creatorName: creator?.displayName ?? "Unknown Creator",
-      });
-    }
-    return results;
+        status: d.status,
+      }));
   },
 });
 
-export const recordCompletedCheckoutSession = mutation({
+// Pending donations are created only by the PayPal checkout action.
+export const create = internalMutation({
   args: {
-    stripeSessionId: v.string(),
-    stripePaymentIntentId: v.optional(v.string()),
-    creatorSlug: v.string(),
-    donorName: v.string(),
-    donorEmail: v.optional(v.string()),
+    creatorId: v.id("creators"),
     gallons: v.number(),
-    amountCents: v.number(),
+    donorName: v.optional(v.string()),
+    donorEmail: v.optional(v.string()),
+    message: v.optional(v.string()),
+    isAnonymous: v.boolean(),
   },
   handler: async (ctx, args) => {
-    // Deduplicate webhook execution to prevent double crediting
-    const dedup = await ctx.db
-      .query("webhookDeduplications")
-      .withIndex("by_eventKey", (q) => q.eq("eventKey", `stripe_session_${args.stripeSessionId}`))
-      .first();
-    if (dedup) {
-      return { duplicate: true };
+    if (
+      !Number.isInteger(args.gallons) ||
+      args.gallons < 1 ||
+      args.gallons > 1000
+    ) {
+      throw new Error("Gallons must be a whole number between 1 and 1000");
     }
 
-    await ctx.db.insert("webhookDeduplications", {
-      eventKey: `stripe_session_${args.stripeSessionId}`,
-      provider: "stripe",
-      processedAt: Date.now(),
-    });
-
-    const creator = await ctx.db
-      .query("creators")
-      .withIndex("by_slug", (q) => q.eq("slug", args.creatorSlug))
-      .first();
-
-    if (!creator) {
-      throw new Error(`Creator not found with slug: ${args.creatorSlug}`);
+    const creator = await ctx.db.get(args.creatorId);
+    if (!creator?.isActive) {
+      throw new Error("Creator not found or inactive");
     }
 
-    const feeCents = Math.round(args.amountCents * PLATFORM_FEE_PERCENTAGE);
-    const netCents = args.amountCents - feeCents;
+    const amountCents = Math.round(args.gallons * GALLON_PRICE_CENTS);
+    const platformFeeCents = Math.round(amountCents * PLATFORM_FEE_PCT);
 
     const donationId = await ctx.db.insert("donations", {
-      creatorId: creator._id,
-      donorName: args.donorName || "Anonymous",
-      donorEmail: args.donorEmail,
+      creatorId: args.creatorId,
       gallons: args.gallons,
-      amountCents: args.amountCents,
-      netCents,
-      feeCents,
-      status: "completed",
-      stripeSessionId: args.stripeSessionId,
-      stripePaymentIntentId: args.paymentIntentId,
+      amountCents,
+      platformFeeCents,
+      donorName: args.donorName,
+      donorEmail: args.donorEmail,
+      message: args.message,
+      isAnonymous: args.isAnonymous,
+      status: "pending",
       createdAt: Date.now(),
     });
 
-    const newTotalGallons = creator.totalGallons + args.gallons;
-    const newTotalCentsRaised = creator.totalCentsRaised + args.amountCents;
-    const newBalanceCents = creator.balanceCents + netCents;
+    return donationId;
+  },
+});
 
-    await ctx.db.patch(creator._id, {
-      totalGallons: newTotalGallons,
-      totalCentsRaised: newTotalCentsRaised,
-      balanceCents: newBalanceCents,
-      updatedAt: Date.now(),
-    });
+// Get the most recent completed donations across all creators (public live feed)
+export const getRecent = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, { limit }) => {
+    const donations = await ctx.db
+      .query("donations")
+      .withIndex("by_status", q => q.eq("status", "completed"))
+      .order("desc")
+      .take(limit ?? 8);
 
-    return { success: true, donationId };
+    const withCreators = await Promise.all(
+      donations.map(async d => {
+        const creator = await ctx.db.get(d.creatorId);
+        return {
+          _id: d._id,
+          gallons: d.gallons,
+          donorName: d.isAnonymous ? "Anonymous" : d.donorName || "Someone",
+          message: d.message,
+          createdAt: d.createdAt,
+          creatorSlug: creator?.slug ?? "",
+          creatorName: creator?.displayName ?? "",
+        };
+      }),
+    );
+
+    return withCreators;
+  },
+});
+
+// Get platform stats (public) — reads from materialized platformStats table
+export const platformStats = query({
+  args: {},
+  handler: async ctx => {
+    // Try the fast materialized record first
+    const stats = await ctx.db
+      .query("platformStats")
+      .withIndex("by_key", q => q.eq("key", "global"))
+      .first();
+
+    if (stats) {
+      return {
+        totalCreators: stats.totalCreators,
+        totalGallons: stats.totalGallons,
+        totalDonations: stats.totalCampaigns,
+        totalDonors: stats.totalDonors,
+        totalAmountCents: stats.totalDonationsCents,
+      };
+    }
+
+    // Fallback: compute from creators (no stats record yet)
+    const creators = await ctx.db.query("creators").collect();
+    const activeCreators = creators.filter(c => c.isActive);
+    const totalGallons = creators.reduce((sum, c) => sum + c.totalGallons, 0);
+    const totalDonations = creators.reduce(
+      (sum, c) => sum + c.totalDonations,
+      0,
+    );
+
+    return {
+      totalCreators: activeCreators.length,
+      totalGallons,
+      totalDonations,
+      totalDonors: totalDonations, // best guess without stats table
+      totalAmountCents: 0,
+    };
+  },
+});
+
+// Get all donations by a logged-in donor (by email)
+
+export const getByPayPalOrder = query({
+  args: { sessionId: v.string() },
+  handler: async (ctx, { sessionId }) => {
+    // sessionId is the donation record ID for PayPal flows.
+    // Return only the fields the success page needs — never the full document.
+    const donationId = ctx.db.normalizeId("donations", sessionId);
+    let donation = donationId ? await ctx.db.get(donationId) : null;
+    if (!donation) {
+      donation = await ctx.db
+        .query("donations")
+        .withIndex("by_stripeSession", q => q.eq("stripeSessionId", sessionId))
+        .first();
+    }
+    if (!donation) return null;
+    return {
+      _id: donation._id,
+      creatorId: donation.creatorId,
+      gallons: donation.gallons,
+      amountCents: donation.amountCents,
+      status: donation.status,
+    };
+  },
+});
+
+export const getMyDonations = query({
+  args: {},
+  handler: async ctx => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    const myDonations = await ownedCompletedDonations(ctx, userId);
+
+    const withCreators = await Promise.all(
+      myDonations.map(async d => {
+        const creator = await ctx.db.get(d.creatorId);
+        // Get updates posted after this donation
+        const updates = creator
+          ? await ctx.db
+              .query("updates")
+              .withIndex("by_creator", q =>
+                q.eq("creatorId", d.creatorId).gt("createdAt", d.createdAt),
+              )
+              .take(3)
+          : [];
+
+        return {
+          _id: d._id,
+          gallons: d.gallons,
+          amountCents: d.amountCents,
+          message: d.message,
+          createdAt: d.createdAt,
+          hasReceiptEmail: !!d.donorEmail,
+          creatorId: d.creatorId,
+          creatorSlug: creator?.slug ?? "",
+          creatorName: creator?.displayName ?? "",
+          creatorCategory: creator?.category ?? "",
+          creatorVerification: creator?.verificationStatus ?? "unverified",
+          recentUpdates: updates.map(u => ({
+            _id: u._id,
+            title: u.title,
+            impactTag: u.impactTag,
+            createdAt: u.createdAt,
+          })),
+        };
+      }),
+    );
+
+    return withCreators;
+  },
+});
+
+// Donor impact summary
+export const getMyImpactSummary = query({
+  args: {},
+  handler: async ctx => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const myDonations = await ownedCompletedDonations(ctx, userId);
+
+    const totalGallons = myDonations.reduce((sum, d) => sum + d.gallons, 0);
+    const totalAmountCents = myDonations.reduce(
+      (sum, d) => sum + d.amountCents,
+      0,
+    );
+    const uniqueCreators = new Set(myDonations.map(d => d.creatorId.toString()))
+      .size;
+    const estimatedMiles = Math.round(totalGallons * 30); // ~30 miles per gallon
+
+    return {
+      totalGallons,
+      totalAmountCents,
+      totalDonations: myDonations.length,
+      uniqueCreators,
+      estimatedMiles,
+    };
   },
 });

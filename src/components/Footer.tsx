@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { FEE_COPY } from "@/content/fees";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -146,7 +145,15 @@ export function Footer() {
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <span className="text-xs">{FEE_COPY.short}</span>
+                  <span className="text-xs">5% platform fee</span>
+                </li>
+                <li>
+                  <span className="text-xs">
+                    Actual PayPal checkout fee deducted
+                  </span>
+                </li>
+                <li>
+                  <span className="text-xs">$0.25 payout fee per payout</span>
                 </li>
                 <li>
                   <Link

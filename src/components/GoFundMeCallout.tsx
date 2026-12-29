@@ -2,37 +2,32 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
-// Temporary copy: edit this object to change all wording in this section.
-// The WHOIS record only identifies the registrant; it does not prove a motive.
 const GOFUNDME_CALLOUT_COPY = {
   headline:
-    "GoFundMe bought gofuckme.com so nobody else could say it. We built the alternative instead.",
-  // Alternate headline (option 2), for Matthew to choose from.
-  // To use it, replace the headline value above with the following text:
-  // "GoFundMe, Inc. owns gofuckme.com. We built the alternative instead."
-  ourRemovalPolicy:
-    "We don't remove campaigns for their viewpoint. Ever. Removals happen only for fraud, illegal activity, or payment-processor rule violations, and we tell you why.",
-  // Our removal policy: these words must match exactly to become the link.
-  ourRemovalPolicyLinkText: "payment-processor rule violations",
-  ourRemovalPolicyTo: "/terms",
+    "GoFundMe, Inc. is the registrant of gofuckme.com. We built the alternative instead.",
+  contrast:
+    "GoFundMe's Terms let it remove a fundraiser it decides, in its sole discretion, is unacceptable or objectionable.",
+  removalPolicy:
+    "Give-A-Gallon may remove a campaign that violates our Terms, is fraudulent or misleading, promotes illegal activity, or is the subject of a valid legal complaint. We make reasonable efforts to notify the creator.",
+  removalLinkText: "removal terms",
+  removalTo: "/terms#removal",
   subhead: "Find and support creators on Give-A-Gallon.",
   ctaLabel: "Browse Campaigns",
   ctaTo: "/explore",
   footnote:
-    "Per public domain registration records as of Dec 29, 2026. Give-A-Gallon is not affiliated with GoFundMe, Inc.",
-  // These words in the footnote must match exactly to become the source link.
-  footnoteLinkText: "public domain registration records",
-  footnoteHref: "https://www.whois.com/whois/gofuckme.com",
+    "Registrant organization from the public RDAP record, checked Dec 29, 2026. Give-A-Gallon is not affiliated with GoFundMe, Inc.",
+  rdapLinkText: "public RDAP record",
+  rdapHref: "https://rdap.lexsynergy.com/domain/GOFUCKME.COM",
+  gofundmeTermsLinkText: "GoFundMe's Terms of Service",
+  gofundmeTermsHref: "https://www.gofundme.com/c/terms",
 };
 
 export function GoFundMeCallout() {
   const copy = GOFUNDME_CALLOUT_COPY;
-  const linkStart = copy.footnote.indexOf(copy.footnoteLinkText);
-  const linkEnd = linkStart + copy.footnoteLinkText.length;
-  const rulesStart = copy.ourRemovalPolicy.indexOf(
-    copy.ourRemovalPolicyLinkText,
-  );
-  const rulesEnd = rulesStart + copy.ourRemovalPolicyLinkText.length;
+  const termsStart = copy.contrast.indexOf(copy.gofundmeTermsLinkText);
+  const termsEnd = termsStart + copy.gofundmeTermsLinkText.length;
+  const rdapStart = copy.footnote.indexOf(copy.rdapLinkText);
+  const rdapEnd = rdapStart + copy.rdapLinkText.length;
 
   return (
     <section
@@ -53,26 +48,38 @@ export function GoFundMeCallout() {
             >
               {copy.headline}
             </h2>
-            {/* Our removal policy */}
+            <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-foreground/90 sm:text-lg">
+              {termsStart >= 0 ? (
+                <>
+                  {copy.contrast.slice(0, termsStart)}
+                  <a
+                    href={copy.gofundmeTermsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-sm font-medium text-fuel underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    {copy.gofundmeTermsLinkText}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  {copy.contrast.slice(termsEnd)}
+                </>
+              ) : (
+                copy.contrast
+              )}
+            </p>
             <section
               aria-label="Our removal policy"
               className="mx-auto mt-7 max-w-3xl rounded-2xl border border-border/60 bg-background/60 px-4 py-5 sm:px-8 sm:py-6 [overflow-wrap:anywhere]"
             >
               <p className="text-base leading-relaxed text-foreground sm:text-lg">
-                {rulesStart >= 0 ? (
-                  <>
-                    {copy.ourRemovalPolicy.slice(0, rulesStart)}
-                    <Link
-                      to={copy.ourRemovalPolicyTo}
-                      className="rounded-sm font-medium text-fuel underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      {copy.ourRemovalPolicyLinkText}
-                    </Link>
-                    {copy.ourRemovalPolicy.slice(rulesEnd)}
-                  </>
-                ) : (
-                  copy.ourRemovalPolicy
-                )}
+                {copy.removalPolicy}{" "}
+                <Link
+                  to={copy.removalTo}
+                  className="rounded-sm font-medium text-fuel underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  {copy.removalLinkText}
+                </Link>
+                .
               </p>
             </section>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-foreground/90 sm:text-lg">
@@ -93,19 +100,19 @@ export function GoFundMeCallout() {
           </div>
         </div>
         <p className="mx-auto mt-4 max-w-5xl text-center text-sm leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">
-          {linkStart >= 0 ? (
+          {rdapStart >= 0 ? (
             <>
-              {copy.footnote.slice(0, linkStart)}
+              {copy.footnote.slice(0, rdapStart)}
               <a
-                href={copy.footnoteHref}
+                href={copy.rdapHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-sm font-medium text-fuel underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {copy.footnoteLinkText}
+                {copy.rdapLinkText}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-              {copy.footnote.slice(linkEnd)}
+              {copy.footnote.slice(rdapEnd)}
             </>
           ) : (
             copy.footnote
