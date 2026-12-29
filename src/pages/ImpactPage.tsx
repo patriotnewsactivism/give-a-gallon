@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Reveal } from "@/components/Reveal";
-import { FEE_COPY } from "@/content/fees";
 import { api } from "../../convex/_generated/api";
 import { CATEGORIES } from "../../convex/constants";
 
@@ -175,8 +174,43 @@ export function ImpactPage() {
                 </p>
               </div>
             </div>
-            <div className="rounded-xl bg-muted/20 border border-border/30 p-4 text-sm leading-relaxed text-foreground">
-              <p className="font-semibold">{FEE_COPY.short}</p>
+            <div className="grid sm:grid-cols-3 gap-4">
+              {[
+                {
+                  pct: "Fees",
+                  label: "Credited to creators",
+                  desc: "Donation minus 5% and the actual PayPal checkout fee",
+                  color: "text-fuel",
+                },
+                {
+                  pct: "5%",
+                  label: "Platform fee",
+                  desc: "Covers operations & development",
+                  color: "text-muted-foreground",
+                },
+                {
+                  pct: "$0.25",
+                  label: "Payout fee",
+                  desc: "Deducted once per payout, not per donation",
+                  color: "text-muted-foreground",
+                },
+              ].map(item => (
+                <div
+                  key={item.label}
+                  className="text-center p-4 rounded-xl bg-muted/20 border border-border/30"
+                >
+                  <div
+                    className={`text-3xl font-bold mb-1 ${item.color}`}
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {item.pct}
+                  </div>
+                  <div className="font-semibold text-sm">{item.label}</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {item.desc}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </Reveal>

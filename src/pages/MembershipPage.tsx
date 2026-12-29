@@ -19,7 +19,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
-import { FEE_COPY } from "@/content/fees";
+import { FEE_SPLIT_COPY, PAYOUT_COPY } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 
 const TIERS = [
@@ -67,6 +67,7 @@ const TIERS = [
     badge: "Most Popular",
     perks: [
       "Freedom Partner badge",
+      "Payouts go to the creator's PayPal balance",
       "Direct creator updates in feed",
       "Vote on platform features",
       "Monthly transparency report",
@@ -86,6 +87,7 @@ const TIERS = [
     badge: "Top Tier",
     perks: [
       "Impact Champion badge",
+      "Payouts go to the creator's PayPal balance",
       "Named in campaign updates",
       "Direct line to platform team",
       "Annual impact report with your name",
@@ -252,13 +254,14 @@ export function MembershipPage() {
                 For Creators &amp; Campaigners
               </div>
               <h3 className="font-bold text-lg leading-tight mb-1">
-                Launch your campaign on{" "}
-                <span className="text-fuel">Give-A-Gallon</span> today.
+                Payouts go to your PayPal balance.
               </h3>
               <p className="text-sm text-muted-foreground">
-                Start receiving direct one-time fuel donations from supporters
-                via PayPal while monthly memberships are being finalized.{" "}
-                {FEE_COPY.short}
+                Give A Gallon sends payouts to your PayPal balance and does not
+                charge an instant-transfer fee. If you later use PayPal Instant
+                Transfer, PayPal charges 1.75% for personal accounts (minimum
+                $0.25, maximum $25) or 1.50% for business accounts (minimum
+                $0.50). Standard transfers are free.
               </p>
             </div>
             <Link to="/signup" className="shrink-0">
@@ -454,8 +457,8 @@ export function MembershipPage() {
                 a: "Paid memberships are not currently available. There is no way to choose a campaign or split membership payments across campaigns, and membership payments are not automatically distributed to campaigns. To support a specific campaign, make a one-time contribution directly to that campaign.",
               },
               {
-                q: "What fees apply?",
-                a: FEE_COPY.short,
+                q: "What's the 5% platform fee?",
+                a: "The creator credit is the donation minus a 5% platform fee, rounded to the nearest cent, minus the actual PayPal checkout fee. A $0.25 PayPal Payouts fee is deducted once per payout.",
               },
               {
                 q: "How do I get help with a donation or membership?",
