@@ -4,7 +4,7 @@
 
 ## Decisions needed
 
-See "Decisions Matthew still needs to make" below. Each policy file also has its own list. Resolved items are not repeated as open decisions: name Give-A-Gallon, contact `support@giveagallon.org`, immediate publishing with no pre-approval, unverified new campaigns, the report queue, and verification by request form.
+See "Decisions Matthew still needs to make" below. Each policy file also has its own list. Resolved items are not repeated as open decisions: name Give-A-Gallon, contact `support@giveagallon.org`, immediate publishing with no pre-approval, unverified new campaigns, the report queue, verification by request form, and the fee rule in `fees-and-payouts.md`.
 
 These files are drafts for Matthew Reardon and a lawyer. They are not legal, tax, or payments advice. They have not been reviewed by counsel. They do not claim that Give-A-Gallon complies with any law, PayPal rule, or card-network rule.
 
@@ -22,6 +22,7 @@ Owner decisions already applied in these drafts:
 - Creators request verification through a request form.
 - Viewpoint-neutral campaign standard: Give-A-Gallon will not remove a campaign or withhold a payout because of viewpoint, political position, journalism, or criticism. Removals and holds are limited to fraud or misrepresentation, illegal activity, payment-processor rule violations, and valid legal process. Creators get the specific reason and an appeal. PayPal and other providers may still restrict accounts or funds on their own.
 - Owner-approved homepage headline about gofuckme.com, with a required dated footnote. Not published in this PR. Legal review is still recommended before publication.
+- Fee rule: Give-A-Gallon keeps 5%. The creator share is 95% of the contribution, less PayPal's actual checkout processing fee and PayPal's payout fee. The creator share is not a flat 92% or a flat 95%. Instant-payout fees, if offered, pass through at PayPal's current instant-transfer rate with no markup. Reported rates of 1.75% for personal accounts and 1.5% for business accounts stay marked [CONFIRM AGAINST CURRENT PAYPAL FEE PAGE].
 
 Still placeholders: [LEGAL ENTITY NAME], [MAILING ADDRESS], and the open `[DECISION: ...]` items in each file.
 
@@ -29,7 +30,7 @@ Still placeholders: [LEGAL ENTITY NAME], [MAILING ADDRESS], and the open `[DECIS
 
 | File | Purpose |
 |---|---|
-| [fees-and-payouts.md](fees-and-payouts.md) | What checkout and payout code do today, including the open 92% versus 95% split and the instant-payout deduction |
+| [fees-and-payouts.md](fees-and-payouts.md) | Decided fee rule, current code mismatch, and placeholder worked examples for $4.25 and $42.50 |
 | [refund-and-chargeback-policy.md](refund-and-chargeback-policy.md) | Refunds, unauthorized charges, disputes, and holds. Builds on the unpublished June 24, 2026 page on `claude/compassionate-carson-44ceay` |
 | [prohibited-campaigns-and-fund-use.md](prohibited-campaigns-and-fund-use.md) | Viewpoint-neutral standard, PayPal Acceptable Use categories, political / legal-defense / bail / medical / disaster rules, fund use, reports, freezes, removal, appeals |
 | [creator-verification-tiers.md](creator-verification-tiers.md) | Unverified default, request-form review, proposed tier criteria, name and key mismatches, non-endorsement |
@@ -66,6 +67,7 @@ These issues are described only. This pull request does not fix code.
 5. **Subscription record never stored.** `createSubscriptionRecord` in `convex/subscriptions.ts` has no caller. `createSubscriptionOrder` returns a PayPal approval link and does not store the subscription. No subscription webhook is handled. `cancelSubscription` depends on the missing record.
 6. **Verification functions never called.** On `main`, `updateVerificationTier` and `triggerAutoVerificationCheck` in `convex/creators.ts` are not called from elsewhere in the repository. The 100-gallon community promotion does not implement vouching. The July branch has no function that changes verification.
 7. **Authorization gaps in `convex/payouts.ts` and `convex/creators.ts`.** `initiatePayPalPayout` and `finalizePayoutStatus` are public mutations with no authentication check. `creators.getBySlug` returns the creator document with no field filtering. `updateVerificationTier` trusts a caller-supplied `adminUserId` instead of the signed-in user. `triggerAutoVerificationCheck` is a public mutation with no auth check. Related gaps: `donations.recordCompletedCheckoutSession` is a public mutation; July-branch public creator queries return whole creator records, which can include the payout email.
+8. **Fee code does not match the decided fee policy.** Current payout code pays a flat 95% of gross donations and does not deduct PayPal's actual checkout processing fee or PayPal's payout fee. The instant option applies a flat 1.5% deduction, minimum $0.50, maximum $10, rather than passing through PayPal's current instant-transfer rate. Checkout shows the creator amount as the contribution minus 5% and does not show PayPal's fees. Code and checkout must change to match the decided policy before that policy is published. Checkout should show the fee breakdown before payment.
 
 Other mismatches that affect these drafts:
 
@@ -77,8 +79,10 @@ Other mismatches that affect these drafts:
 
 ## Decisions Matthew still needs to make
 
-- Platform fee, creator share (95% as coded, or 92% after a code change), and who pays PayPal Checkout fees
-- Whether to keep the 1.5% instant-payout deduction
+- Confirm PayPal's current instant-transfer rates against PayPal's fee page before publishing any percentage
+- Fill PayPal checkout-fee amounts from the later payments breakdown
+- Whether membership charges follow the same 5% plus PayPal-fee rule as one-time contributions
+- How a per-payout fee is allocated when one payout covers several contributions
 - Payout timing language, first-payout holds, failed or returned payouts, and payout-email changes
 - Refund window, recovery after payout, who bears unreturned PayPal fees, and unused funds
 - Political, legal-defense, bail, medical, and disaster campaign rules
@@ -91,7 +95,7 @@ Other mismatches that affect these drafts:
 ## Suggested review order
 
 1. Counsel and owner read this README, the lawyer list, and the code-issue list.
-2. Decide the fee and payout rules, then correct code and public copy in a later change. Not in this PR.
+2. The fee rule is decided. Correct code, checkout, and public copy in a later change so they match that rule. Not in this PR.
 3. Lawyer review of funds flow, entity, tax, political and legal-defense campaigns, charitable solicitation, privacy, auto-renewal, the viewpoint-neutral contractual promise, and the GoFundMe comparison headline.
 4. Revise the drafts, then decide whether any approved text should be published.
 

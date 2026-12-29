@@ -6,12 +6,12 @@ This draft is not legal advice. It has not been reviewed by counsel. It does not
 
 Current contact on the live page is `wtpjournalism@gmail.com`. Proposed text uses `support@giveagallon.org`. The platform name in proposed text is Give-A-Gallon. Current pages mix "Give-A-Gallon" and other spellings; proposed text uses Give-A-Gallon only.
 
-Fee numbers that are still undecided stay in brackets. Do not publish a 92% or 95% figure until `fees-and-payouts.md` is decided and the code matches.
+Do not publish a flat 92% or flat 95% creator share. The decided rule is in `fees-and-payouts.md`: Give-A-Gallon keeps 5%, and the creator share is 95% of the contribution, less PayPal's processing and payout fees. Current code does not yet follow that rule.
 
 ## Decisions needed
 
-1. [DECISION: platform fee and creator share] — see `fees-and-payouts.md`.
-2. [DECISION: instant payout deduction] — see `fees-and-payouts.md`.
+1. [CONFIRM AGAINST CURRENT PAYPAL FEE PAGE] before any instant-transfer percentage is published.
+2. Fill [PAYPAL CHECKOUT FEE] from the later payments breakdown before worked examples are published.
 3. [LEGAL ENTITY NAME], entity type, and [MAILING ADDRESS].
 4. [DECISION: governing law] — current Terms say Mississippi. Counsel should confirm.
 5. [DECISION: liability cap and indemnification] — counsel review.
@@ -19,7 +19,7 @@ Fee numbers that are still undecided stay in brackets. Do not publish a 92% or 9
 7. Political, legal-defense, bail, medical, and disaster rules in `prohibited-campaigns-and-fund-use.md`.
 8. Counsel review of the proposed Viewpoint-Neutral Campaign Policy. That public commitment would be a contractual promise.
 
-Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form; viewpoint-neutral removal standard, subject to counsel review.
+Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form; viewpoint-neutral removal standard, subject to counsel review; 5% platform fee; creator share equal to 95% of the contribution less PayPal's processing and payout fees; instant-payout fees passed through at PayPal's current rate with no markup.
 
 ## Header and introduction
 
@@ -57,9 +57,9 @@ Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`
 
 **Current text:** Platform fee 5%, deducted from donation. PayPal processing ~3%, deducted from donation. Net to Campaign Creator ~92%. Standard payout Free, 1–2 business days. Instant payout ~3% (PayPal processing fee), Campaign Creator (at cost). Payments are processed by PayPal. Users agree to PayPal's User Agreement.
 
-**Proposed text:** [DECISION: platform fee 5%], deducted from the contribution. [DECISION: who pays PayPal Checkout processing fees]. [DECISION: creator share 95% of gross, matching current payout code] or the replacement split after code and copy match. Standard payouts go to the creator's PayPal email. [DECISION: payout timing language]. [DECISION: keep, drop, or reprice the optional "instant" payout deduction]. If an optional deduction remains, state the actual formula. Do not describe a debit-card transfer. Do not describe the deduction as PayPal's fee unless that is confirmed. Payments are processed by PayPal. PayPal does not endorse Give-A-Gallon. Creators must follow PayPal's User Agreement, Acceptable Use Policy, and applicable Payouts terms.
+**Proposed text:** Give-A-Gallon keeps 5% of each contribution. The creator share is the remaining 95%, less PayPal's actual checkout processing fee on that contribution and PayPal's payout fee. The creator share is not a flat 92% or a flat 95%. The fee breakdown is shown before payment. A small contribution can leave the creator with very little after PayPal's fixed per-transaction fee. Standard payouts go to the creator's PayPal email. [DECISION: payout timing language]. If an instant payout is offered, Give-A-Gallon passes through PayPal's current instant-transfer rate with no markup. Do not publish a personal-account or business-account percentage until it is confirmed against PayPal's current fee page. Do not describe a debit-card transfer. Payments are processed by PayPal. PayPal does not endorse Give-A-Gallon. Creators must follow PayPal's User Agreement, Acceptable Use Policy, and applicable Payouts terms.
 
-**Reason:** Payout code calculates 95% and does not deduct ~3%. Instant and standard both send PayPal email payouts. The instant deduction in code is 1.5%, minimum $0.50, maximum $10. Marketing "~3%" and "at cost" do not match that formula. "PayPal Protected" style endorsement language should stay out of the Terms.
+**Reason:** The owner decided the 5% fee and the creator-share formula. Current payout code pays a flat 95% and does not deduct PayPal's actual checkout or payout fees. Current instant deduction is a flat 1.5%, minimum $0.50, maximum $10. Instant and standard both send PayPal email payouts. "PayPal Protected" style endorsement language should stay out of the Terms. Code and checkout must change before this section is published.
 
 ## 5. Donations
 

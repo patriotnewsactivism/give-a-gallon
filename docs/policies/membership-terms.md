@@ -14,11 +14,11 @@ Pause new membership sales until subscription recording, cancellation, and any p
 4. [DECISION: which listed perks are real today]. Several perks, including badges, voting, a direct line to the team, and instant creator payouts, are not implemented in the membership code.
 5. [DECISION: membership refunds] for a charge that already succeeded.
 6. [DECISION: price-change notice].
-7. [DECISION: whether the 5% platform fee applies to membership charges the same way it applies to one-time contributions].
+7. [DECISION: whether membership charges follow the one-time rule: Give-A-Gallon keeps 5%, and the creator share is 95% less PayPal's processing and payout fees].
 8. [LEGAL ENTITY NAME] and [MAILING ADDRESS].
 9. Counsel review of auto-renewal consent, cancellation, and reminder rules before these terms are published.
 
-Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`.
+Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; one-time contributions use a 5% platform fee, with the creator share equal to 95% of the contribution less PayPal's processing and payout fees.
 
 ## 1. Plans and prices
 
@@ -73,11 +73,11 @@ Campaigns that receive pooled funds go live without pre-approval and start unver
 
 The membership FAQ says Give-A-Gallon takes 5% to cover PayPal fees, server costs, and platform development, and that the rest goes to creators via PayPal Payouts.
 
-[DECISION: whether the 5% platform fee applies to membership charges the same way it applies to one-time contributions]
+For one-time contributions, the decided rule is: Give-A-Gallon keeps 5%. The creator share is 95% of the contribution, less PayPal's actual checkout processing fee and PayPal's payout fee. See `fees-and-payouts.md`.
 
-One-time payout code calculates 95% of recorded campaign donations. Membership payments are not written into campaign donation totals by the subscription code on `main`. Do not tell members that a specific campaign received their monthly payment until allocation exists and is recorded.
+[DECISION: whether membership charges follow the one-time rule: Give-A-Gallon keeps 5%, and the creator share is 95% less PayPal's processing and payout fees]
 
-See `fees-and-payouts.md` for the unresolved 92% versus 95% split.
+Current one-time payout code calculates a flat 95% and does not deduct PayPal's actual fees. Membership payments are not written into campaign donation totals by the subscription code on `main`. Do not tell members that a specific campaign received their monthly payment until allocation exists and is recorded. Do not describe the creator share as a flat 92% or a flat 95%.
 
 ## 5. Perks
 
