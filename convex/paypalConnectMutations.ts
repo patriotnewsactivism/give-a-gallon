@@ -3,7 +3,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
-import { availablePayoutCents, isPayPalEmail } from "./payoutMath";
+import { availablePayoutCents, isPayPalEmail, MIN_PAYOUT_CENTS } from "./payoutMath";
 
 const PAYOUT_HOLD_MS = 24 * 60 * 60 * 1000;
 
@@ -37,7 +37,7 @@ export const setPayPalEmail = internalMutation({
 export const reservePayout = internalMutation({
   args: { creatorId: v.id("creators"), amountCents: v.number() },
   handler: async (ctx, { creatorId, amountCents }) => {
-    if (!Number.isInteger(amountCents) || amountCents < 100) {
+    if (!Number.isInteger(amountCents) || amountCents < MIN_PAYOUT_CENTS) {
       throw new Error("Minimum payout is $1.00");
     }
     const creator = await ctx.db.get(creatorId);

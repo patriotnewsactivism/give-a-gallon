@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 import { GALLON_PRICE_CENTS, PLATFORM_FEE_PERCENTAGE } from "./constants";
 
 export const getLiveTicker = query({
@@ -30,7 +30,7 @@ export const getLiveTicker = query({
   },
 });
 
-export const recordCompletedCheckoutSession = mutation({
+export const recordCompletedCheckoutSession = internalMutation({
   args: {
     stripeSessionId: v.string(),
     stripePaymentIntentId: v.optional(v.string()),

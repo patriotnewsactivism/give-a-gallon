@@ -4,7 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action } from "./_generated/server";
-import { availablePayoutCents, payoutBatchOutcome } from "./payoutMath";
+import { availablePayoutCents, MIN_PAYOUT_CENTS, payoutBatchOutcome } from "./payoutMath";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -81,7 +81,7 @@ export const requestPayout = action({
     if (!creator) throw new Error("Creator not found");
     if (!(creator as any).paypalEmail)
       throw new Error("No PayPal email on file — please add one in Settings.");
-    if (!Number.isInteger(amountCents) || amountCents < 100) {
+    if (!Number.isInteger(amountCents) || amountCents < MIN_PAYOUT_CENTS) {
       throw new Error("Minimum payout is $1.00");
     }
 

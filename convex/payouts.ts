@@ -1,8 +1,7 @@
 import { v } from "convex/values";
-import { action, mutation, query } from "./_generated/server";
-import { api } from "./_generated/api";
+import { internalMutation } from "./_generated/server";
 
-export const initiatePayPalPayout = mutation({
+export const initiatePayPalPayout = internalMutation({
   args: {
     creatorId: v.id("creators"),
     amountCents: v.number(),
@@ -54,7 +53,7 @@ export const initiatePayPalPayout = mutation({
   },
 });
 
-export const finalizePayoutStatus = mutation({
+export const finalizePayoutStatus = internalMutation({
   args: {
     payoutId: v.id("payouts"),
     status: v.union(v.literal("success"), v.literal("failed")),
