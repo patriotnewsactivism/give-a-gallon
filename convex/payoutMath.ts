@@ -1,0 +1,20 @@
+/** Integer-cent payout math. Platform fee is 5%, rounded to the nearest cent. */
+
+export function platformFeeCents(amountCents: number): number {
+  return Math.round(amountCents * 0.05);
+}
+
+export function creatorNetCents(amountCents: number): number {
+  return amountCents - platformFeeCents(amountCents);
+}
+
+export function availablePayoutCents(
+  totalAmountCents: number,
+  payoutsCents: number,
+): number {
+  return Math.max(0, creatorNetCents(totalAmountCents) - payoutsCents);
+}
+
+export function isPayPalEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
