@@ -19,7 +19,7 @@ Pause new membership sales until subscription recording, cancellation, and any p
 
 [DEFAULT - pending owner confirmation]: memberships follow the same fee rule as one-time contributions. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through.
 
-Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; one-time contributions use a 5% platform fee, with the creator share equal to 95% of the contribution less PayPal's processing and payout fees.
+Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; one-time contributions: Give-A-Gallon keeps 5%, and the creator also bears PayPal's checkout fee of 3.49% + $0.49 per transaction and PayPal's $0.25 payout fee.
 
 ## 1. Plans and prices
 
@@ -74,11 +74,13 @@ Campaigns that receive pooled funds go live without pre-approval and start unver
 
 The membership FAQ says Give-A-Gallon takes 5% to cover PayPal fees, server costs, and platform development, and that the rest goes to creators via PayPal Payouts.
 
-For one-time contributions, the decided rule is: Give-A-Gallon keeps 5%. The creator share is 95% of the contribution, less PayPal's actual checkout processing fee and PayPal's payout fee. See `fees-and-payouts.md`.
+For one-time contributions, the decided rule is: Give-A-Gallon keeps 5%. The creator also bears PayPal's checkout fee of 3.49% + $0.49 per transaction and PayPal's $0.25 payout fee. The payout fee is charged per payout, not per contribution. Standard transfers are free. Optional instant transfers are 1.75% for personal accounts ($0.25 minimum, $25 maximum) or 1.5% for business accounts ($0.50 minimum), with no markup. See `fees-and-payouts.md`.
 
-[DEFAULT - pending owner confirmation]: memberships follow that same fee rule. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through. The amount that remains after those fees is not a flat 92% or a flat 95%.
+[DEFAULT - pending owner confirmation]: memberships follow that same fee rule. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through.
 
-Current one-time payout code calculates a flat 95% and does not deduct PayPal's actual fees. Membership payments are not written into campaign donation totals by the subscription code on `main`. Do not tell members that a specific campaign received their monthly payment until allocation exists and is recorded. Do not describe the creator share as a flat 92% or a flat 95%. Do not publish the membership fee default until the owner confirms it and the code matches it.
+A $4.25 contribution paid out by itself leaves the creator about $3.15: $4.25 − $0.21 platform fee − $0.64 PayPal checkout fee − $0.25 payout fee. A $42.50 contribution paid out by itself leaves about $38.15: $42.50 − $2.13 − $1.97 − $0.25. PayPal rates can change. Source: [PayPal business fees](https://www.paypal.com/us/business/paypal-business-fees). Rates as of Dec 29, 2026. Give-A-Gallon will show current fees before payment.
+
+Current payout code subtracts only the 5% platform fee and does not deduct PayPal's checkout or payout fees. Membership payments are not written into campaign donation totals by the subscription code on `main`. Do not tell members that a specific campaign received their monthly payment until allocation exists and is recorded. Do not publish the membership fee default until the owner confirms it and the code matches it.
 
 ## 5. Perks
 
@@ -86,7 +88,7 @@ List only perks that exist on the day the terms are published.
 
 Current page perks that need a yes-or-no from the owner include supporter badges, impact digests, weekly updates, early access, instant creator payouts, feature voting, a monthly transparency report, a direct line to the platform team, an annual impact report, and founding-member recognition.
 
-The $30 and $75 tiers currently promise creators "Instant payouts — get paid in ~30 min, not days." Membership does not change payout code. Payouts go to a PayPal email. Remove that perk unless a real membership-linked payout feature is built and described accurately.
+The $30 and $75 tiers currently promise creators an instant payout on a short timer. Membership does not change payout code. Payouts go to a PayPal email. Remove that perk unless a real membership-linked payout feature is built and described accurately.
 
 [DECISION: which listed perks are real today]
 

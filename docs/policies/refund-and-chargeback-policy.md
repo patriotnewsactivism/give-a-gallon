@@ -123,7 +123,7 @@ These points from `claude/compassionate-carson-44ceay` should not be published a
 - It names Stripe or PayPal as the payment provider. Current donor checkout is PayPal.
 - It states a `GIVEAGALLON` statement descriptor. The code does not set one.
 - It says funds may be paid out "within minutes via instant payout." Current payouts go to a PayPal email. There is no debit-card instant transfer in code.
-- It says creators receive the net after the platform fee **and** payment processing fees. Current payout code calculates 95% of gross donations and does not deduct a separate processing fee.
+- It says creators receive the net after the platform fee and payment processing fees. Current payout code subtracts only the 5% platform fee and does not deduct PayPal's checkout fee or the $0.25 payout fee. The decided rule deducts those PayPal fees.
 - It says standard payouts typically arrive within 1–2 business days. The code does not measure or guarantee that timing.
 - It asks donors to contact the platform before a bank dispute, in wording that can be read as a limit on dispute rights.
 - It says that by donating, the donor agrees to the policy. Checkout currently has no acknowledgment checkbox.

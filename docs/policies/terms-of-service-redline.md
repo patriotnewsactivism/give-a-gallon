@@ -6,20 +6,20 @@ This draft is not legal advice. It has not been reviewed by counsel. It does not
 
 Current contact on the live page is `wtpjournalism@gmail.com`. Proposed text uses `support@giveagallon.org`. The platform name in proposed text is Give-A-Gallon. Current pages mix "Give-A-Gallon" and other spellings; proposed text uses Give-A-Gallon only.
 
-Do not publish a flat 92% or flat 95% creator share. The decided rule is in `fees-and-payouts.md`: Give-A-Gallon keeps 5%, and the creator share is 95% of the contribution, less PayPal's processing and payout fees. Current code does not yet follow that rule.
+The decided fee rule is in `fees-and-payouts.md`: Give-A-Gallon keeps 5% of the contribution, and the creator also bears PayPal's checkout fee of 3.49% + $0.49 per transaction and PayPal's $0.25 payout fee. Current code does not yet follow that rule.
 
 ## Decisions needed
 
-1. [CONFIRM AGAINST CURRENT PAYPAL FEE PAGE] before any instant-transfer percentage is published.
-2. Fill [PAYPAL CHECKOUT FEE] from the later payments breakdown before worked examples are published.
-3. [LEGAL ENTITY NAME], entity type, and [MAILING ADDRESS].
-4. [DECISION: governing law] — current Terms say Mississippi. Counsel should confirm.
-5. [DECISION: liability cap and indemnification] — counsel review.
-6. [DECISION: acceptance method] at signup, campaign creation, and checkout. Current pages have no acknowledgment checkbox.
-7. Political, legal-defense, bail, medical, and disaster rules in `prohibited-campaigns-and-fund-use.md`.
-8. Counsel review of the proposed Viewpoint-Neutral Campaign Policy. That public commitment would be a contractual promise.
+1. [LEGAL ENTITY NAME], entity type, and [MAILING ADDRESS].
+2. [DECISION: governing law] — current Terms say Mississippi. Counsel should confirm.
+3. [DECISION: liability cap and indemnification] — counsel review.
+4. [DECISION: acceptance method] at signup, campaign creation, and checkout. Current pages have no acknowledgment checkbox.
+5. Political, legal-defense, bail, medical, and disaster rules in `prohibited-campaigns-and-fund-use.md`.
+6. Counsel review of the proposed Viewpoint-Neutral Campaign Policy. That public commitment would be a contractual promise.
+7. [DECISION: appeal response window, e.g., 7 days].
+8. Counsel review of the narrowed legal-removal clause against mandatory obligations.
 
-Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form; viewpoint-neutral removal standard, subject to counsel review; 5% platform fee; creator share equal to 95% of the contribution less PayPal's processing and payout fees; instant-payout fees passed through at PayPal's current rate with no markup.
+Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form; viewpoint-neutral removal standard, subject to counsel review; 5% platform fee; creator bears PayPal checkout fee of 3.49% + $0.49 and $0.25 payout fee; standard transfers free; optional instant transfers at 1.75% personal or 1.5% business, with no markup.
 
 ## Header and introduction
 
@@ -49,17 +49,17 @@ Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`
 
 **Current text:** Campaign creators are responsible for campaign accuracy. Campaigns must relate to a legitimate cause. Donors make a voluntary gift. Donations are not tax-deductible unless the Campaign Creator is a registered 501(c)(3) organization (which most are not). Users must protect account credentials.
 
-**Proposed text:** Creators must describe the beneficiary and the use of funds. Donors make a voluntary contribution. Contributions through Give-A-Gallon are generally not tax-deductible. A contribution may be deductible only if it is made to a qualified charity that Give-A-Gallon has confirmed and is received under that charity's control. See the tax notes. Users must protect account credentials and tell support@giveagallon.org about suspected unauthorized access.
+**Proposed text:** Creators must describe the beneficiary and the use of funds. A legitimate cause means any lawful, non-fraudulent purpose, regardless of viewpoint, political position, or the subject's identity. Donors make a voluntary contribution. Contributions through Give-A-Gallon are generally not tax-deductible. A contribution may be deductible only if it is made to a qualified charity that Give-A-Gallon has confirmed and is received under that charity's control. See the tax notes. Users must protect account credentials and tell support@giveagallon.org about suspected unauthorized access.
 
-**Reason:** No code confirms 501(c)(3) status. Money passes through the platform. The current sentence can be read as a deductibility rule the platform cannot support.
+**Reason:** "Legitimate cause" is undefined in the live Terms. The proposed definition keeps the rule viewpoint-neutral. No code confirms 501(c)(3) status. Money passes through the platform. The current tax sentence can be read as a deductibility rule the platform cannot support.
 
 ## 4. Fees and Payments
 
-**Current text:** Platform fee 5%, deducted from donation. PayPal processing ~3%, deducted from donation. Net to Campaign Creator ~92%. Standard payout Free, 1–2 business days. Instant payout ~3% (PayPal processing fee), Campaign Creator (at cost). Payments are processed by PayPal. Users agree to PayPal's User Agreement.
+**Current text:** The live fee table states a 5% platform fee, an approximate PayPal processing fee, a creator net that does not match the decided rule, a free standard payout with a stated arrival window, and an instant payout fee described as PayPal processing at cost. Payments are processed by PayPal. Users agree to PayPal's User Agreement.
 
-**Proposed text:** Give-A-Gallon keeps 5% of each contribution. The creator share is the remaining 95%, less PayPal's actual checkout processing fee on that contribution and PayPal's payout fee. The creator share is not a flat 92% or a flat 95%. The fee breakdown is shown before payment. A small contribution can leave the creator with very little after PayPal's fixed per-transaction fee. Standard payouts go to the creator's PayPal email. [DECISION: payout timing language]. If an instant payout is offered, Give-A-Gallon passes through PayPal's current instant-transfer rate with no markup. Do not publish a personal-account or business-account percentage until it is confirmed against PayPal's current fee page. Do not describe a debit-card transfer. Payments are processed by PayPal. PayPal does not endorse Give-A-Gallon. Creators must follow PayPal's User Agreement, Acceptable Use Policy, and applicable Payouts terms.
+**Proposed text:** Give-A-Gallon keeps 5% of each contribution. The creator also bears PayPal's checkout fee of 3.49% + $0.49 per transaction and PayPal's $0.25 payout fee. The $0.25 fee is charged per payout, not per contribution. A $4.25 contribution paid out by itself leaves the creator about $3.15 ($4.25 − $0.21 − $0.64 − $0.25). A $42.50 contribution paid out by itself leaves about $38.15 ($42.50 − $2.13 − $1.97 − $0.25). Standard transfers are free. Instant transfers are optional and cost 1.75% for a personal account ($0.25 minimum, $25 maximum) or 1.5% for a business account ($0.50 minimum), with no markup. PayPal rates can change. Source: PayPal business fees, https://www.paypal.com/us/business/paypal-business-fees. Rates as of Dec 29, 2026. Give-A-Gallon will show current fees before payment. Payouts go to the creator's PayPal email. [DECISION: payout timing language]. Do not describe a debit-card transfer. Payments are processed by PayPal. PayPal does not endorse Give-A-Gallon. Creators must follow PayPal's User Agreement, Acceptable Use Policy, and applicable Payouts terms.
 
-**Reason:** The owner decided the 5% fee and the creator-share formula. Current payout code pays a flat 95% and does not deduct PayPal's actual checkout or payout fees. Current instant deduction is a flat 1.5%, minimum $0.50, maximum $10. Instant and standard both send PayPal email payouts. "PayPal Protected" style endorsement language should stay out of the Terms. Code and checkout must change before this section is published.
+**Reason:** The owner supplied the fee figures. Current payout code subtracts only the 5% platform fee and does not deduct PayPal's checkout or payout fees. Current instant deduction is a flat 1.5%, minimum $0.50, maximum $10. Instant and standard both send PayPal email payouts. Code and checkout must change before this section is published.
 
 ## 5. Donations
 
@@ -95,11 +95,13 @@ Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`
 
 ## 9. Removal and Suspension
 
-**Current text:** Campaigns or accounts may be removed for Terms violations, fraud, illegal activity, or a valid legal complaint. Reasonable notice will be given unless notice would compromise an investigation or endanger others.
+**Current text:** Campaigns or accounts may be removed for Terms violations, fraud, illegal activity, or if the campaign is the subject of a valid legal complaint. The live Terms say reasonable efforts will be made to notify the creator, unless notice would compromise an investigation or endanger others.
 
-**Proposed text:** Anyone may report a campaign to support@giveagallon.org. Reports are reviewed. Give-A-Gallon may freeze payouts, remove a campaign, or suspend an account only for the grounds in the Viewpoint-Neutral Campaign Policy and the prohibited-campaigns policy: fraud or misrepresentation; illegal activity; a violation of PayPal's Acceptable Use Policy or another applicable payment-provider rule; or valid legal process such as a court order. Viewpoint, political position, journalism, and criticism of a government, official, agency, or corporation are not grounds for removal or a payout hold by Give-A-Gallon. The creator will be told the specific reason, unless notice would violate the law or a court order, or would compromise an investigation or endanger someone. A creator may appeal by email to support@giveagallon.org.
+**Proposed text:** Anyone may report a campaign to support@giveagallon.org. Reports are reviewed. Give-A-Gallon may freeze payouts, remove a campaign, or suspend an account only for fraud or misrepresentation; illegal activity; a violation of PayPal's Acceptable Use Policy or another applicable payment-provider rule; or a binding court order or a specific legal obligation. Examples of a specific legal obligation are a properly submitted DMCA notice handled under the counter-notice process, sanctions law, or law-enforcement legal process. A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. Viewpoint, political position, journalism, and criticism of a government, official, agency, or corporation are not grounds for removal or a payout hold by Give-A-Gallon.
 
-**Reason:** Immediate publishing needs a stated report and freeze process. The current site has no report button; the Terms should not imply a live button until one exists. Say "email support" until a form is built. Removal grounds should match the viewpoint-neutral commitment and should not be open-ended.
+If Give-A-Gallon removes a campaign, freezes a payout, or suspends an account, it will send the creator written notice stating the specific reason and the rule or order relied on. The creator may appeal by email to support@giveagallon.org. Give-A-Gallon will respond to the appeal within [DECISION: e.g., 7 days]. Notice may be withheld only where a court order or law forbids notice.
+
+**Reason:** The live "valid legal complaint" ground is broader than a court order or a specific legal obligation. Notice should state the reason and the rule or order, and the appeal should have a response window. Counsel should check the narrowed legal-removal clause against mandatory obligations.
 
 ## 10. Disclaimers
 
@@ -172,11 +174,11 @@ Give-A-Gallon may remove a campaign or hold a payout only when it determines tha
 - fraud or misrepresentation, including a false statement about the beneficiary, the purpose, or the use of funds
 - illegal activity
 - a violation of PayPal's Acceptable Use Policy or another payment-provider rule that applies to the campaign or the payout, including threats or incitement of violence, doxxing, harassment, hate-based exploitation, and intellectual-property infringement
-- valid legal process, such as a court order
+- a binding court order or a specific legal obligation, such as a properly submitted DMCA notice handled under the counter-notice process, sanctions law, or law-enforcement legal process
 
-A report, a controversial viewpoint, or criticism of Give-A-Gallon is not itself a ground for removal or a payout hold.
+A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. A report, a controversial viewpoint, or criticism of Give-A-Gallon is not itself a ground for removal or a payout hold.
 
-If Give-A-Gallon removes a campaign or holds a payout, it will tell the creator the specific reason, unless giving that notice would violate the law or a court order, or would compromise an investigation or endanger someone. The creator may appeal by emailing support@giveagallon.org with the campaign URL and the reason the decision should be reconsidered.
+If Give-A-Gallon removes a campaign or holds a payout, it will send the creator written notice stating the specific reason and the rule or order relied on, unless a court order or law forbids notice. The creator may appeal by emailing support@giveagallon.org. Give-A-Gallon will respond within [DECISION: e.g., 7 days].
 
 This section describes Give-A-Gallon's own moderation standard. It is not a promise that a campaign will remain live, that a payout will be released, or that funds cannot be restricted. PayPal and other payment providers apply their own rules and may restrict accounts, payments, or funds independently. Give-A-Gallon cannot override those decisions.
 

@@ -16,7 +16,7 @@ PayPal's Acceptable Use Policy page could not be retrieved in full during this d
 6. [DECISION: campaigns that raise money for someone other than the account holder] — Required consent and proof.
 7. [DECISION: required update timing after payout] — For example, an update within [NUMBER] days. Current code lets creators post updates and does not require them.
 8. [DECISION: excess funds] — Refund, redirect with donor notice, or allow a stated alternate use.
-9. [DECISION: appeal deadline and who hears the appeal].
+9. [DECISION: appeal response window, e.g., 7 days] and who hears the appeal.
 10. [LEGAL ENTITY NAME] and [MAILING ADDRESS].
 11. Counsel review of campaign-finance, charitable-solicitation, and crowdfunding-platform rules before political, disaster, veterans, or family-emergency fundraising is invited.
 12. Counsel review of the Viewpoint-Neutral Campaign Policy as a contractual promise.
@@ -35,6 +35,8 @@ On the July 14, 2026 branch `remove-anthropic-dependency`, saving a creator prof
 
 The account holder must be at least 18. The campaign must name the beneficiary and say how funds will be used.
 
+A legitimate cause means any lawful, non-fraudulent purpose, regardless of viewpoint, political position, or the subject's identity.
+
 If the account holder is raising money for another person or group, the campaign must say so and must have that beneficiary's permission. [DECISION: campaigns that raise money for someone other than the account holder]
 
 A campaign run by the platform owner or by We The People News should say that the operator is affiliated with the campaign. `/wtpnews` was identified in the audit as the founder's campaign. Confirm the current owner of that campaign before publishing a disclosure.
@@ -50,11 +52,11 @@ Removal or a payout hold by Give-A-Gallon happens only for:
 - fraud or misrepresentation
 - illegal activity
 - a violation of PayPal's Acceptable Use Policy, or another payment-provider rule that applies, including threats or incitement of violence, doxxing, harassment, hate-based exploitation, and intellectual-property infringement
-- valid legal process, such as a court order
+- a binding court order or a specific legal obligation, such as a properly submitted DMCA notice handled under the counter-notice process, sanctions law, or law-enforcement legal process
 
-A campaign is not removed, and a payout is not held, merely because someone disagrees with it, reports it, or finds the viewpoint offensive.
+A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. A campaign is not removed, and a payout is not held, merely because someone disagrees with it, reports it, or finds the viewpoint offensive.
 
-If Give-A-Gallon removes a campaign or holds a payout, the creator is told the specific reason, unless notice would violate the law or a court order, or would compromise an investigation or endanger someone. The creator may appeal to `support@giveagallon.org`.
+If Give-A-Gallon removes a campaign or holds a payout, the creator receives written notice stating the specific reason and the rule or order relied on, unless a court order or law forbids notice. The creator may appeal to `support@giveagallon.org`. Give-A-Gallon will respond within [DECISION: e.g., 7 days].
 
 This policy is Give-A-Gallon's own standard. It does not mean a campaign is free from restriction. PayPal and other payment providers apply their own rules and may restrict an account, a payment, or funds independently. Give-A-Gallon cannot override those decisions.
 
@@ -186,11 +188,11 @@ Give-A-Gallon reviews reports. Review may include the campaign page, payout reco
 
 While a review is open, Give-A-Gallon may freeze payouts on that campaign.
 
-Give-A-Gallon may remove a campaign, pause new contributions, hold a payout, or close an account only for fraud or misrepresentation, illegal activity, a PayPal or other payment-provider rule violation, or valid legal process such as a court order. Viewpoint, political position, journalism, and criticism are not grounds for those actions by Give-A-Gallon.
+Give-A-Gallon may remove a campaign, pause new contributions, hold a payout, or close an account only for fraud or misrepresentation, illegal activity, a PayPal or other payment-provider rule violation, or a binding court order or specific legal obligation. A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. Viewpoint, political position, journalism, and criticism are not grounds for those actions by Give-A-Gallon.
 
-The creator will be told the specific reason for a freeze or removal, unless notice would violate the law or a court order, or would compromise an investigation or endanger someone.
+The creator will receive written notice stating the specific reason for a freeze or removal and the rule or order relied on, unless a court order or law forbids notice.
 
-A creator may appeal by emailing `support@giveagallon.org` with the campaign URL and the reason the decision should change. [DECISION: appeal deadline and who hears the appeal]
+A creator may appeal by emailing `support@giveagallon.org` with the campaign URL and the reason the decision should change. Give-A-Gallon will respond within [DECISION: e.g., 7 days]. [DECISION: who hears the appeal]
 
 A freeze or removal does not decide a donor refund. Refunds follow `refund-and-chargeback-policy.md`.
 
