@@ -424,15 +424,14 @@ function PayoutPanel({ creator }: { creator: any }) {
           <div className="flex items-center gap-2 mb-1">
             <Zap className="size-4 text-fuel fill-fuel" />
             <span className="text-xs font-black tracking-widest text-fuel uppercase">
-              Instant Payouts Available
+              PayPal balance payouts
             </span>
           </div>
           <p className="text-sm font-semibold">
             Payouts unlock once you're verified.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Other platforms make you wait 2–5 days. We don't. Gas when you need
-            it — <em>now.</em>
+            Payouts go to your PayPal balance after you are verified.
           </p>
         </div>
         <div className="p-5">
@@ -510,11 +509,10 @@ function PayoutPanel({ creator }: { creator: any }) {
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold mb-1">Almost There — Finish Setup</h3>
             <p className="text-sm text-muted-foreground mb-1">
-              Complete your PayPal onboarding to unlock payouts — including
-              instant.
+              Save a PayPal email to receive payouts.
             </p>
             <p className="text-xs text-fuel font-medium mb-4">
-              ⚡ Instant payouts unlock once verified.
+              Payouts unlock once you're verified.
             </p>
             <Button
               variant="outline"
@@ -574,12 +572,6 @@ function PayoutPanel({ creator }: { creator: any }) {
     creator.verificationStatus === "platform";
   const canPayout = verified && available >= 100;
 
-  // Instant fee preview: 1.5%, min $0.50, max $10
-  const instantFeeCents = canPayout
-    ? Math.min(1000, Math.max(50, Math.round(available * 0.015)))
-    : 50;
-  const instantNetCents = available - instantFeeCents;
-
   return (
     <div className="rounded-xl border border-fuel/20 bg-fuel/[0.03] overflow-hidden">
       {/* Balance header */}
@@ -617,15 +609,7 @@ function PayoutPanel({ creator }: { creator: any }) {
         </div>
       </div>
 
-      {/* ⚡ INSTANT PAYOUT — hero option */}
-      <div className="p-4 border-b border-border/20 bg-gradient-to-r from-fuel/10 to-transparent">
-        <div className="flex items-center gap-1.5 mb-1">
-          <Zap className="size-3.5 text-fuel fill-fuel" />
-          <span className="text-xs font-black tracking-wider text-fuel uppercase">
-            Instant Payout
-          </span>
-          <span className="ml-auto text-xs text-muted-foreground">~30 min</span>
-        </div>
+      <div className="p-4">
         <p className="text-xs text-muted-foreground mb-3">
           {PAYOUT_TIMING_COPY} Payouts go to your PayPal balance after a $0.25
           PayPal Payouts fee for that payout. If you later use PayPal Instant
@@ -635,33 +619,6 @@ function PayoutPanel({ creator }: { creator: any }) {
         </p>
         <Button
           className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"
-          onClick={() => handlePayout(true)}
-          disabled={!canPayout || loading}
-        >
-          {loading ? (
-            <Loader2 className="size-4 mr-1.5 animate-spin" />
-          ) : (
-            <Zap className="size-4 mr-1.5 fill-current" />
-          )}
-          {canPayout
-            ? `⚡ Get $${(instantNetCents / 100).toFixed(2)} Now`
-            : "⚡ Instant Payout"}
-        </Button>
-      </div>
-
-      {/* Standard payout — secondary option */}
-      <div className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-            Standard Payout
-          </span>
-          <span className="text-xs text-muted-foreground">
-            1–2 business days · free
-          </span>
-        </div>
-        <Button
-          variant="outline"
-          className="w-full"
           onClick={() => handlePayout(false)}
           disabled={!canPayout || loading}
         >
@@ -671,8 +628,8 @@ function PayoutPanel({ creator }: { creator: any }) {
             <ArrowDownToLine className="size-4 mr-1.5" />
           )}
           {canPayout
-            ? `Transfer $${(available / 100).toFixed(2)} to Bank`
-            : "Transfer to Bank"}
+            ? `Send $${(available / 100).toFixed(2)} to PayPal`
+            : "Send to PayPal"}
         </Button>
 
         {!canPayout && available === 0 && (
@@ -695,21 +652,11 @@ function PayoutPanel({ creator }: { creator: any }) {
 
       {/* Post-payout confirmation */}
       {payoutResult && (
-        <div
-          className={`mx-4 mb-4 rounded-lg border p-3 text-xs ${payoutResult.method === "instant" ? "border-fuel/30 bg-fuel/5 text-fuel" : "border-border/50 bg-card/50 text-muted-foreground"}`}
-        >
-          {payoutResult.method === "instant" ? (
-            <>
-              ⚡ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
-              sent to your PayPal balance after the $0.25 PayPal Payouts fee.
-              Give A Gallon does not charge an Instant Transfer fee.
-            </>
-          ) : (
-            <>
-              ✓ <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong>{" "}
-              transfer initiated — arrives in 1–2 business days.
-            </>
-          )}
+        <div className="mx-4 mb-4 rounded-lg border border-border/50 bg-card/50 p-3 text-xs text-muted-foreground">
+          <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> sent to
+          your PayPal balance after the $0.25 PayPal Payouts fee. PayPal
+          normally credits that balance within minutes. If the payout email has
+          no PayPal account, the payout stays pending until it is claimed.
           <div className="text-muted-foreground/60 mt-0.5">
             Payout ID: {payoutResult.payoutId}
           </div>
