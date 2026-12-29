@@ -7,7 +7,6 @@ import { ExternalLink, Fuel, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/Reveal";
 import { api } from "../../convex/_generated/api";
-import { VERIFICATION_TIERS } from "../../convex/constants";
 
 const NETWORK_LABEL: Record<string, { label: string; color: string }> = {
   wtpnews: { label: "WTP News Pick", color: "text-fuel" },
@@ -43,11 +42,6 @@ export function FeaturedCampaigns() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           {featured.map(creator => {
-            const tier =
-              VERIFICATION_TIERS[
-                (creator.verificationStatus ??
-                  "unverified") as keyof typeof VERIFICATION_TIERS
-              ];
             const progress = creator.goal
               ? Math.min(
                   100,
@@ -104,12 +98,6 @@ export function FeaturedCampaigns() {
                         <div className="font-bold truncate group-hover:text-fuel transition-colors">
                           {creator.displayName}
                         </div>
-                        {tier &&
-                          creator.verificationStatus !== "unverified" && (
-                            <span className={`text-xs ${tier.color}`}>
-                              {tier.badge} {tier.label}
-                            </span>
-                          )}
                       </div>
                       <ExternalLink className="size-3.5 text-muted-foreground/30 group-hover:text-muted-foreground shrink-0 mt-1 ml-auto transition-colors" />
                     </div>

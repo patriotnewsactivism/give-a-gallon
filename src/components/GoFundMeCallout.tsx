@@ -7,13 +7,10 @@ import { Button } from "@/components/ui/button";
 const GOFUNDME_CALLOUT_COPY = {
   headline:
     "GoFundMe bought gofuckme.com so nobody else could say it. We built the alternative instead.",
-  safetyHeading: "Your campaign is safe here.",
   safetyBody:
-    "We will never pull a campaign for its viewpoint, its reporting, or for holding government accountable. Free speech, free press, accountability: that's what we fuel.",
-  safetyExceptions:
-    "Campaigns that involve fraud, illegal activity, or violations of PayPal's rules are still removed under our rules.",
-  // These words in the exceptions line must match exactly to become the link.
-  safetyRulesLinkText: "our rules",
+    "We don't remove campaigns for their viewpoint. Ever. Removals happen only for fraud, illegal activity, or payment-processor rule violations, and we tell you why.",
+  // These words in the safety text must match exactly to become the link.
+  safetyRulesLinkText: "payment-processor rule violations",
   safetyRulesTo: "/terms",
   subhead: "Find and support creators on Give-A-Gallon.",
   ctaLabel: "Browse Campaigns",
@@ -29,7 +26,7 @@ export function GoFundMeCallout() {
   const copy = GOFUNDME_CALLOUT_COPY;
   const linkStart = copy.footnote.indexOf(copy.footnoteLinkText);
   const linkEnd = linkStart + copy.footnoteLinkText.length;
-  const rulesStart = copy.safetyExceptions.indexOf(copy.safetyRulesLinkText);
+  const rulesStart = copy.safetyBody.indexOf(copy.safetyRulesLinkText);
   const rulesEnd = rulesStart + copy.safetyRulesLinkText.length;
 
   return (
@@ -52,29 +49,20 @@ export function GoFundMeCallout() {
               {copy.headline}
             </h2>
             <div className="mx-auto mt-7 max-w-3xl rounded-2xl border border-border/60 bg-background/60 px-4 py-5 sm:px-8 sm:py-6 [overflow-wrap:anywhere]">
-              <h3
-                className="text-2xl font-bold tracking-tight text-fuel sm:text-3xl"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {copy.safetyHeading}
-              </h3>
-              <p className="mt-3 text-base leading-relaxed text-foreground sm:text-lg">
-                {copy.safetyBody}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/90">
+              <p className="text-base leading-relaxed text-foreground sm:text-lg">
                 {rulesStart >= 0 ? (
                   <>
-                    {copy.safetyExceptions.slice(0, rulesStart)}
+                    {copy.safetyBody.slice(0, rulesStart)}
                     <Link
                       to={copy.safetyRulesTo}
                       className="rounded-sm font-medium text-fuel underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {copy.safetyRulesLinkText}
                     </Link>
-                    {copy.safetyExceptions.slice(rulesEnd)}
+                    {copy.safetyBody.slice(rulesEnd)}
                   </>
                 ) : (
-                  copy.safetyExceptions
+                  copy.safetyBody
                 )}
               </p>
             </div>

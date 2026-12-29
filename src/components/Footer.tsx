@@ -145,13 +145,8 @@ export function Footer() {
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <span className="text-xs">5% platform fee</span>
-                </li>
-                <li>
-                  <span className="text-xs">~3% PayPal processing</span>
-                </li>
-                <li>
-                  <span className="text-xs">~92% to creators</span>
+                  {/* TODO: fee pending Matthew's decision */}
+                  <span className="text-xs">Low, transparent fees</span>
                 </li>
                 <li>
                   <Link
