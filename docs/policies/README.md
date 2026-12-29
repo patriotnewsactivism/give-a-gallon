@@ -20,6 +20,8 @@ Owner decisions already applied in these drafts:
 - New campaigns are unverified.
 - Anyone may report a campaign. Reports are reviewed. Payouts can be frozen and campaigns removed. Creators may appeal.
 - Creators request verification through a request form.
+- Viewpoint-neutral campaign standard: Give-A-Gallon will not remove a campaign or withhold a payout because of viewpoint, political position, journalism, or criticism. Removals and holds are limited to fraud or misrepresentation, illegal activity, payment-processor rule violations, and valid legal process. Creators get the specific reason and an appeal. PayPal and other providers may still restrict accounts or funds on their own.
+- Owner-approved homepage headline about gofuckme.com, with a required dated footnote. Not published in this PR. Legal review is still recommended before publication.
 
 Still placeholders: [LEGAL ENTITY NAME], [MAILING ADDRESS], and the open `[DECISION: ...]` items in each file.
 
@@ -29,13 +31,13 @@ Still placeholders: [LEGAL ENTITY NAME], [MAILING ADDRESS], and the open `[DECIS
 |---|---|
 | [fees-and-payouts.md](fees-and-payouts.md) | What checkout and payout code do today, including the open 92% versus 95% split and the instant-payout deduction |
 | [refund-and-chargeback-policy.md](refund-and-chargeback-policy.md) | Refunds, unauthorized charges, disputes, and holds. Builds on the unpublished June 24, 2026 page on `claude/compassionate-carson-44ceay` |
-| [prohibited-campaigns-and-fund-use.md](prohibited-campaigns-and-fund-use.md) | PayPal Acceptable Use categories, political / legal-defense / bail / medical / disaster rules, fund use, reports, freezes, removal, appeals |
+| [prohibited-campaigns-and-fund-use.md](prohibited-campaigns-and-fund-use.md) | Viewpoint-neutral standard, PayPal Acceptable Use categories, political / legal-defense / bail / medical / disaster rules, fund use, reports, freezes, removal, appeals |
 | [creator-verification-tiers.md](creator-verification-tiers.md) | Unverified default, request-form review, proposed tier criteria, name and key mismatches, non-endorsement |
 | [membership-terms.md](membership-terms.md) | Auto-renewal, pooled allocation, cancellation, refunds |
 | [tax-and-1099-notes.md](tax-and-1099-notes.md) | Deductibility, creator tax, forms, receipts |
-| [terms-of-service-redline.md](terms-of-service-redline.md) | Section-by-section edits to `src/pages/TermsOfServicePage.tsx`. The page itself is unchanged |
+| [terms-of-service-redline.md](terms-of-service-redline.md) | Section-by-section edits to `src/pages/TermsOfServicePage.tsx`, including a proposed Viewpoint-Neutral Campaign Policy. The page itself is unchanged |
 | [privacy-policy-redline.md](privacy-policy-redline.md) | Section-by-section edits to `src/pages/PrivacyPolicyPage.tsx`. The page itself is unchanged |
-| [site-claims-corrections.md](site-claims-corrections.md) | Risky live claims, file and line, suggested replacement, severity |
+| [site-claims-corrections.md](site-claims-corrections.md) | Risky live claims, file and line, suggested replacement, severity, plus the approved unpublished homepage headline and a viewpoint tagline |
 
 ## Needs a lawyer
 
@@ -48,6 +50,8 @@ These topics need counsel. The drafts flag them and do not resolve them.
 5. **State charitable solicitation.** The `.org` domain, disaster relief, veterans, family emergency categories, and any pooled fund may trigger state charitable-solicitation or crowdfunding-platform rules. Creators may be in more than one state.
 6. **Privacy and CCPA/CPRA.** Counsel should decide which privacy laws apply. Donation history can reveal political views and associations. Review public display, deletion, retention, AI processing of support messages, and the age rules (Terms say 18; the privacy page discusses under-13 collection).
 7. **Auto-renewal and advertising.** Membership renewal, consent, cancellation, and reminder rules. Fee and payout advertising must match the code and one another.
+8. **Viewpoint-neutral campaign commitment.** The proposed public commitment is a contractual promise. Counsel should review it for enforceability and liability, including what happens when PayPal or another provider restricts an account or funds, how notice and appeal work, and how the promise interacts with fraud, illegal-activity, and court-order removals. The drafts avoid absolute guarantees such as "campaigns are safe" or "never removed."
+9. **GoFundMe comparison headline.** The owner approved the headline "GoFundMe bought gofuckme.com so nobody else could say it. We built the alternative instead." Counsel should review it before publication, including trademark, comparative-advertising, and whether the registration record supports the wording. The required footnote is: "Per public domain registration records as of [DATE]. Give-A-Gallon is not affiliated with GoFundMe, Inc."
 
 PayPal's Acceptable Use Policy page refused automated retrieval during drafting. Counsel should read the current policy at https://www.paypal.com/us/legalhub/paypal/acceptableuse-full.
 
@@ -88,7 +92,7 @@ Other mismatches that affect these drafts:
 
 1. Counsel and owner read this README, the lawyer list, and the code-issue list.
 2. Decide the fee and payout rules, then correct code and public copy in a later change. Not in this PR.
-3. Lawyer review of funds flow, entity, tax, political and legal-defense campaigns, charitable solicitation, privacy, and auto-renewal.
+3. Lawyer review of funds flow, entity, tax, political and legal-defense campaigns, charitable solicitation, privacy, auto-renewal, the viewpoint-neutral contractual promise, and the GoFundMe comparison headline.
 4. Revise the drafts, then decide whether any approved text should be published.
 
 This folder is not a substitute for that review.

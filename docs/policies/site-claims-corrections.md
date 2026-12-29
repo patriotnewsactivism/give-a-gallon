@@ -16,8 +16,10 @@ Severity follows the audit: critical, high, medium-high, low-medium, low.
 4. [DECISION: pooled-fund allocation rule] before membership replacements are published.
 5. Confirm the PayPal statement descriptor, or use the generic replacement below.
 6. Confirm whether `/wtpnews` is operated by the platform owner before adding a conflict disclosure.
+7. Legal review of the approved GoFundMe comparison headline before it is published.
+8. Fill `[DATE]` in the required footnote with the date of the registration-record screenshot that will be kept on file.
 
-Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified.
+Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; viewpoint-neutral moderation standard; owner-approved homepage headline text, still unpublished and still subject to legal review.
 
 Campaigns go live immediately, with no pre-approval. New campaigns are unverified. Replacements below follow that owner decision.
 
@@ -106,6 +108,35 @@ Campaigns go live immediately, with no pre-approval. New campaigns are unverifie
 | Low | Checkout shows "Creator receives" as donation minus 5% | `src/pages/CreatorProfilePage.tsx` lines 696–701 | Keep only if the decided creator share is 95% and no other deduction applies before payout. Add the tax sentence and policy links before payment. |
 | Low | Signup and donation form have no Terms, refund, or tax acknowledgment | `src/pages/SignupPage.tsx`; `src/pages/CreatorProfilePage.tsx` donation form | Add links and recorded acceptance after the policies are approved. Not changed in this PR. |
 | Low | Founder-affiliated campaign disclosure | `/wtpnews` (audit). Confirm current owner. | If the operator runs a campaign, say so on that campaign page. |
+
+## Approved homepage headline, not published
+
+Owner-approved headline, for a later homepage change. This PR does not edit the homepage.
+
+> GoFundMe bought gofuckme.com so nobody else could say it. We built the alternative instead.
+
+Required footnote, on the same screen as the headline:
+
+> Per public domain registration records as of [DATE]. Give-A-Gallon is not affiliated with GoFundMe, Inc.
+
+Publication notes:
+
+- Do not use a GoFundMe logo, GoFundMe colors, or GoFundMe fonts.
+- Keep a dated screenshot of the registration record with the approval file.
+- Recommend legal review before publishing. The headline is a comparative claim about another company. Registration data can support who the registrant is. It does not, by itself, prove why the domain was acquired or that "nobody else could say it."
+- Fill `[DATE]` with the date of the screenshot that is actually kept.
+
+Registration check for this draft, not a substitute for the dated screenshot: on December 29, 2026, the registrar RDAP record at `https://rdap.lexsynergy.com/domain/GOFUCKME.COM` listed registrant organization GoFundMe, Inc., registration date 2002-12-23, and registrar Lexsynergy Limited. The registry RDAP record listed the same registration date and registrar. Recheck the record on the publication date, because registration data can change.
+
+## Suggested public tagline for the viewpoint promise
+
+Suggested public wording, which does not promise that a campaign can never be removed or frozen:
+
+> We don't remove campaigns for their viewpoint. Removals happen only for fraud, illegal activity, payment-processor rule violations, or a court order, and we tell you the reason unless the law or a court order prevents notice.
+
+Do not add "Ever." Do not say campaigns are safe. If this tagline is used, the same page should say that PayPal and other payment providers apply their own rules and may restrict accounts or funds independently, and that Give-A-Gallon cannot override them. Valid legal process, such as a court order, also remains a ground for removal or a hold, as stated in the Terms redline.
+
+The owner's example sentence used "Ever." This draft leaves that word out because it is an absolute guarantee.
 
 ## Notes on file and line checks
 

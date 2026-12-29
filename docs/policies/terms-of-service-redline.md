@@ -17,8 +17,9 @@ Fee numbers that are still undecided stay in brackets. Do not publish a 92% or 9
 5. [DECISION: liability cap and indemnification] — counsel review.
 6. [DECISION: acceptance method] at signup, campaign creation, and checkout. Current pages have no acknowledgment checkbox.
 7. Political, legal-defense, bail, medical, and disaster rules in `prohibited-campaigns-and-fund-use.md`.
+8. Counsel review of the proposed Viewpoint-Neutral Campaign Policy. That public commitment would be a contractual promise.
 
-Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form.
+Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form; viewpoint-neutral removal standard, subject to counsel review.
 
 ## Header and introduction
 
@@ -96,9 +97,9 @@ Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`
 
 **Current text:** Campaigns or accounts may be removed for Terms violations, fraud, illegal activity, or a valid legal complaint. Reasonable notice will be given unless notice would compromise an investigation or endanger others.
 
-**Proposed text:** Anyone may report a campaign to support@giveagallon.org. Reports are reviewed. Give-A-Gallon may freeze payouts, remove a campaign, or suspend an account under this section and the prohibited-campaigns policy. Notice follows the current exception. A creator may appeal by email.
+**Proposed text:** Anyone may report a campaign to support@giveagallon.org. Reports are reviewed. Give-A-Gallon may freeze payouts, remove a campaign, or suspend an account only for the grounds in the Viewpoint-Neutral Campaign Policy and the prohibited-campaigns policy: fraud or misrepresentation; illegal activity; a violation of PayPal's Acceptable Use Policy or another applicable payment-provider rule; or valid legal process such as a court order. Viewpoint, political position, journalism, and criticism of a government, official, agency, or corporation are not grounds for removal or a payout hold by Give-A-Gallon. The creator will be told the specific reason, unless notice would violate the law or a court order, or would compromise an investigation or endanger someone. A creator may appeal by email to support@giveagallon.org.
 
-**Reason:** Immediate publishing needs a stated report and freeze process. The current site has no report button; the Terms should not imply a live button until one exists. Say "email support" until a form is built.
+**Reason:** Immediate publishing needs a stated report and freeze process. The current site has no report button; the Terms should not imply a live button until one exists. Say "email support" until a form is built. Removal grounds should match the viewpoint-neutral commitment and should not be open-ended.
 
 ## 10. Disclaimers
 
@@ -156,9 +157,36 @@ Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`
 
 **Reason:** One contact email. Entity and address remain placeholders.
 
+## New section: Viewpoint-Neutral Campaign Policy
+
+**Current text:** The live Terms have no viewpoint-neutral campaign section. Section 9 allows removal for Terms violations, fraud, illegal activity, or a valid legal complaint.
+
+**Proposed text:**
+
+Viewpoint-Neutral Campaign Policy
+
+Give-A-Gallon values free speech, a free press, and government accountability. Give-A-Gallon will not remove a campaign, and will not withhold a payout, because of the creator's viewpoint, political position, journalism, or criticism of any government, official, agency, or corporation.
+
+Give-A-Gallon may remove a campaign or hold a payout only when it determines that one of the following applies:
+
+- fraud or misrepresentation, including a false statement about the beneficiary, the purpose, or the use of funds
+- illegal activity
+- a violation of PayPal's Acceptable Use Policy or another payment-provider rule that applies to the campaign or the payout, including threats or incitement of violence, doxxing, harassment, hate-based exploitation, and intellectual-property infringement
+- valid legal process, such as a court order
+
+A report, a controversial viewpoint, or criticism of Give-A-Gallon is not itself a ground for removal or a payout hold.
+
+If Give-A-Gallon removes a campaign or holds a payout, it will tell the creator the specific reason, unless giving that notice would violate the law or a court order, or would compromise an investigation or endanger someone. The creator may appeal by emailing support@giveagallon.org with the campaign URL and the reason the decision should be reconsidered.
+
+This section describes Give-A-Gallon's own moderation standard. It is not a promise that a campaign will remain live, that a payout will be released, or that funds cannot be restricted. PayPal and other payment providers apply their own rules and may restrict accounts, payments, or funds independently. Give-A-Gallon cannot override those decisions.
+
+This draft does not use absolute wording such as "campaigns are safe," "never," or "Ever."
+
+**Reason:** The owner decided to publish a viewpoint-neutral standard. The wording has to leave room for fraud, illegal activity, payment-processor rules, and legal process. PayPal can act on its own. Counsel should review this section as a contractual promise before it is published. See the README "Needs a lawyer" note.
+
 ## New sections to add after counsel review
 
-**Proposed text:** Add short sections, or clear links, for fees and payouts, refunds and chargebacks, prohibited campaigns and fund use, verification, membership auto-renewal, and tax notes. Add a sentence that a campaign affiliated with the platform operator will say so.
+**Proposed text:** Add short sections, or clear links, for fees and payouts, refunds and chargebacks, prohibited campaigns and fund use, verification, membership auto-renewal, tax notes, and the Viewpoint-Neutral Campaign Policy above. Add a sentence that a campaign affiliated with the platform operator will say so.
 
 **Reason:** Those topics are missing or only partly covered. Founder-affiliated campaigns need a conflict disclosure. Confirm the owner of `/wtpnews` before naming that campaign.
 

@@ -19,8 +19,9 @@ PayPal's Acceptable Use Policy page could not be retrieved in full during this d
 9. [DECISION: appeal deadline and who hears the appeal].
 10. [LEGAL ENTITY NAME] and [MAILING ADDRESS].
 11. Counsel review of campaign-finance, charitable-solicitation, and crowdfunding-platform rules before political, disaster, veterans, or family-emergency fundraising is invited.
+12. Counsel review of the Viewpoint-Neutral Campaign Policy as a contractual promise.
 
-Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately on creation; there is no pre-approval; new campaigns are unverified; anyone may report a campaign; reports are reviewed; payouts can be frozen and campaigns removed; creators may appeal.
+Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately on creation; there is no pre-approval; new campaigns are unverified; anyone may report a campaign; reports are reviewed; payouts can be frozen and campaigns removed; creators may appeal; Give-A-Gallon will not remove a campaign or withhold a payout because of viewpoint, political position, journalism, or criticism.
 
 ## 1. Publishing
 
@@ -38,7 +39,30 @@ If the account holder is raising money for another person or group, the campaign
 
 A campaign run by the platform owner or by We The People News should say that the operator is affiliated with the campaign. `/wtpnews` was identified in the audit as the founder's campaign. Confirm the current owner of that campaign before publishing a disclosure.
 
-## 3. PayPal rules
+## 3. Viewpoint-Neutral Campaign Policy
+
+Give-A-Gallon values free speech, a free press, and government accountability.
+
+Give-A-Gallon will not remove a campaign, and will not withhold a payout, because of the creator's viewpoint, political position, journalism, or criticism of any government, official, agency, or corporation.
+
+Removal or a payout hold by Give-A-Gallon happens only for:
+
+- fraud or misrepresentation
+- illegal activity
+- a violation of PayPal's Acceptable Use Policy, or another payment-provider rule that applies, including threats or incitement of violence, doxxing, harassment, hate-based exploitation, and intellectual-property infringement
+- valid legal process, such as a court order
+
+A campaign is not removed, and a payout is not held, merely because someone disagrees with it, reports it, or finds the viewpoint offensive.
+
+If Give-A-Gallon removes a campaign or holds a payout, the creator is told the specific reason, unless notice would violate the law or a court order, or would compromise an investigation or endanger someone. The creator may appeal to `support@giveagallon.org`.
+
+This policy is Give-A-Gallon's own standard. It does not mean a campaign is free from restriction. PayPal and other payment providers apply their own rules and may restrict an account, a payment, or funds independently. Give-A-Gallon cannot override those decisions.
+
+Do not publish this section as "campaigns are safe," and do not promise that a campaign can never be removed or frozen.
+
+Political, legal-defense, bail, medical, and disaster campaigns still need the separate owner and counsel decisions below. A decision to prohibit a campaign type for legal or payment-processor reasons is different from removing a campaign because of viewpoint. Counsel should reconcile those sections before publication.
+
+## 4. PayPal rules
 
 Creators must follow PayPal's Acceptable Use Policy, User Agreement, and any Payouts terms that apply to them. Give-A-Gallon may refuse, freeze, or remove a campaign that PayPal would prohibit, even if this draft does not list every PayPal example.
 
@@ -61,7 +85,7 @@ Creators may not use Give-A-Gallon to collect money for a third party in a way t
 
 Give-A-Gallon itself collects contributions and later pays creators. That funds flow needs PayPal's approval. This draft does not state that approval has been given.
 
-## 4. Other prohibited campaigns
+## 5. Other prohibited campaigns
 
 A campaign may not:
 
@@ -73,7 +97,7 @@ A campaign may not:
 - offer a prize, equity, interest, or repayment in exchange for a contribution
 - interfere with another person's campaign or with the platform
 
-## 5. Political campaigns
+## 6. Political campaigns
 
 Homepage copy mentions travel such as "gas for the city-council run" and "door-to-door canvassing." Those phrases can describe travel. They can also be read as support for electoral work.
 
@@ -88,7 +112,7 @@ Until that decision and counsel review are done, proposed interim rule:
 
 This draft does not decide whether Give-A-Gallon may host electoral fundraising.
 
-## 6. Legal-defense and bail campaigns
+## 7. Legal-defense and bail campaigns
 
 The constitutional-rights category is described in code as "Legal battles worth fighting."
 
@@ -102,7 +126,7 @@ Until those decisions and counsel review are done, proposed interim rule:
 - Bail funds, if allowed at all, must name the defendant, say who will post bail, and say what happens to money if bail is refunded by the court.
 - Campaigns that PayPal or the law treats as exploitation of a crime are prohibited.
 
-## 7. Medical campaigns
+## 8. Medical campaigns
 
 The family-emergency bio template in settings mentions travel for specialist care.
 
@@ -115,7 +139,7 @@ Proposed rule if medical campaigns stay allowed:
 - Do not publish medical details the beneficiary has not agreed to share.
 - Do not claim that a contribution is tax-deductible unless a confirmed charity is the recipient. See `tax-and-1099-notes.md`.
 
-## 8. Disaster campaigns
+## 9. Disaster campaigns
 
 The category list includes Disaster Relief.
 
@@ -130,7 +154,7 @@ Proposed rule if disaster campaigns stay allowed:
 
 State charitable-solicitation rules may apply to disaster, veterans, and family-emergency fundraising. That question is for counsel.
 
-## 9. Beneficiary and fund-use disclosures
+## 10. Beneficiary and fund-use disclosures
 
 Before a campaign is published, the creator must state, in plain language:
 
@@ -146,7 +170,7 @@ Creators must use funds for the purpose stated on the campaign page, or for a cl
 
 [DECISION: excess funds]
 
-## 10. Updates
+## 11. Updates
 
 Creators are asked to post updates after payout. Updates are optional in the current product. The campaign page shows updates only when at least one exists.
 
@@ -154,7 +178,7 @@ Proposed rule: [DECISION: required update timing after payout]. An update should
 
 Give-A-Gallon does not currently verify receipts. Do not tell donors that every creator posts proof.
 
-## 11. Reports, review, freezes, removal, and appeals
+## 12. Reports, review, freezes, removal, and appeals
 
 Anyone may report a campaign. A report does not require an account. Send the campaign URL and the reason to `support@giveagallon.org`. [DECISION: whether a dedicated report form will be added. The current site has no report button.]
 
@@ -162,9 +186,9 @@ Give-A-Gallon reviews reports. Review may include the campaign page, payout reco
 
 While a review is open, Give-A-Gallon may freeze payouts on that campaign.
 
-Give-A-Gallon may remove a campaign, pause new contributions, or close an account if the campaign appears to violate this policy, the Terms, or PayPal's rules, or if a legal complaint requires it.
+Give-A-Gallon may remove a campaign, pause new contributions, hold a payout, or close an account only for fraud or misrepresentation, illegal activity, a PayPal or other payment-provider rule violation, or valid legal process such as a court order. Viewpoint, political position, journalism, and criticism are not grounds for those actions by Give-A-Gallon.
 
-The creator will be told of a freeze or removal unless notice would compromise an investigation or endanger someone.
+The creator will be told the specific reason for a freeze or removal, unless notice would violate the law or a court order, or would compromise an investigation or endanger someone.
 
 A creator may appeal by emailing `support@giveagallon.org` with the campaign URL and the reason the decision should change. [DECISION: appeal deadline and who hears the appeal]
 
@@ -179,7 +203,7 @@ Current code notes, so this section is not read as a live feature:
 
 The report, freeze, removal, and appeal process must be built before this policy is published as an operating rule.
 
-## 12. No endorsement
+## 13. No endorsement
 
 A live campaign, a category label, or a verification badge is not an endorsement by Give-A-Gallon, We The People News, or PayPal. It is not a guarantee that funds will be used as described.
 
