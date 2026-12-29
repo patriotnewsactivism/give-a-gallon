@@ -428,9 +428,9 @@ export function MembershipPage() {
             >
               Fees and payouts
             </h2>
-            <p className="mb-4 font-semibold">{FEE_COPY.short}</p>
+            <p className="mb-4 font-semibold">{FEE_SPLIT_COPY}</p>
             <ul className="list-disc space-y-2 pl-5">
-              {[...FEE_COPY.breakdown, ...FEE_COPY.examples].map(line => (
+              {[PAYOUT_COPY].map(line => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
