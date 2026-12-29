@@ -238,3 +238,55 @@ export const listRecentCreators = query({
     return creators.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   },
 });
+
+export const triggerAutoVerificationCheck = mutation({
+  args: {
+    creatorId: v.id("creators"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const adminUser = await ctx.db.get(userId);
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const isAdmin =
+      adminUser?.role === "admin" ||
+      (!!adminEmail &&
+        adminUser?.email?.toLowerCase() === adminEmail.toLowerCase());
+    if (!adminUser || !isAdmin) {
+      throw new Error(
+        "Unauthorized: Only administrators may change verification tiers.",
+      );
+    }
+    const creator = await ctx.db.get(args.creatorId);
+    if (!creator) throw new Error("Creator not found");
+
+    let eligibleTier: "community" | null = null;
+    if (
+      creator.totalGallons >= 100 &&
+      (creator.verificationStatus ?? "unverified") === "unverified"
+    ) {
+      eligibleTier = "community";
+    }
+
+    if (eligibleTier && eligibleTier !== creator.verificationStatus) {
+      const prev = creator.verificationStatus ?? "unverified";
+      await ctx.db.patch(creator._id, {
+        verificationStatus: eligibleTier,
+      });
+      await ctx.db.insert("verificationAudits", {
+        creatorId: creator._id,
+        previousTier: prev,
+        newTier: eligibleTier,
+        actorId: userId,
+        reason: "Automated milestone threshold reached (>100 gallons)",
+        automated: true,
+        timestamp: Date.now(),
+      });
+      return { elevated: true, tier: eligibleTier };
+    }
+    return {
+      elevated: false,
+      tier: creator.verificationStatus ?? "unverified",
+    };
+  },
+});
