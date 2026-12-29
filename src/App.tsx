@@ -26,6 +26,7 @@ import {
 } from "./pages";
 import { DonationCancelPage } from "./pages/DonationCancelPage";
 import { DonationSuccessPage } from "./pages/DonationSuccessPage";
+import { EmbedCampaignPage } from "./pages/EmbedCampaignPage";
 import ReferralPage from "./pages/ReferralPage";
 
 function App() {
@@ -34,6 +35,8 @@ function App() {
       <ThemeProvider defaultTheme="dark" switchable={false}>
         <Toaster />
         <Routes>
+          <Route path="/embed/:slug" element={<EmbedCampaignPage />} />
+
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
             <Route path="/explore" element={<ExplorePage />} />

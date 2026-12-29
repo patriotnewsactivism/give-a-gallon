@@ -4,6 +4,7 @@ import {
   ArrowDownToLine,
   CheckCircle2,
   Clock,
+  Code2,
   Copy,
   ExternalLink,
   Fuel,
@@ -13,6 +14,7 @@ import {
   MessageSquare,
   Pencil,
   Plus,
+  QrCode,
   Trash2,
   TrendingUp,
   Users,
@@ -23,6 +25,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { CampaignQrCode } from "@/components/CampaignQrCode";
 import { FuelGauge } from "@/components/FuelGauge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -168,28 +171,12 @@ export function DashboardPage() {
       {/* Payout panel */}
       <PayoutPanel creator={creator} />
 
-      {/* Share your link */}
-      <div className="p-4 rounded-xl border border-fuel/20 bg-fuel/[0.03]">
-        <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-          <Heart className="size-4 text-fuel" />
-          Share your link
-        </h3>
-        <div className="flex items-center gap-2">
-          <code className="flex-1 text-sm bg-background px-3 py-2 rounded-lg border border-border/50 text-fuel truncate">
-            {profileUrl}
-          </code>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              navigator.clipboard.writeText(profileUrl);
-              toast.success("Copied!");
-            }}
-          >
-            <Copy className="size-3.5" />
-          </Button>
-        </div>
-      </div>
+      {/* Share your link, embed widget, and QR code */}
+      <DashboardSharePanel
+        profileUrl={profileUrl}
+        slug={creator.slug}
+        displayName={creator.displayName}
+      />
 
       {/* Recent donations */}
       <div>
@@ -956,4 +943,106 @@ function timeAgo(ts: number) {
   const days = Math.floor(hours / 24);
   if (days < 30) return `${days}d ago`;
   return new Date(ts).toLocaleDateString();
+}
+
+function DashboardSharePanel({
+  profileUrl,
+  slug,
+  displayName,
+}: {
+  profileUrl: string;
+  slug: string;
+  displayName: string;
+}) {
+  const [tab, setTab] = useState<"link" | "embed" | "qr">("link");
+  const embedUrl = `${window.location.origin}/embed/${slug}`;
+  const embedCode = `<iframe src="${embedUrl}" title="${displayName.replace(/"/g, "&quot;")} — Give-A-Gallon" width="100%" height="360" style="max-width:420px;border:0;border-radius:16px;overflow:hidden;" loading="lazy"></iframe>`;
+
+  return (
+    <div className="p-4 rounded-xl border border-fuel/20 bg-fuel/[0.03] space-y-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h3 className="text-sm font-semibold flex items-center gap-2">
+          <Heart className="size-4 text-fuel" />
+          Share, embed &amp; QR code
+        </h3>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant={tab === "link" ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => setTab("link")}
+          >
+            Link
+          </Button>
+          <Button
+            type="button"
+            variant={tab === "embed" ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs gap-1"
+            onClick={() => setTab("embed")}
+          >
+            <Code2 className="size-3" /> Embed
+          </Button>
+          <Button
+            type="button"
+            variant={tab === "qr" ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs gap-1"
+            onClick={() => setTab("qr")}
+          >
+            <QrCode className="size-3" /> QR
+          </Button>
+        </div>
+      </div>
+
+      {tab === "link" && (
+        <div className="flex items-center gap-2">
+          <code className="flex-1 text-sm bg-background px-3 py-2 rounded-lg border border-border/50 text-fuel truncate">
+            {profileUrl}
+          </code>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              navigator.clipboard.writeText(profileUrl);
+              toast.success("Copied!");
+            }}
+          >
+            <Copy className="size-3.5" />
+          </Button>
+        </div>
+      )}
+
+      {tab === "embed" && (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">
+            Paste this HTML into any article or website to embed your live
+            Give-A-Gallon fuel gauge.
+          </p>
+          <code className="block text-xs bg-background px-3 py-2 rounded-lg border border-border/50 text-muted-foreground break-all">
+            {embedCode}
+          </code>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1.5 text-xs"
+            onClick={() => {
+              navigator.clipboard.writeText(embedCode);
+              toast.success("Embed code copied!");
+            }}
+          >
+            <Copy className="size-3.5" /> Copy embed code
+          </Button>
+        </div>
+      )}
+
+      {tab === "qr" && (
+        <div className="flex flex-col items-center py-2">
+          <CampaignQrCode url={profileUrl} filename={`${slug}-qr`} />
+        </div>
+      )}
+    </div>
+  );
 }

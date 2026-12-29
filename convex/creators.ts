@@ -23,7 +23,32 @@ export const getBySlug = query({
       .query("creators")
       .withIndex("by_slug", q => q.eq("slug", slug.toLowerCase()))
       .first();
-    return creator ? await withImageUrls(ctx, creator) : null;
+    if (!creator) return null;
+    const profile = await withImageUrls(ctx, creator);
+    // Public profiles and embeds must not expose private payout account
+    // addresses, identifiers, balances or other internal ledger fields.
+    return {
+      _id: profile._id,
+      userId: profile.userId,
+      slug: profile.slug,
+      displayName: profile.displayName,
+      bio: profile.bio,
+      avatarUrl: profile.avatarUrl,
+      coverUrl: profile.coverUrl,
+      coverImageUrl: profile.coverImageUrl,
+      goal: profile.goal,
+      totalGallons: profile.totalGallons,
+      totalDonations: profile.totalDonations,
+      totalAmountCents: profile.totalAmountCents,
+      isActive: profile.isActive,
+      category: profile.category,
+      location: profile.location,
+      socialLinks: profile.socialLinks,
+      verificationStatus: profile.verificationStatus,
+      verificationNote: profile.verificationNote,
+      urgency: profile.urgency,
+      referralCode: profile.referralCode,
+    };
   },
 });
 
