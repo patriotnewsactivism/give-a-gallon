@@ -31,6 +31,7 @@ import type * as paypalMutations from "../paypalMutations.js";
 import type * as paypalPayouts from "../paypalPayouts.js";
 import type * as platform from "../platform.js";
 import type * as recentDonationsQuery from "../recentDonationsQuery.js";
+import type * as refunds from "../refunds.js";
 import type * as referrals from "../referrals.js";
 import type * as seedData from "../seedData.js";
 import type * as seedTestUser from "../seedTestUser.js";
@@ -73,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   paypalPayouts: typeof paypalPayouts;
   platform: typeof platform;
   recentDonationsQuery: typeof recentDonationsQuery;
+  refunds: typeof refunds;
   referrals: typeof referrals;
   seedData: typeof seedData;
   seedTestUser: typeof seedTestUser;

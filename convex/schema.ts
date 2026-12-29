@@ -267,9 +267,9 @@ const schema = defineSchema({
     creatorId: v.id("creators"),
     sponsorName: v.string(),
     sponsorMessage: v.optional(v.string()),
-    matchRatio: v.number(),       // 2.0 = double, 3.0 = triple
-    maxMatchGallons: v.number(),  // cap
-    matchedGallons: v.number(),   // running total
+    matchRatio: v.number(), // 2.0 = double, 3.0 = triple
+    maxMatchGallons: v.number(), // cap
+    matchedGallons: v.number(), // running total
     startsAt: v.number(),
     endsAt: v.number(),
     isActive: v.boolean(),
@@ -285,6 +285,26 @@ const schema = defineSchema({
     provider: v.string(),
     processedAt: v.number(),
   }).index("by_eventKey", ["eventKey"]),
+  refundRequests: defineTable({
+    donationId: v.id("donations"),
+    creatorId: v.id("creators"),
+    requesterUserId: v.id("users"),
+    requesterEmail: v.optional(v.string()),
+    reason: v.string(),
+    status: v.union(
+      v.literal("open"),
+      v.literal("approved"),
+      v.literal("denied"),
+    ),
+    reviewNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.id("users")),
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_donation", ["donationId"])
+    .index("by_requester", ["requesterUserId"])
+    .index("by_status", ["status"])
+    .index("by_createdAt", ["createdAt"]),
 });
 
 export default schema;

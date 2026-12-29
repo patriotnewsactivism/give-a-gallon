@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { RefundRequestButton } from "@/components/RefundRequestButton";
 import { Reveal } from "@/components/Reveal";
 import { api } from "../../convex/_generated/api";
 
@@ -231,6 +232,7 @@ function DonationCard({ donation }: { donation: any }) {
           >
             View campaign <ExternalLink className="size-2.5" />
           </Link>
+          <RefundRequestButton donationId={donation._id} />
         </div>
 
         {/* Impact updates from this creator after donation */}
