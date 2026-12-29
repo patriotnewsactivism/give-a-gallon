@@ -7,7 +7,7 @@
  *  - Recent donations feed
  *  - Push notification sender
  */
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import {
   Activity,
   Bell,
@@ -16,6 +16,7 @@ import {
   ChevronUp,
   Clock,
   ExternalLink,
+  Flag,
   Fuel,
   Megaphone,
   Search,
@@ -110,14 +111,22 @@ export function AdminDashboard() {
     isAdmin ? { limit: 50 } : undefined,
   );
   const notifications = useQuery((api as any).notifications.getRecent);
+  const updateReportStatus = useMutation(api.reports.updateStatus);
+  const openReportCount = useQuery(api.reports.openCount, isAdmin ? {} : "skip");
   const sendNotification = useMutation((api as any).admin.sendNotification);
   const toggleActive = useMutation((api as any).admin.toggleCreatorActive);
   const toggleFeatured = useMutation((api as any).admin.toggleCreatorFeatured);
   const seedDemoData = useMutation((api as any).admin.seedDemoData);
 
   const [tab, setTab] = useState<
-    "overview" | "creators" | "donations" | "verification" | "notifications"
+    "overview" | "creators" | "donations" | "verification" | "reports" | "notifications"
   >("overview");
+  const [reportFilter, setReportFilter] = useState<"open" | "reviewing" | "resolved" | "dismissed" | "all">("open");
+  const { results: reports, status: reportPageStatus, loadMore: loadMoreReports } = usePaginatedQuery(
+    api.reports.listForAdmin,
+    isAdmin && tab === "reports" ? { status: reportFilter === "all" ? undefined : reportFilter } : "skip",
+    { initialNumItems: 25 },
+  );
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortAsc, setSortAsc] = useState(false);
@@ -273,13 +282,7 @@ export function AdminDashboard() {
         {/* Tabs */}
         <div className="max-w-7xl mx-auto px-4 flex gap-1 pb-2">
           {(
-            [
-              "overview",
-              "creators",
-              "donations",
-              "verification",
-              "notifications",
-            ] as const
+            ["overview", "creators", "donations", "verification", "reports", "notifications"] as const
           ).map(t => (
             <button
               key={t}
@@ -291,6 +294,9 @@ export function AdminDashboard() {
                 <span className="ml-1.5 text-xs opacity-70">
                   ({creators.length})
                 </span>
+              )}
+              {t === "reports" && openReportCount !== undefined && (
+                <span className="ml-1.5 text-xs opacity-70">({openReportCount})</span>
               )}
             </button>
           ))}
@@ -861,6 +867,161 @@ export function AdminDashboard() {
         )}
 
         {tab === "verification" && <VerificationQueue />}
+        {/* ── REPORTS REVIEW QUEUE TAB ───────────────────────────────────── */}
+        {tab === "reports" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold flex items-center gap-2">
+                <Flag className="size-4 text-destructive" />
+                Moderation &amp; Abuse Reports
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                {openReportCount === undefined ? "Loading…" : `${openReportCount} open`}
+              </span>
+            </div>
+
+            <label className="flex items-center gap-2 text-sm">
+              Status
+              <select
+                className="rounded-lg border border-border/50 bg-background p-2"
+                value={reportFilter}
+                onChange={(e) => setReportFilter(e.target.value as typeof reportFilter)}
+              >
+                {(["open", "reviewing", "resolved", "dismissed", "all"] as const).map((status) => (
+                  <option key={status} value={status}>{status}</option>
+                ))}
+              </select>
+            </label>
+            {reportPageStatus === "LoadingFirstPage" ? (
+              <p className="text-sm text-muted-foreground">Loading reports…</p>
+            ) : reports.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border/50 p-10 text-center text-sm text-muted-foreground">
+                No reports in the queue.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {reports.map((r) => (
+                  <div
+                    key={r._id}
+                    className="rounded-xl border border-border/40 bg-card/40 p-4 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm">
+                            {r.creatorName}
+                          </span>
+                          {r.creatorSlug && (
+                            <Link
+                              to={`/${r.creatorSlug}`}
+                              className="text-xs text-fuel hover:underline"
+                            >
+                              /{r.creatorSlug}
+                            </Link>
+                          )}
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive capitalize">
+                            {r.reason}
+                          </span>
+                          <span className="text-xs px-2 py-0.5 rounded-full border border-border/40 capitalize text-muted-foreground">
+                            {r.status}
+                          </span>
+                          {!r.creatorIsActive && (
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400">
+                              Suspended
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Submitted {timeAgo(r.createdAt)}
+                          {r.reporterEmail ? ` · Reporter: ${r.reporterEmail}` : " · Anonymous reporter"}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {r.status !== "dismissed" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            onClick={async () => {
+                              try {
+                                await updateReportStatus({
+                                  reportId: r._id,
+                                  status: "dismissed",
+                                });
+                                toast.success("Report dismissed");
+                              } catch {
+                                toast.error("Failed to update report");
+                              }
+                            }}
+                          >
+                            Dismiss
+                          </Button>
+                        )}
+                        {r.status !== "resolved" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs border-fuel/40 text-fuel"
+                            onClick={async () => {
+                              try {
+                                await updateReportStatus({
+                                  reportId: r._id,
+                                  status: "resolved",
+                                });
+                                toast.success("Report resolved");
+                              } catch {
+                                toast.error("Failed to update report");
+                              }
+                            }}
+                          >
+                            Resolve
+                          </Button>
+                        )}
+                        {r.creatorIsActive && (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            className="h-7 text-xs"
+                            onClick={async () => {
+                              if (
+                                !confirm(
+                                  `Suspend ${r.creatorName} and resolve this report?`,
+                                )
+                              )
+                                return;
+                              try {
+                                await updateReportStatus({
+                                  reportId: r._id,
+                                  status: "resolved",
+                                  deactivateCreator: true,
+                                });
+                                toast.success("Campaign suspended & report resolved");
+                              } catch {
+                                toast.error("Failed to suspend campaign");
+                              }
+                            }}
+                          >
+                            Resolve &amp; Suspend
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    {r.details && (
+                      <p className="text-sm text-foreground/90 whitespace-pre-wrap bg-background/50 rounded-lg p-3 border border-border/30">
+                        {r.details}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {(reportPageStatus === "CanLoadMore" || reportPageStatus === "LoadingMore") && (
+              <Button variant="outline" size="sm" disabled={reportPageStatus === "LoadingMore"} onClick={() => loadMoreReports(25)}>
+                {reportPageStatus === "LoadingMore" ? "Loading…" : "Load more reports"}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
