@@ -272,6 +272,10 @@ export function CreatorProfilePage() {
                       status={creator.verificationStatus}
                       note={creator.verificationNote}
                     />
+                    <span className="text-xs text-muted-foreground">
+                      Organized by {creator.displayName}. Funds go to the
+                      campaign organizer.
+                    </span>
                     <UrgencyBadge urgency={creator.urgency} />
                     {creator.verificationStatus === "organization" && (
                       <Button
