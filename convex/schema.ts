@@ -291,6 +291,43 @@ const schema = defineSchema({
     provider: v.string(),
     processedAt: v.number(),
   }).index("by_eventKey", ["eventKey"]),
+  verificationRequests: defineTable({
+    creatorId: v.id("creators"),
+    userId: v.id("users"),
+    requestedTier: v.union(
+      v.literal("community"),
+      v.literal("journalist"),
+      v.literal("organization"),
+      v.literal("platform"),
+    ),
+    details: v.string(),
+    evidenceStorageIds: v.optional(v.array(v.id("_storage"))),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("approved"),
+      v.literal("rejected"),
+      v.literal("revoked"),
+    ),
+    reviewNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.id("users")),
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_creator", ["creatorId"])
+    .index("by_status", ["status"])
+    .index("by_createdAt", ["createdAt"]),
+
+  verificationAudits: defineTable({
+    creatorId: v.id("creators"),
+    previousTier: v.string(),
+    newTier: v.string(),
+    actorId: v.id("users"),
+    reason: v.string(),
+    automated: v.boolean(),
+    timestamp: v.number(),
+  })
+    .index("by_creator", ["creatorId"])
+    .index("by_timestamp", ["timestamp"]),
 
   // One reserved payout. Stays pending until PayPal reports a final status.
   payoutAttempts: defineTable({

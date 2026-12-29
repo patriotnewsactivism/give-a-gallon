@@ -7,6 +7,7 @@ import { ProfilePhotos } from "@/components/ProfilePhotos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { VerificationRequestForm } from "@/components/VerificationRequestForm";
 import { GALLON_PRICE } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 import { CATEGORIES as CATEGORY_LIST } from "../../convex/constants";
@@ -294,6 +295,8 @@ export function SettingsPage() {
             </Field>
           </div>
         </div>
+
+        {creator && <VerificationRequestForm />}
 
         {/* Save */}
         <div className="pt-4">

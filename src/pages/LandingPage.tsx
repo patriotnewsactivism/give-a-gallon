@@ -115,12 +115,12 @@ function HeroSection() {
               </div>
             </div>
 
-            {/* Instant payout callout */}
+            {/* PayPal payout callout */}
             <div className="rounded-2xl border border-fuel/30 bg-fuel/[0.07] p-4">
               <div className="flex items-center gap-1.5 mb-2">
                 <Zap className="size-4 text-fuel fill-fuel" />
                 <span className="text-xs font-black text-fuel uppercase tracking-wider">
-                  Instant Payouts
+                  PayPal Payouts
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-3">
@@ -147,7 +147,8 @@ function HeroSection() {
                 $3.15
               </div>
               <div className="text-xs text-muted-foreground">
-                example payout from one $4.25 gallon, using PayPal's published 3.49% + $0.49 rate
+                example payout from one $4.25 gallon, using PayPal's published
+                3.49% + $0.49 rate
               </div>
             </div>
           </div>
@@ -219,7 +220,8 @@ function HeroSection() {
                 <Fuel className="size-3.5 text-fuel" /> Credit after fees
               </span>
               <span className="inline-flex items-center gap-1.5 text-fuel font-bold">
-                <Zap className="size-3.5 fill-fuel text-fuel" /> PayPal balance payouts
+                <Zap className="size-3.5 fill-fuel text-fuel" /> PayPal balance
+                payouts
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-fuel" /> Live in 60 seconds
@@ -1019,9 +1021,21 @@ function InstantPayoutSection() {
 
 function PlatformFeeSection() {
   const tiers = [
-    { value: "5%", label: "Platform fee, nearest cent", accent: "text-foreground" },
-    { value: "PayPal", label: "Actual checkout fee", accent: "text-muted-foreground" },
-    { value: "$0.25", label: "Payout fee, once per payout", accent: "text-fuel" },
+    {
+      value: "5%",
+      label: "Platform fee, nearest cent",
+      accent: "text-foreground",
+    },
+    {
+      value: "PayPal",
+      label: "Actual checkout fee",
+      accent: "text-muted-foreground",
+    },
+    {
+      value: "$0.25",
+      label: "Payout fee, once per payout",
+      accent: "text-fuel",
+    },
   ];
   return (
     <section className="border-t border-border/30 py-20 sm:py-28">

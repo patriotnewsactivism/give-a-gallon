@@ -48,6 +48,7 @@ import type * as supportAI from "../supportAI.js";
 import type * as testAuth from "../testAuth.js";
 import type * as updates from "../updates.js";
 import type * as users from "../users.js";
+import type * as verification from "../verification.js";
 import type * as wall from "../wall.js";
 
 import type {
@@ -97,6 +98,7 @@ declare const fullApi: ApiFromModules<{
   testAuth: typeof testAuth;
   updates: typeof updates;
   users: typeof users;
+  verification: typeof verification;
   wall: typeof wall;
 }>;
 
