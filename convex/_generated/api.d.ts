@@ -40,6 +40,7 @@ import type * as platform from "../platform.js";
 import type * as recentDonationsQuery from "../recentDonationsQuery.js";
 import type * as receipts from "../receipts.js";
 import type * as referrals from "../referrals.js";
+import type * as reports from "../reports.js";
 import type * as seedData from "../seedData.js";
 import type * as seedTestUser from "../seedTestUser.js";
 import type * as stripe from "../stripe.js";
@@ -91,6 +92,7 @@ declare const fullApi: ApiFromModules<{
   recentDonationsQuery: typeof recentDonationsQuery;
   receipts: typeof receipts;
   referrals: typeof referrals;
+  reports: typeof reports;
   seedData: typeof seedData;
   seedTestUser: typeof seedTestUser;
   stripe: typeof stripe;

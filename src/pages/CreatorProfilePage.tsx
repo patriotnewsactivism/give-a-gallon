@@ -17,6 +17,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { FuelGauge } from "@/components/FuelGauge";
 import { Reveal } from "@/components/Reveal";
+import { ReportCampaignButton } from "@/components/ReportCampaignButton";
 import { ShareSheet } from "@/components/ShareSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -519,6 +520,14 @@ export function CreatorProfilePage() {
                 url={window.location.href}
                 title={`Fuel ${creator.displayName} on Give-A-Gallon`}
                 description={`${creator.displayName} needs your support. Give a gallon and fuel the fight. ${window.location.href}`}
+              />
+            </Reveal>
+
+            {/* Report campaign */}
+            <Reveal>
+              <ReportCampaignButton
+                creatorId={creator._id}
+                creatorName={creator.displayName}
               />
             </Reveal>
 
