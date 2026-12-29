@@ -19,10 +19,16 @@ This step only saves your email address. It doesn't sign you in to PayPal or che
 
 Once connected, **Your Balance** shows **Available** and **Pending** amounts. A dashboard payout sends your full available balance to your PayPal balance.
 
-- Minimum payout: [CONFIRM: fee per Payments & Security Bot]
-- Platform fee: [CONFIRM: fee per Payments & Security Bot]
-- PayPal processing fee: [CONFIRM: fee per Payments & Security Bot]
-- Amount you receive: [CONFIRM: fee per Payments & Security Bot]
+- **Platform fee:** Give-A-Gallon keeps 5%.
+- **PayPal checkout fee:** The creator's share also pays PayPal's checkout fee. PayPal publishes this fee as 3.49% + $0.49. The actual amount may vary.
+- **Payout fee:** The creator's share also pays a $0.25 payout fee.
+
+| Donation | Creator receives |
+| --- | --- |
+| $4.25 (1 gallon) | About $3.15 |
+| $42.50 (10 gallons) | About $38.15 |
+
+These examples are estimates. The exact amount depends on PayPal's actual fee.
 
 [CONFIRM: When are payouts sent, and how long do they take to arrive in PayPal?]
 
@@ -31,13 +37,13 @@ Once connected, **Your Balance** shows **Available** and **Pending** amounts. A 
 After a payout reaches your PayPal balance, you decide how to move it:
 
 - **Standard transfer:** Free.
-- **Instant transfer:** PayPal usually delivers the money to your bank or debit card in about 30 minutes. PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.5% for business accounts (minimum $0.50). Give-A-Gallon doesn't charge this fee.
+- **Instant transfer:** If you choose to move money from your PayPal balance, PayPal charges for an instant transfer to your bank or debit card. Give-A-Gallon adds nothing. PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.5% for business accounts (minimum $0.50). Give-A-Gallon doesn't charge this fee.
 
 See [PayPal's published fees](https://www.paypal.com/us/digital-wallet/paypal-consumer-fees) for details.
 
 ## Automatic payouts
 
-The backend also has a daily automatic payout job, scheduled for 00:00 UTC (6 PM Central Standard Time or 7 PM Central Daylight Time the previous day). It is set to pay active creators who have a PayPal email. Minimum for an automatic payout: [CONFIRM: fee per Payments & Security Bot].
+The backend also has a daily automatic payout job, scheduled for 00:00 UTC (6 PM Central Standard Time or 7 PM Central Daylight Time the previous day). It is set to pay active creators who have a PayPal email.
 
 [CONFIRM: Is there a verification period or hold before a new creator's first payout, and how long does it last?]
 

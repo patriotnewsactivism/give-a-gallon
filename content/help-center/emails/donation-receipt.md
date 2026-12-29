@@ -27,7 +27,7 @@ Your donation to **{{creatorName}}** went through. Here's your receipt.
 | Amount paid | {{amountDollars}} |
 | Estimated miles | ~{{estimatedMiles}} miles |
 
-Platform fee: [CONFIRM: fee per Payments & Security Bot]. PayPal processing fee: [CONFIRM: fee per Payments & Security Bot]. Creator receives: [CONFIRM: fee per Payments & Security Bot].
+Give-A-Gallon keeps a 5% platform fee. The creator's share also pays PayPal's checkout fee (published by PayPal as 3.49% + $0.49; the actual amount may vary) and a $0.25 payout fee.
 
 [See {{creatorName}}'s campaign](https://www.giveagallon.org/{{creatorSlug}}) to read the creator's updates.
 

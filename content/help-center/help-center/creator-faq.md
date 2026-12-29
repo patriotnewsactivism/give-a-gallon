@@ -20,17 +20,22 @@ Your campaign goes live immediately when you select **Create My Page**. Use **Vi
 
 Donors pay $4.25 per gallon.
 
-- Platform fee: [CONFIRM: fee per Payments & Security Bot]
-- PayPal processing fee: [CONFIRM: fee per Payments & Security Bot]
-- Amount the creator receives: [CONFIRM: fee per Payments & Security Bot]
+- **Platform fee:** Give-A-Gallon keeps 5%.
+- **PayPal checkout fee:** The creator's share also pays PayPal's checkout fee. PayPal publishes this fee as 3.49% + $0.49. The actual amount may vary.
+- **Payout fee:** The creator's share also pays a $0.25 payout fee.
+
+| Donation | Creator receives |
+| --- | --- |
+| $4.25 (1 gallon) | About $3.15 |
+| $42.50 (10 gallons) | About $38.15 |
+
+These examples are estimates. The exact amount depends on PayPal's actual fee.
 
 The donation form doesn't include a separate tip.
 
 ## How and when do I get paid?
 
 Payouts go to the PayPal email you add under **Connect PayPal to Get Paid** on [Your Tank](https://www.giveagallon.org/dashboard). See [Set up PayPal payouts](../guides/set-up-paypal-payouts.md).
-
-Minimum payout: [CONFIRM: fee per Payments & Security Bot].
 
 Once the money is in your PayPal balance, a standard transfer from PayPal to your bank is free. If you choose a PayPal instant transfer to your bank or debit card, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.5% for business accounts (minimum $0.50). Give-A-Gallon doesn't charge this fee.
 [CONFIRM: When are payouts sent, and how long do they take to arrive in PayPal?] [CONFIRM: Is there a verification period or hold before a new creator's first payout, and how long does it last?]

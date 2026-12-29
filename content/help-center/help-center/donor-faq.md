@@ -20,9 +20,16 @@ All payments are processed through PayPal. [CONFIRM: Can donors pay without a Pa
 
 You pay the number of gallons times $4.25. Nothing is added on top of the gallon price.
 
-- Platform fee: [CONFIRM: fee per Payments & Security Bot]
-- PayPal processing fee: [CONFIRM: fee per Payments & Security Bot]
-- Amount the creator receives: [CONFIRM: fee per Payments & Security Bot]
+- **Platform fee:** Give-A-Gallon keeps 5%.
+- **PayPal checkout fee:** The creator's share also pays PayPal's checkout fee. PayPal publishes this fee as 3.49% + $0.49. The actual amount may vary.
+- **Payout fee:** The creator's share also pays a $0.25 payout fee.
+
+| Donation | Creator receives |
+| --- | --- |
+| $4.25 (1 gallon) | About $3.15 |
+| $42.50 (10 gallons) | About $38.15 |
+
+These examples are estimates. The exact amount depends on PayPal's actual fee.
 
 ## Can I give anonymously?
 
