@@ -16,10 +16,11 @@ PayPal's Acceptable Use Policy page could not be retrieved in full during this d
 6. [DECISION: campaigns that raise money for someone other than the account holder] — Required consent and proof.
 7. [DECISION: required update timing after payout] — For example, an update within [NUMBER] days. Current code lets creators post updates and does not require them.
 8. [DECISION: excess funds] — Refund, redirect with donor notice, or allow a stated alternate use.
-9. [DECISION: appeal response window, e.g., 7 days] and who hears the appeal.
+9. [DECISION: who hears the appeal].
 10. [LEGAL ENTITY NAME] and [MAILING ADDRESS].
 11. Counsel review of campaign-finance, charitable-solicitation, and crowdfunding-platform rules before political, disaster, veterans, or family-emergency fundraising is invited.
 12. Counsel review of the Viewpoint-Neutral Campaign Policy as a contractual promise.
+13. [DEFAULT - pending owner review]: the appeal response window is 7 days.
 
 Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately on creation; there is no pre-approval; new campaigns are unverified; anyone may report a campaign; reports are reviewed; payouts can be frozen and campaigns removed; creators may appeal; Give-A-Gallon will not remove a campaign or withhold a payout because of viewpoint, political position, journalism, or criticism.
 
@@ -56,7 +57,7 @@ Removal or a payout hold by Give-A-Gallon happens only for:
 
 A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. A campaign is not removed, and a payout is not held, merely because someone disagrees with it, reports it, or finds the viewpoint offensive.
 
-If Give-A-Gallon removes a campaign or holds a payout, the creator receives written notice stating the specific reason and the rule or order relied on, unless a court order or law forbids notice. The creator may appeal to `support@giveagallon.org`. Give-A-Gallon will respond within [DECISION: e.g., 7 days].
+If Give-A-Gallon removes a campaign or holds a payout, the creator receives written notice stating the specific reason and the rule or order relied on, unless a court order or law forbids notice. The creator may appeal to `support@giveagallon.org`. Give-A-Gallon will respond within 7 days. [DEFAULT - pending owner review]
 
 This policy is Give-A-Gallon's own standard. It does not mean a campaign is free from restriction. PayPal and other payment providers apply their own rules and may restrict an account, a payment, or funds independently. Give-A-Gallon cannot override those decisions.
 
@@ -192,7 +193,7 @@ Give-A-Gallon may remove a campaign, pause new contributions, hold a payout, or 
 
 The creator will receive written notice stating the specific reason for a freeze or removal and the rule or order relied on, unless a court order or law forbids notice.
 
-A creator may appeal by emailing `support@giveagallon.org` with the campaign URL and the reason the decision should change. Give-A-Gallon will respond within [DECISION: e.g., 7 days]. [DECISION: who hears the appeal]
+A creator may appeal by emailing `support@giveagallon.org` with the campaign URL and the reason the decision should change. Give-A-Gallon will respond within 7 days. [DEFAULT - pending owner review] [DECISION: who hears the appeal]
 
 A freeze or removal does not decide a donor refund. Refunds follow `refund-and-chargeback-policy.md`.
 

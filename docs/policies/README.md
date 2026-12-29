@@ -7,6 +7,8 @@
 1. [LEGAL ENTITY NAME]
 2. [MAILING ADDRESS]
 3. [DEFAULT - pending owner confirmation]: memberships follow the same fee rule as one-time contributions. Give-A-Gallon keeps 5%, and PayPal's processing and payout fees are passed through.
+4. [DEFAULT - pending owner review]: the appeal response window is 7 days.
+5. [DEFAULT - pending owner review]: refunds are available only for fraud or unauthorized charges, duplicate charges, or a campaign removed before payout. Otherwise contributions are non-refundable. This does not limit donors' PayPal or card-issuer dispute rights.
 
 See "Decisions Matthew still needs to make" below. Each policy file also has its own list. Resolved items are not repeated as open decisions: name Give-A-Gallon, contact `support@giveagallon.org`, immediate publishing with no pre-approval, unverified new campaigns, the report queue, verification by request form, and the fee rule in `fees-and-payouts.md`.
 
@@ -89,8 +91,9 @@ Other mismatches that affect these drafts:
 - [MAILING ADDRESS]
 - [DEFAULT - pending owner confirmation]: confirm or change the membership fee default
 - Payout timing language, first-payout holds, failed or returned payouts, and payout-email changes
-- [DECISION: appeal response window, e.g., 7 days]
-- Refund window, recovery after payout, who bears unreturned PayPal fees, and unused funds
+- [DEFAULT - pending owner review]: confirm or change the 7-day appeal response window
+- [DEFAULT - pending owner review]: confirm or change the refund default
+- Refund request window, recovery after payout, who bears unreturned PayPal fees, and membership refunds
 - Political, legal-defense, bail, medical, and disaster campaign rules
 - Verification criteria, whether to keep Organization, and identity checks before payout
 - Membership allocation, real perks, and membership refunds

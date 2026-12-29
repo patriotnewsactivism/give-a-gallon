@@ -19,6 +19,8 @@ Code reviewed: `main` at `b65a1ff`. There is no refund, reversal, chargeback, or
 7. [DECISION: what happens to donor funds if the platform closes].
 8. [LEGAL ENTITY NAME] and [MAILING ADDRESS].
 
+[DEFAULT - pending owner review]: refunds are available only for fraud or unauthorized charges, duplicate charges, or a campaign removed before payout. Otherwise contributions are non-refundable. This does not limit a donor's PayPal or card-issuer dispute rights.
+
 Resolved for these drafts: platform name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; anyone may report a campaign.
 
 ## 1. What this policy covers
@@ -49,17 +51,23 @@ The current site has no campaign-report button. This section describes the inten
 
 ## 4. When a refund may be given
 
-Contributions are generally not refundable after they are completed, because funds can be paid out to creators. Give-A-Gallon will still review a request sent to `support@giveagallon.org`.
+[DEFAULT - pending owner review]: refunds are available only for:
 
-Proposed cases for review, subject to the decisions above:
+- fraud or an unauthorized charge
+- a duplicate charge
+- a campaign removed before payout
 
-- A duplicate or accidental charge.
-- A technical error that charged the wrong amount.
-- A charge the donor did not authorize.
-- A contribution to a campaign that Give-A-Gallon later removes for fraud or a prohibited purpose, if the funds have not been paid out, or if they can be recovered. [DECISION: unused funds on a removed or ended campaign]
-- A contribution that meets the request window in [DECISION: refund request window] and has not been paid out.
+Otherwise contributions are non-refundable. A donor who changes their mind, or who disagrees with how a creator later describes the work, is not entitled to a refund under this default.
 
-A donor who simply changes their mind, or who disagrees with how a creator later describes the work, is not automatically entitled to a refund. [DECISION: whether any goodwill refunds will be offered]
+This refund rule does not limit a donor's right to dispute a charge with PayPal or a card issuer.
+
+Give-A-Gallon will review a request sent to `support@giveagallon.org`. These points stay open:
+
+- [DECISION: refund request window]
+- [DECISION: when a refund is available after payout]
+- [DECISION: who bears PayPal processing fees that PayPal does not return on a refund]
+- [DECISION: refunds of membership charges]
+- [DECISION: unused funds on a removed or ended campaign], except that a campaign removed before payout is covered by the default above
 
 The unpublished draft said Give-A-Gallon aims to respond within one business day. Do not publish a response-time promise until staffing is confirmed. Proposed wording: "We will review the request and reply by email."
 
@@ -82,7 +90,7 @@ Proposed rule, after that code exists: an approved refund is returned through th
 
 PayPal does not always return its original receiving fee when a payment is refunded. [DECISION: who bears PayPal processing fees that PayPal does not return on a refund]
 
-If the creator has already been paid, Give-A-Gallon may reduce the creator's unpaid balance or ask the creator to return funds. [DECISION: when a refund is available after payout]
+If the creator has already been paid, a refund is not available under the default above. [DECISION: when a refund is available after payout]
 
 ## 7. Unauthorized charges
 
@@ -106,7 +114,7 @@ The current code has no dispute webhook handling and no freeze switch tied to di
 
 ## 9. Removed campaigns, unused funds, and platform closure
 
-If a campaign is removed, new contributions should stop. [DECISION: unused funds on a removed or ended campaign] — for example, refund donors, hold funds, or pay the creator after review.
+If a campaign is removed before payout, the refund default above applies, pending owner review. If a campaign is removed or ended in another case, [DECISION: unused funds on a removed or ended campaign].
 
 If Give-A-Gallon stops operating, [DECISION: what happens to donor funds if the platform closes]. Counsel should review this together with money-transmission and payment-facilitation questions.
 

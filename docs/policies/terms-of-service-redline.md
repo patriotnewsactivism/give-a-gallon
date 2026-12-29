@@ -16,7 +16,7 @@ The decided fee rule is in `fees-and-payouts.md`: Give-A-Gallon keeps 5% of the 
 4. [DECISION: acceptance method] at signup, campaign creation, and checkout. Current pages have no acknowledgment checkbox.
 5. Political, legal-defense, bail, medical, and disaster rules in `prohibited-campaigns-and-fund-use.md`.
 6. Counsel review of the proposed Viewpoint-Neutral Campaign Policy. That public commitment would be a contractual promise.
-7. [DECISION: appeal response window, e.g., 7 days].
+7. [DEFAULT - pending owner review]: the appeal response window is 7 days.
 8. Counsel review of the narrowed legal-removal clause against mandatory obligations.
 
 Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`; campaigns go live immediately with no pre-approval; new campaigns are unverified; report, freeze, removal, and appeal process; verification by request form; viewpoint-neutral removal standard, subject to counsel review; 5% platform fee; creator bears PayPal checkout fee of 3.49% + $0.49 and $0.25 payout fee; standard transfers free; optional instant transfers at 1.75% personal or 1.5% business, with no markup.
@@ -99,7 +99,7 @@ Resolved for these drafts: name Give-A-Gallon; contact `support@giveagallon.org`
 
 **Proposed text:** Anyone may report a campaign to support@giveagallon.org. Reports are reviewed. Give-A-Gallon may freeze payouts, remove a campaign, or suspend an account only for fraud or misrepresentation; illegal activity; a violation of PayPal's Acceptable Use Policy or another applicable payment-provider rule; or a binding court order or a specific legal obligation. Examples of a specific legal obligation are a properly submitted DMCA notice handled under the counter-notice process, sanctions law, or law-enforcement legal process. A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. Viewpoint, political position, journalism, and criticism of a government, official, agency, or corporation are not grounds for removal or a payout hold by Give-A-Gallon.
 
-If Give-A-Gallon removes a campaign, freezes a payout, or suspends an account, it will send the creator written notice stating the specific reason and the rule or order relied on. The creator may appeal by email to support@giveagallon.org. Give-A-Gallon will respond to the appeal within [DECISION: e.g., 7 days]. Notice may be withheld only where a court order or law forbids notice.
+If Give-A-Gallon removes a campaign, freezes a payout, or suspends an account, it will send the creator written notice stating the specific reason and the rule or order relied on. The creator may appeal by email to support@giveagallon.org. Give-A-Gallon will respond to the appeal within 7 days. [DEFAULT - pending owner review] Notice may be withheld only where a court order or law forbids notice.
 
 **Reason:** The live "valid legal complaint" ground is broader than a court order or a specific legal obligation. Notice should state the reason and the rule or order, and the appeal should have a response window. Counsel should check the narrowed legal-removal clause against mandatory obligations.
 
@@ -178,7 +178,7 @@ Give-A-Gallon may remove a campaign or hold a payout only when it determines tha
 
 A demand letter, a cease-and-desist letter, or a complaint from a public official or a company, standing alone, is not grounds for removal. A report, a controversial viewpoint, or criticism of Give-A-Gallon is not itself a ground for removal or a payout hold.
 
-If Give-A-Gallon removes a campaign or holds a payout, it will send the creator written notice stating the specific reason and the rule or order relied on, unless a court order or law forbids notice. The creator may appeal by emailing support@giveagallon.org. Give-A-Gallon will respond within [DECISION: e.g., 7 days].
+If Give-A-Gallon removes a campaign or holds a payout, it will send the creator written notice stating the specific reason and the rule or order relied on, unless a court order or law forbids notice. The creator may appeal by emailing support@giveagallon.org. Give-A-Gallon will respond within 7 days. [DEFAULT - pending owner review]
 
 This section describes Give-A-Gallon's own moderation standard. It is not a promise that a campaign will remain live, that a payout will be released, or that funds cannot be restricted. PayPal and other payment providers apply their own rules and may restrict accounts, payments, or funds independently. Give-A-Gallon cannot override those decisions.
 
