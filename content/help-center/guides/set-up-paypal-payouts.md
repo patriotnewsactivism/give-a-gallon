@@ -4,7 +4,7 @@
 
 Give-A-Gallon sends creator payouts to a PayPal email address.
 
-**Payouts stay locked until you're verified.** Submit the verification request form at [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days. See [Get verified](get-verified.md).
+**Payouts stay locked until you're verified.** Submit the verification request form at [LINK: verification form page from PR #68, add after merge]. An admin reviews requests, typically within 3 business days. See [Get verified](get-verified.md).
 
 ## Connect your PayPal email
 
@@ -56,7 +56,7 @@ If the payout email doesn't have a PayPal account, the payout stays pending unti
 
 ## Change your PayPal email
 
-The dashboard shows the email field only before you connect. There's no PayPal field in **Profile**. If you entered the wrong address, contact [Support](https://www.giveagallon.org/support) right away under **Payouts & PayPal**. [CONFIRM: How can a creator change or remove a PayPal email after connecting it?]
+Change your PayPal email in your dashboard settings. Changing it locks your payouts again until an admin re-confirms the new email. [PENDING MATTHEW'S CONFIRMATION] Check the new address carefully before you save it.
 
 ## If something goes wrong
 

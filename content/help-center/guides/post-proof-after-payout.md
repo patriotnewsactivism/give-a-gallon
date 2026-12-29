@@ -28,7 +28,7 @@ The public campaign page can display an image on an update, but the current **Ne
 
 ## When should I post?
 
-The form lets you post an update at any time. It doesn't wait for a payout, so you can also post before a trip or while you're on the road. [CONFIRM: Are creators required to post proof after a payout, and if so, by when and what happens if they don't?]
+The form lets you post an update at any time. It doesn't wait for a payout, so you can also post before a trip or while you're on the road. We strongly encourage you to post proof after a payout, but it isn't required. Posting proof helps you toward the **Community Vouched** tier. [PENDING MATTHEW'S CONFIRMATION]
 
 ## After posting
 

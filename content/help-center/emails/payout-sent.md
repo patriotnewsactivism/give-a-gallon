@@ -1,10 +1,12 @@
 # Payout sent email
 
+**Timing:** Send the payout-sent email when the payout is sent. [PENDING MATTHEW'S CONFIRMATION]
+
 > Draft for Matthew's review. Do not publish until the [CONFIRM] items are resolved.
 
 **Implementation note:** There's no dedicated payout email in `convex/emails.ts`. The payout requests pass a subject and message to PayPal in `convex/paypalPayouts.ts` and `convex/paypalConnect.ts`. Fields below map to existing data: `displayName` (creator), `slug` (creator), `payoutAmountUSD` (`convex/paypalPayouts.ts`), and `payoutId` (returned by `convex/paypalConnect.ts`). Proposed new field: `creatorEmail`, for the creator's account email.
 
-Send only after the payout has actually been submitted to PayPal. Don't send this for a simulated payout. [CONFIRM: When should welcome, donation receipt, payout sent, and campaign live emails be sent, once they are connected to the site?]
+Don't send this for a simulated payout.
 
 **To:** {{creatorEmail}}
 

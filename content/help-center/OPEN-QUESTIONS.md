@@ -17,9 +17,19 @@ Each item below is a working default, pending Matthew's confirmation.
 
 1. **Production backend — default pending Matthew's confirmation:** Production runs on Convex.
 2. **Donor email and receipts — default pending Matthew's confirmation:** Donors give their email at checkout, and receipts go to that email. Payments & Security is building this checkout change. Publish the receipt instructions only after it is available.
-3. **Verification requests — default pending Matthew's confirmation:** Creators request verification through a form, and an admin approves it. Requests are typically reviewed within 3 business days. The form is being built in issue #43. Replace the verification form placeholder when it's available.
+3. **Verification requests — default pending Matthew's confirmation:** Creators request verification through a form, and an admin approves it. Requests are typically reviewed within 3 business days. Replace the verification form placeholder with the page from PR #68 after that PR merges.
 4. **Campaign removal and appeals — default pending Matthew's confirmation:** If a campaign is removed, the creator gets a written reason and can appeal within 7 days.
 5. **Refunds — default pending Matthew's confirmation:** Donations aren't refunded, except for fraud, duplicate charges, or a campaign removed before payout. This is marked "[PENDING MATTHEW'S REVIEW]" in the drafts.
+
+6. **Email timing — default pending Matthew's confirmation:** The welcome email goes out at sign-up, and the payout-sent email goes out when the payout is sent.
+7. **Proof after payout — default pending Matthew's confirmation:** Posting proof after a payout is strongly encouraged but not required. It helps a creator toward the Community Vouched tier.
+8. **Changing PayPal email — default pending Matthew's confirmation:** Creators change their PayPal email in dashboard settings. Changing it locks payouts again until an admin re-confirms the new email.
+9. **Failed payouts — default pending Matthew's confirmation:** Support asks the creator to confirm their PayPal email, retries once, and then escalates to an admin if the retry fails.
+
+## Left open for Matthew
+
+- **Refund policy:** Keep the refund policy marked as pending Matthew's review.
+- **Verification proof:** Matthew still needs to decide what proof is needed for each verification tier.
 
 ## Remaining questions
 
@@ -43,21 +53,11 @@ Each item below is a working default, pending Matthew's confirmation.
    - Used in: [help-center/donor-faq.md](help-center/donor-faq.md)
 10. [CONFIRM: Are monthly memberships fully available, and how are their funds distributed to campaigns?]
    - Used in: [help-center/donor-faq.md](help-center/donor-faq.md), [canned-replies/common-replies.md](canned-replies/common-replies.md)
-11. [CONFIRM: Are creators required to post proof after a payout, and if so, by when and what happens if they don't?]
+11. [CONFIRM: Should creators be able to edit or delete a campaign update after posting it?]
    - Used in: [guides/post-proof-after-payout.md](guides/post-proof-after-payout.md)
-12. [CONFIRM: Should creators be able to edit or delete a campaign update after posting it?]
-   - Used in: [guides/post-proof-after-payout.md](guides/post-proof-after-payout.md)
-13. [CONFIRM: What proof is needed for each verification tier?]
+12. [CONFIRM: What proof is needed for each verification tier?]
    - Used in: [guides/get-verified.md](guides/get-verified.md)
-14. [CONFIRM: Should creators receive the Community badge automatically after 100 gallons, and is that automatic check running?]
-   - Used in: [guides/get-verified.md](guides/get-verified.md)
-15. [CONFIRM: How can a creator change or remove a PayPal email after connecting it?]
-   - Used in: [guides/set-up-paypal-payouts.md](guides/set-up-paypal-payouts.md), [canned-replies/common-replies.md](canned-replies/common-replies.md)
-16. [CONFIRM: When should welcome, donation receipt, payout sent, and campaign live emails be sent, once they are connected to the site?]
-   - Used in: [emails/welcome.md](emails/welcome.md), [emails/payout-sent.md](emails/payout-sent.md)
-17. [CONFIRM: What response time should support promise for scam reports, refund requests, and other manual issues?]
-   - Used in: [canned-replies/common-replies.md](canned-replies/common-replies.md)
-18. [CONFIRM: What should support do when a payout fails or is returned by PayPal?]
+13. [CONFIRM: What response time should support promise for scam reports, refund requests, and other manual issues?]
    - Used in: [canned-replies/common-replies.md](canned-replies/common-replies.md)
 
 Replace all remaining placeholders, including the verification form link, before publishing.

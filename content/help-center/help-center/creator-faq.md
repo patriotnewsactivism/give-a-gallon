@@ -35,7 +35,7 @@ The donation form doesn't include a separate tip.
 
 ## How and when do I get paid?
 
-Your payouts stay locked until you're verified. Submit the verification request form at [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days. You can still publish and share your campaign while you wait.
+Your payouts stay locked until you're verified. Submit the verification request form at [LINK: verification form page from PR #68, add after merge]. An admin reviews requests, typically within 3 business days. You can still publish and share your campaign while you wait.
 
 Payouts go to the PayPal email you add under **Connect PayPal to Get Paid** on [Your Tank](https://www.giveagallon.org/dashboard). See [Set up PayPal payouts](../guides/set-up-paypal-payouts.md).
 
@@ -45,6 +45,10 @@ A completed donation can be paid out as soon as PayPal finishes capturing it. Th
 Once you're verified, you can request a payout at any time from [Your Tank](https://www.giveagallon.org/dashboard). A daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC). PayPal normally credits your PayPal balance within minutes.
 
 If the payout email doesn't have a PayPal account, the payout stays pending until it's claimed.
+
+## Can I change my PayPal email?
+
+Yes. Change your PayPal email in your dashboard settings. Changing it locks your payouts again until an admin re-confirms the new email. [PENDING MATTHEW'S CONFIRMATION] See [Set up PayPal payouts](../guides/set-up-paypal-payouts.md).
 
 ## Can I edit my campaign or change my goal?
 
@@ -66,11 +70,11 @@ If we remove your campaign, you'll receive a written reason. You can appeal with
 
 ## How do I get verified?
 
-Request verification through the verification request form: [LINK: verification form, #43]. An admin reviews the request, typically within 3 business days. Your payouts stay locked until you're verified. See [Get verified](../guides/get-verified.md).
+Request verification through the verification request form: [LINK: verification form page from PR #68, add after merge]. An admin reviews the request, typically within 3 business days. Your payouts stay locked until you're verified. See [Get verified](../guides/get-verified.md).
 
 ## How do I show supporters what their money did?
 
-Post an update from [Your Tank](https://www.giveagallon.org/dashboard). Updates appear on your public campaign page. See [Post proof after payout](../guides/post-proof-after-payout.md).
+Post an update from [Your Tank](https://www.giveagallon.org/dashboard). Updates appear on your public campaign page. We strongly encourage you to post proof after a payout, but it isn't required. Posting proof helps you toward the **Community Vouched** tier. [PENDING MATTHEW'S CONFIRMATION] See [Post proof after payout](../guides/post-proof-after-payout.md).
 
 ## Can I get my campaign featured?
 

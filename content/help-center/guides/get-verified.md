@@ -25,16 +25,16 @@ The backend has five levels:
 ## How to request a badge
 
 1. Create your campaign page if you haven't already. Your campaign can go live before you're verified.
-2. Open the verification request form: [LINK: verification form, #43]
+2. Open the verification request form: [LINK: verification form page from PR #68, add after merge]
 3. Fill out and submit the verification request form. Have your campaign link ready, along with links to your published work, organization website, or social profiles. [CONFIRM: What proof is needed for each verification tier?]
 4. An admin reviews your request. Requests are typically reviewed within 3 business days.
 5. If an admin approves your request, your payouts unlock. Check your public campaign page for your verification badge.
 
 If you have trouble with the verification request form, contact support@giveagallon.org.
 
-## Is any badge automatic?
+## Working toward Community Vouched
 
-The backend contains a check that can move an unverified creator to Community once the creator has received at least 100 gallons. [CONFIRM: Should creators receive the Community badge automatically after 100 gallons, and is that automatic check running?]
+We strongly encourage creators to post proof after a payout, but it isn't required. Posting proof helps a creator toward the **Community Vouched** tier. [PENDING MATTHEW'S CONFIRMATION] See [Post proof after payout](post-proof-after-payout.md).
 
 ## Before you're verified
 

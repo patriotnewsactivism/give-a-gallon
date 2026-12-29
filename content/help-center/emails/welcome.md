@@ -1,8 +1,10 @@
 # Welcome email
 
+**Timing:** Send the welcome email at sign-up. [PENDING MATTHEW'S CONFIRMATION]
+
 > Draft for Matthew's review. Do not publish until the [CONFIRM] items are resolved.
 
-**Implementation note:** No welcome email exists in `convex/emails.ts`. Send this after a new user verifies their email. The signup code collects `name` and `email` on the user record. `{{name}}` and `{{email}}` below refer to those fields. [CONFIRM: When should welcome, donation receipt, payout sent, and campaign live emails be sent, once they are connected to the site?]
+**Implementation note:** No welcome email exists in `convex/emails.ts`. Send this once when a new user signs up. The signup code collects `name` and `email` on the user record. `{{name}}` and `{{email}}` below refer to those fields.
 
 **To:** {{email}}
 
@@ -22,7 +24,7 @@ Supporters give in gallons. One gallon is $4.25 and helps activists, journalists
 
 1. [Create your page](https://www.giveagallon.org/settings).
 2. [Add your PayPal email](https://www.giveagallon.org/dashboard) so you can receive payouts.
-3. Submit the verification request form: [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days. Payouts stay locked until you're verified.
+3. Submit the verification request form: [LINK: verification form page from PR #68, add after merge]. An admin reviews requests, typically within 3 business days. Payouts stay locked until you're verified.
 4. Share your link before you go.
 
 **Looking to support someone?**

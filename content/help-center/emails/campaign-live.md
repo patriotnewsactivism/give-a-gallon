@@ -25,7 +25,7 @@ Here are a few ways to share it before you go:
 - Put your link in your social media bio, at the end of an article or video, or in a message to friends.
 - Keep private details, like your home address, out of your posts.
 
-Add your PayPal email in [Your Tank](https://www.giveagallon.org/dashboard), and submit the verification request form at [LINK: verification form, #43]. Payouts stay locked until you're verified. After your trip, post an update to show supporters what their gallons made possible.
+Add your PayPal email in [Your Tank](https://www.giveagallon.org/dashboard), and submit the verification request form at [LINK: verification form page from PR #68, add after merge]. Payouts stay locked until you're verified. After your trip, post an update to show supporters what their gallons made possible.
 
 Need help? Visit [Support](https://www.giveagallon.org/support) or email support@giveagallon.org.
 

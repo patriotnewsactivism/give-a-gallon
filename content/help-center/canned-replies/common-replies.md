@@ -16,7 +16,7 @@ Thanks for reaching out. We'll look into the payout for [campaign link].
 
 Payouts go to the PayPal email added in [Your Tank](https://www.giveagallon.org/dashboard). Please check that you've added an email there, and check the PayPal account tied to that address.
 
-Payouts stay locked until you're verified. If you haven't requested verification yet, submit the verification request form at [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days.
+Payouts stay locked until you're verified. If you haven't requested verification yet, submit the verification request form at [LINK: verification form page from PR #68, add after merge]. An admin reviews requests, typically within 3 business days.
 
 A completed donation can be paid out as soon as PayPal finishes capturing it. There's no multi-day clearing hold. Once you're verified, you can request a payout at any time. A daily payout job also sends eligible balances at 6:00 PM US Central during standard time, or 7:00 PM US Central during daylight saving time (00:00 UTC).
 
@@ -122,13 +122,11 @@ Reply with the campaign link, the date, the number of gallons or the amount, and
 
 ## 9. Wrong PayPal email
 
-**Use for:** A creator who saved the wrong payout email.
+**Use for:** A creator who saved the wrong payout email or wants to change it.
 
 Hi [Name],
 
-Thanks for telling us quickly. Please send your campaign link and the correct PayPal email address. Reply from the email address on your Give-A-Gallon account so we can check the request.
-
-[CONFIRM: How can a creator change or remove a PayPal email after connecting it?] [CONFIRM: What should support do when a payout fails or is returned by PayPal?]
+Thanks for telling us quickly. Change your PayPal email in your dashboard settings. Changing it locks your payouts again until an admin re-confirms the new email. [PENDING MATTHEW'S CONFIRMATION]
 
 — The Give-A-Gallon Support Team
 
@@ -213,3 +211,17 @@ For future donations, check **Donate anonymously** on the campaign page before y
 For your past donation, please send the campaign link, date, and PayPal transaction ID. [CONFIRM: Can an anonymous donation be changed to hide the donor's name after the donation is completed?]
 
 — The Give-A-Gallon Support Team
+
+## 16. Failed payout
+
+**Use for:** A creator whose payout failed.
+
+Hi [Name],
+
+We're sorry. Your payout didn't go through. Please reply with your campaign link and confirm that the PayPal email on your account is correct. Once you confirm it, we'll try sending your payout again.
+
+If you need to change the email, you can do that in your dashboard settings. Changing it locks your payouts again until an admin re-confirms the new email. [PENDING MATTHEW'S CONFIRMATION]
+
+— The Give-A-Gallon Support Team
+
+**Internal support note — do not send:** If a payout fails, ask the creator to confirm their PayPal email. After they confirm it, support retries the payout once. If that retry fails, escalate to an admin. [PENDING MATTHEW'S CONFIRMATION]
