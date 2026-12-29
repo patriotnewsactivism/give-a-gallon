@@ -122,6 +122,8 @@ const schema = defineSchema({
     // Referral tracking
     referralCode: v.optional(v.string()),
     referredByCreatorId: v.optional(v.id("creators")),
+    isMatchedDonation: v.optional(v.boolean()),
+    matchedFromDonationId: v.optional(v.id("donations")),
     createdAt: v.number(),
   })
     .index("by_stripeSession", ["stripeSessionId"])
@@ -271,9 +273,9 @@ const schema = defineSchema({
     creatorId: v.id("creators"),
     sponsorName: v.string(),
     sponsorMessage: v.optional(v.string()),
-    matchRatio: v.number(),       // 2.0 = double, 3.0 = triple
-    maxMatchGallons: v.number(),  // cap
-    matchedGallons: v.number(),   // running total
+    matchRatio: v.number(), // 2.0 = double, 3.0 = triple
+    maxMatchGallons: v.number(), // cap
+    matchedGallons: v.number(), // running total
     startsAt: v.number(),
     endsAt: v.number(),
     isActive: v.boolean(),
@@ -289,6 +291,61 @@ const schema = defineSchema({
     provider: v.string(),
     processedAt: v.number(),
   }).index("by_eventKey", ["eventKey"]),
+  verificationRequests: defineTable({
+    creatorId: v.id("creators"),
+    userId: v.id("users"),
+    requestedTier: v.union(
+      v.literal("community"),
+      v.literal("journalist"),
+      v.literal("organization"),
+      v.literal("platform"),
+    ),
+    details: v.string(),
+    evidenceStorageIds: v.optional(v.array(v.id("_storage"))),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("approved"),
+      v.literal("rejected"),
+      v.literal("revoked"),
+    ),
+    reviewNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.id("users")),
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_creator", ["creatorId"])
+    .index("by_status", ["status"])
+    .index("by_createdAt", ["createdAt"]),
+
+  verificationAudits: defineTable({
+    creatorId: v.id("creators"),
+    previousTier: v.string(),
+    newTier: v.string(),
+    actorId: v.id("users"),
+    reason: v.string(),
+    automated: v.boolean(),
+    timestamp: v.number(),
+  })
+    .index("by_creator", ["creatorId"])
+    .index("by_timestamp", ["timestamp"]),
+
+  // One reserved payout. Stays pending until PayPal reports a final status.
+  payoutAttempts: defineTable({
+    creatorId: v.id("creators"),
+    senderBatchId: v.string(),
+    paypalBatchId: v.optional(v.string()),
+    reservedCents: v.number(),
+    sendCents: v.number(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("paid"),
+      v.literal("failed"),
+    ),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_creator_status", ["creatorId", "status"])
+    .index("by_sender", ["senderBatchId"]),
 });
 
 export default schema;

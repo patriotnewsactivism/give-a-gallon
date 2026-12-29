@@ -4,13 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 
-import { PLATFORM_FEE_PCT } from "./constants";
-import {
-  availableCreditCents,
-  donationCredit,
-  isPayoutVerified,
-  MIN_PAYOUT_CENTS,
-} from "./payoutMath";
+import { cronPayoutPlan, donationCredit } from "./payoutMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -25,7 +19,11 @@ export const createPendingDonation = internalMutation({
     referralCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    if (!Number.isInteger(args.gallons) || args.gallons < 1 || args.gallons > 1000) {
+    if (
+      !Number.isInteger(args.gallons) ||
+      args.gallons < 1 ||
+      args.gallons > 1000
+    ) {
       throw new Error("Gallons must be a whole number between 1 and 1000");
     }
     const creator = await ctx.db.get(args.creatorId);
@@ -60,7 +58,9 @@ export const getDonationByPayPalOrderId = internalQuery({
   handler: async (ctx, { paypalOrderId }) => {
     return ctx.db
       .query("donations")
-      .withIndex("by_stripeSession", q => q.eq("stripeSessionId", paypalOrderId))
+      .withIndex("by_stripeSession", q =>
+        q.eq("stripeSessionId", paypalOrderId),
+      )
       .first();
   },
 });
@@ -192,28 +192,24 @@ export const getEligibleCreatorsForPayout = internalQuery({
     Array<{
       _id: string;
       paypalEmail: string;
-      totalAmountCents: number;
+      creatorCreditCents: number;
       payoutsCents: number;
     }>
   > => {
     const creators = await ctx.db.query("creators").collect();
 
-    return creators
-      .filter(c => {
-        if (!c.paypalEmail || !c.isActive) return false;
-        if (!isPayoutVerified(c.verificationStatus)) return false;
-        const owed = availableCreditCents(
-          c.creatorCreditCents ?? 0,
-          c.payoutsCents ?? 0,
-        );
-        return owed >= MIN_PAYOUT_CENTS;
-      })
-      .map(c => ({
-        _id: c._id,
-        paypalEmail: c.paypalEmail!,
-        totalAmountCents: c.totalAmountCents,
-        payoutsCents: c.payoutsCents ?? 0,
-      }));
+    return creators.flatMap(c => {
+      const plan = cronPayoutPlan(c);
+      if (!plan || !c.paypalEmail) return [];
+      return [
+        {
+          _id: c._id,
+          paypalEmail: c.paypalEmail,
+          creatorCreditCents: c.creatorCreditCents ?? 0,
+          payoutsCents: c.payoutsCents ?? 0,
+        },
+      ];
+    });
   },
 });
 

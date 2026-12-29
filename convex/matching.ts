@@ -130,7 +130,7 @@ export const applyMatch = internalMutation({
       amountCents: matchAmountCents,
       platformFeeCents: matchFeeCents,
       donorName: `${campaign.sponsorName} (Match)`,
-      donorEmail: null,
+      donorEmail: undefined,
       message: campaign.sponsorMessage || `Matched ${campaign.matchRatio}x by ${campaign.sponsorName}`,
       isAnonymous: false,
       status: "completed",

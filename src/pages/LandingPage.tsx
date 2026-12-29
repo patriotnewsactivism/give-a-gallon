@@ -115,7 +115,7 @@ function HeroSection() {
               </div>
             </div>
 
-            {/* Instant payout callout */}
+            {/* PayPal payout callout */}
             <div className="rounded-2xl border border-fuel/30 bg-fuel/[0.07] p-4">
               <div className="flex items-center gap-1.5 mb-2">
                 <Zap className="size-4 text-fuel fill-fuel" />

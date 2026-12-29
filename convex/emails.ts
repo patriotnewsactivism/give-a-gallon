@@ -344,3 +344,46 @@ export const sendSubscriptionCanceled = internalAction({
     );
   },
 });
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export const sendVerificationDecision = internalAction({
+  args: {
+    to: v.string(),
+    creatorName: v.string(),
+    decision: v.string(),
+    tier: v.string(),
+    reason: v.string(),
+  },
+  handler: async (_ctx, args) => {
+    const decisionLabel =
+      args.decision === "approved"
+        ? "approved"
+        : args.decision === "revoked"
+          ? "revoked"
+          : "not approved";
+    const reason = args.reason
+      ? `<p style="color:#aaa;font-size:14px;line-height:1.5;">Note: ${escapeHtml(args.reason)}</p>`
+      : "";
+    const html = wrap(`
+      <div style="padding:28px 24px;">
+        <h1 style="color:#fff;font-size:20px;margin:0 0 12px;">Verification ${decisionLabel}</h1>
+        <p style="color:#ccc;font-size:14px;line-height:1.6;">
+          Hi ${escapeHtml(args.creatorName)}, your Give-A-Gallon verification request was ${decisionLabel}.
+        </p>
+        <p style="color:#ccc;font-size:14px;line-height:1.6;">Current badge: ${escapeHtml(args.tier)}</p>
+        ${reason}
+        <p style="color:#888;font-size:13px;line-height:1.5;">
+          Questions? Contact <a href="mailto:support@giveagallon.org" style="color:${FUEL_COLOR};">support@giveagallon.org</a>.
+        </p>
+      </div>
+    `);
+    await send(args.to, `Give-A-Gallon verification ${decisionLabel}`, html);
+  },
+});

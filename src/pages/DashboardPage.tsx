@@ -351,6 +351,7 @@ function PayoutPanel({ creator }: { creator: any }) {
   const startOnboarding = useAction(api.paypalConnect.startOnboarding);
   const getBalance = useAction(api.paypalConnect.getBalance);
   const requestPayout = useAction(api.paypalConnect.requestPayout);
+  const reconcilePayout = useAction(api.paypalConnect.reconcileMyPayout);
 
   const [loading, setLoading] = useState(false);
   const [paypalEmailInput, setPaypalEmailInput] = useState("");
@@ -359,8 +360,10 @@ function PayoutPanel({ creator }: { creator: any }) {
     feeCents: number;
     netCents: number;
     method: string;
+    pending?: boolean;
   } | null>(null);
   const [balance, setBalance] = useState<{
+    creditCents?: number;
     availableCents: number;
     pendingCents: number;
     accountStatus: string;
@@ -370,9 +373,17 @@ function PayoutPanel({ creator }: { creator: any }) {
 
   useEffect(() => {
     if (status === "active") {
-      getBalance().then(setBalance).catch(console.error);
+      getBalance()
+        .then(async next => {
+          setBalance(next);
+          if ((next.pendingCents ?? 0) > 0) {
+            await reconcilePayout();
+            setBalance(await getBalance());
+          }
+        })
+        .catch(console.error);
     }
-  }, [status, getBalance]);
+  }, [status, getBalance, reconcilePayout]);
 
   async function handleConnect() {
     if (!paypalEmailInput.trim()) {
@@ -391,7 +402,8 @@ function PayoutPanel({ creator }: { creator: any }) {
   }
 
   async function handlePayout(instant: boolean) {
-    if (!balance || balance.availableCents < 100) {
+    const creditCents = balance?.creditCents ?? balance?.availableCents ?? 0;
+    if (!balance || creditCents < 100) {
       toast.error("No available balance to pay out");
       return;
     }
@@ -399,13 +411,19 @@ function PayoutPanel({ creator }: { creator: any }) {
     setPayoutResult(null);
     try {
       const result = await requestPayout({
-        amountCents: balance.availableCents,
+        amountCents: creditCents,
         instant,
       });
       setPayoutResult(result);
-      toast.success(
-        `Payout of $${(result.netCents / 100).toFixed(2)} sent to your PayPal email. Delivery time depends on PayPal.`,
-      );
+      if (result.pending) {
+        toast.message(
+          `Payout of $${(result.netCents / 100).toFixed(2)} is pending at PayPal.`,
+        );
+      } else {
+        toast.success(
+          `Payout of $${(result.netCents / 100).toFixed(2)} sent to your PayPal balance.`,
+        );
+      }
       const updated = await getBalance();
       setBalance(updated);
     } catch (e: any) {
@@ -563,14 +581,17 @@ function PayoutPanel({ creator }: { creator: any }) {
   }
 
   // ── Active — full payout UI ──
-  const available = balance?.availableCents ?? 0;
+  const creditCents = balance?.creditCents ?? balance?.availableCents ?? 0;
+  const netCents = balance?.creditCents
+    ? (balance.availableCents ?? 0)
+    : Math.max(0, creditCents - 25);
   const pending = balance?.pendingCents ?? 0;
   const verified =
     creator.verificationStatus === "community" ||
     creator.verificationStatus === "journalist" ||
     creator.verificationStatus === "organization" ||
     creator.verificationStatus === "platform";
-  const canPayout = verified && available >= 100;
+  const canPayout = verified && creditCents >= 100 && pending === 0;
 
   return (
     <div className="rounded-xl border border-fuel/20 bg-fuel/[0.03] overflow-hidden">
@@ -591,10 +612,13 @@ function PayoutPanel({ creator }: { creator: any }) {
               className="text-2xl font-bold text-fuel"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              ${(available / 100).toFixed(2)}
+              ${(creditCents / 100).toFixed(2)}
             </div>
             <div className="text-xs text-muted-foreground mt-0.5">
-              Available
+              Credit available
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              ${(netCents / 100).toFixed(2)} after the $0.25 payout fee
             </div>
           </div>
           <div className="rounded-lg border border-border/50 bg-card/50 p-3 text-center">
@@ -628,11 +652,11 @@ function PayoutPanel({ creator }: { creator: any }) {
             <ArrowDownToLine className="size-4 mr-1.5" />
           )}
           {canPayout
-            ? `Send $${(available / 100).toFixed(2)} to PayPal`
-            : "Send to PayPal"}
+            ? `Send $${(netCents / 100).toFixed(2)} to PayPal`
+            : "Send payout to PayPal"}
         </Button>
 
-        {!canPayout && available === 0 && (
+        {!canPayout && creditCents === 0 && pending === 0 && (
           <p className="text-xs text-muted-foreground text-center mt-2">
             No available balance. A completed donation is available as soon as
             PayPal capture completes.
@@ -643,7 +667,7 @@ function PayoutPanel({ creator }: { creator: any }) {
             Payouts unlock once you're verified.
           </p>
         )}
-        {verified && !canPayout && available > 0 && (
+        {verified && pending === 0 && !canPayout && creditCents > 0 && (
           <p className="text-xs text-yellow-500 text-center mt-2">
             Minimum payout is $1.00 — you're almost there.
           </p>
@@ -653,10 +677,18 @@ function PayoutPanel({ creator }: { creator: any }) {
       {/* Post-payout confirmation */}
       {payoutResult && (
         <div className="mx-4 mb-4 rounded-lg border border-border/50 bg-card/50 p-3 text-xs text-muted-foreground">
-          <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> sent to
-          your PayPal balance after the $0.25 PayPal Payouts fee. PayPal
-          normally credits that balance within minutes. If the payout email has
-          no PayPal account, the payout stays pending until it is claimed.
+          {payoutResult.pending ? (
+            <>
+              <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> is
+              pending at PayPal. This stays pending until PayPal reports
+              success.
+            </>
+          ) : (
+            <>
+              <strong>${(payoutResult.netCents / 100).toFixed(2)}</strong> was
+              sent to your PayPal balance after the $0.25 PayPal Payouts fee.
+            </>
+          )}
           <div className="text-muted-foreground/60 mt-0.5">
             Payout ID: {payoutResult.payoutId}
           </div>

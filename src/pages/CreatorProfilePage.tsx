@@ -272,6 +272,10 @@ export function CreatorProfilePage() {
                       status={creator.verificationStatus}
                       note={creator.verificationNote}
                     />
+                    <span className="text-xs text-muted-foreground">
+                      Organized by {creator.displayName}. Funds go to the
+                      campaign organizer.
+                    </span>
                     <UrgencyBadge urgency={creator.urgency} />
                     {creator.verificationStatus === "organization" && (
                       <Button
@@ -584,7 +588,6 @@ function DonationForm({
   const platformFeeCents = Math.round(amountCents * 0.05);
   const totalAmount = amountCents / 100;
   const platformFee = platformFeeCents / 100;
-  const creatorCredit = (amountCents - platformFeeCents) / 100;
 
   const handleSubmit = async () => {
     if (effectiveGallons < 1) {
@@ -708,8 +711,8 @@ function DonationForm({
             <span>After 5% and the actual PayPal fee</span>
           </div>
           <p className="text-muted-foreground/70">
-            A $0.25 PayPal Payouts fee is deducted once when the creator is paid,
-            not from this checkout.
+            A $0.25 PayPal Payouts fee is deducted once when the creator is
+            paid, not from this checkout.
           </p>
         </div>
       )}

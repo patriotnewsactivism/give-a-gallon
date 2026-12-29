@@ -249,9 +249,8 @@ export const triggerAutoVerificationCheck = mutation({
     const adminUser = await ctx.db.get(userId);
     const adminEmail = process.env.ADMIN_EMAIL;
     const isAdmin =
-      adminUser?.role === "admin" ||
-      (!!adminEmail &&
-        adminUser?.email?.toLowerCase() === adminEmail.toLowerCase());
+      !!adminEmail &&
+      adminUser?.email?.toLowerCase() === adminEmail.toLowerCase();
     if (!adminUser || !isAdmin) {
       throw new Error(
         "Unauthorized: Only administrators may change verification tiers.",
@@ -269,18 +268,8 @@ export const triggerAutoVerificationCheck = mutation({
     }
 
     if (eligibleTier && eligibleTier !== creator.verificationStatus) {
-      const prev = creator.verificationStatus ?? "unverified";
       await ctx.db.patch(creator._id, {
         verificationStatus: eligibleTier,
-      });
-      await ctx.db.insert("verificationAudits", {
-        creatorId: creator._id,
-        previousTier: prev,
-        newTier: eligibleTier,
-        actorId: userId,
-        reason: "Automated milestone threshold reached (>100 gallons)",
-        automated: true,
-        timestamp: Date.now(),
       });
       return { elevated: true, tier: eligibleTier };
     }
