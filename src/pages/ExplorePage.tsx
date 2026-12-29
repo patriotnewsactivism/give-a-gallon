@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { Fuel, MapPin, Search, SlidersHorizontal, X, Zap } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FuelGaugeMark } from "@/components/FuelGaugeMark";
 import { NetworkBanner } from "@/components/NetworkBanner";
@@ -41,7 +41,18 @@ export function ExplorePage() {
   const creators = useQuery(api.creators.listActive, { limit: 100 });
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeVerification, setActiveVerification] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (creators !== undefined) {
+      setTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setTimedOut(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [creators]);
 
   const filtered = (creators ?? []).filter(c => {
     const q = search.toLowerCase();
@@ -52,7 +63,9 @@ export function ExplorePage() {
       c.location?.toLowerCase().includes(q) ||
       c.category?.toLowerCase().includes(q);
     const matchesCategory = !activeCategory || c.category === activeCategory;
-    return matchesSearch && matchesCategory;
+    const matchesVerification =
+      !activeVerification || (c.verificationStatus ?? "unverified") === activeVerification;
+    return matchesSearch && matchesCategory && matchesVerification;
   });
 
   return (
@@ -127,6 +140,30 @@ export function ExplorePage() {
                 </button>
               ))}
             </div>
+            <div className="flex flex-wrap gap-2 justify-center mt-3">
+              <button
+                type="button"
+                onClick={() => setActiveVerification(null)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${!activeVerification ? "bg-foreground text-background" : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"}`}
+              >
+                All Verification
+              </button>
+              {Object.entries(VERIFICATION_TIERS)
+                .filter(([key]) => key !== "unverified")
+                .map(([key, tier]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() =>
+                      setActiveVerification(activeVerification === key ? null : key)
+                    }
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${activeVerification === key ? `${tier.bg} ${tier.color} border border-current/40` : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"}`}
+                  >
+                    <span>{tier.badge}</span>
+                    {tier.label}
+                  </button>
+                ))}
+            </div>
           </div>
         )}
 
@@ -141,7 +178,7 @@ export function ExplorePage() {
         )}
 
         {/* Grid */}
-        {!creators ? (
+        {!creators && !timedOut ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
             {[1, 2, 3, 4, 5, 6].map(i => (
               <div
@@ -150,20 +187,37 @@ export function ExplorePage() {
               />
             ))}
           </div>
+        ) : !creators && timedOut ? (
+          <div className="text-center py-20">
+            <Fuel className="size-12 text-muted-foreground/30 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">
+              Campaigns are taking longer than expected
+            </h3>
+            <p className="text-sm text-muted-foreground mb-6">
+              Please refresh the page or try again in a moment.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-fuel text-fuel-foreground text-sm font-medium hover:bg-fuel/90 transition-colors"
+            >
+              Retry
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <Fuel className="size-12 text-muted-foreground/30 mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">
-              {search || activeCategory
+              {search || activeCategory || activeVerification
                 ? "No campaigns found"
                 : "No campaigns yet"}
             </h3>
             <p className="text-sm text-muted-foreground mb-6">
-              {search || activeCategory
+              {search || activeCategory || activeVerification
                 ? "Try adjusting your search or filter."
                 : "Be the first to create your page and start receiving gallons."}
             </p>
-            {!search && !activeCategory && (
+            {!search && !activeCategory && !activeVerification && (
               <Link
                 to="/signup"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-fuel text-fuel-foreground text-sm font-medium hover:bg-fuel/90 transition-colors"

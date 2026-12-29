@@ -1,5 +1,6 @@
 import { useQuery } from "convex/react";
 import { Fuel, Medal, Share2, TrendingUp, Trophy, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,16 @@ function shareLeaderboard() {
 export function LeaderboardPage() {
   const top = useQuery(api.referrals.getReferralLeaderboard);
   const totalStats = useQuery(api.creators.getPlatformStats);
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (top !== undefined) {
+      setTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setTimedOut(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [top]);
 
   const totalGallons = totalStats?.totalGallons ?? 0;
   const totalCreators = totalStats?.totalCreators ?? 0;
@@ -110,7 +121,7 @@ export function LeaderboardPage() {
         </Reveal>
 
         {/* Leaderboard list */}
-        {!top ? (
+        {!top && !timedOut ? (
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map(i => (
               <div
@@ -118,6 +129,22 @@ export function LeaderboardPage() {
                 className="h-20 rounded-xl border border-border/30 bg-card/30 animate-pulse"
               />
             ))}
+          </div>
+        ) : !top && timedOut ? (
+          <div className="text-center py-20">
+            <Medal className="size-12 text-muted-foreground/30 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">
+              Leaderboard is taking longer than expected
+            </h3>
+            <p className="text-sm text-muted-foreground mb-6">
+              Please refresh the page or grab your ambassador link to get started.
+            </p>
+            <Button
+              asChild
+              className="bg-fuel text-fuel-foreground hover:bg-fuel/90"
+            >
+              <Link to="/referrals">Get My Referral Link</Link>
+            </Button>
           </div>
         ) : top.length === 0 ? (
           <div className="text-center py-20">

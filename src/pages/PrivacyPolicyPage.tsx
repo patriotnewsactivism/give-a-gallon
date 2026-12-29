@@ -219,10 +219,10 @@ export function PrivacyPolicyPage() {
           <p>
             To exercise any of these rights, contact us at{" "}
             <a
-              href="mailto:wtpjournalism@gmail.com"
+              href="mailto:support@giveagallon.org"
               className="text-fuel hover:underline"
             >
-              wtpjournalism@gmail.com
+              support@giveagallon.org
             </a>
             .
           </p>
@@ -280,10 +280,10 @@ export function PrivacyPolicyPage() {
             <br />
             Email:{" "}
             <a
-              href="mailto:wtpjournalism@gmail.com"
+              href="mailto:support@giveagallon.org"
               className="text-fuel hover:underline"
             >
-              wtpjournalism@gmail.com
+              support@giveagallon.org
             </a>
             <br />
             Website:{" "}
