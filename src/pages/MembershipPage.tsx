@@ -67,7 +67,6 @@ const TIERS = [
     badge: "Most Popular",
     perks: [
       "Freedom Partner badge",
-      "Payouts go to the creator's PayPal balance",
       "Direct creator updates in feed",
       "Vote on platform features",
       "Monthly transparency report",
@@ -87,7 +86,6 @@ const TIERS = [
     badge: "Top Tier",
     perks: [
       "Impact Champion badge",
-      "Payouts go to the creator's PayPal balance",
       "Named in campaign updates",
       "Direct line to platform team",
       "Annual impact report with your name",

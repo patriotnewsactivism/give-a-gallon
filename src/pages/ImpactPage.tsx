@@ -1,4 +1,5 @@
 import { useQuery } from "convex/react";
+import { useEffect, useState } from "react";
 import {
   BarChart3,
   CheckCircle2,
@@ -61,14 +62,24 @@ export function ImpactPage() {
   const stats = useQuery(api.platform.getStats);
   const creators = useQuery(api.creators.listActive, { limit: 100 });
 
+  const [timedOut, setTimedOut] = useState(false);
   const isLoading = stats === undefined || creators === undefined;
+
+  useEffect(() => {
+    if (!isLoading) {
+      setTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setTimedOut(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   const totalRaised = stats ? stats.totalDonationsCents / 100 : 0;
   const gallons = stats?.totalGallons ?? 0;
   const campaigns = stats?.totalCampaigns ?? 0;
   const successful = stats?.successfulCampaigns ?? 0;
 
-  if (isLoading) {
+  if (isLoading && !timedOut) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -76,6 +87,27 @@ export function ImpactPage() {
           <p className="text-sm text-muted-foreground">
             Loading platform stats…
           </p>
+        </div>
+      </div>
+    );
+  }
+  if (isLoading && timedOut) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-xl font-bold mb-2">
+            Platform stats are temporarily unavailable
+          </h2>
+          <p className="text-sm text-muted-foreground mb-5">
+            Live stats are taking longer than expected to load. Please refresh to try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-fuel text-fuel-foreground text-sm font-medium hover:bg-fuel/90 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       </div>
     );

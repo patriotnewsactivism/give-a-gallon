@@ -200,10 +200,10 @@ export function TermsOfServicePage() {
             pending until it is claimed. If you believe a donation was made
             fraudulently using your payment method, contact us immediately at{" "}
             <a
-              href="mailto:wtpjournalism@gmail.com"
+              href="mailto:support@giveagallon.org"
               className="text-fuel hover:underline"
             >
-              wtpjournalism@gmail.com
+              support@giveagallon.org
             </a>
             .
           </p>
@@ -349,10 +349,10 @@ export function TermsOfServicePage() {
             </strong>{" "}
             Before filing any formal claim, you agree to contact us at{" "}
             <a
-              href="mailto:wtpjournalism@gmail.com"
+              href="mailto:support@giveagallon.org"
               className="text-fuel hover:underline"
             >
-              wtpjournalism@gmail.com
+              support@giveagallon.org
             </a>{" "}
             and attempt to resolve the dispute informally for at least 30 days.
           </p>
@@ -381,10 +381,10 @@ export function TermsOfServicePage() {
             <br />
             Email:{" "}
             <a
-              href="mailto:wtpjournalism@gmail.com"
+              href="mailto:support@giveagallon.org"
               className="text-fuel hover:underline"
             >
-              wtpjournalism@gmail.com
+              support@giveagallon.org
             </a>
             <br />
             Website:{" "}
