@@ -20,7 +20,7 @@ We submitted a payout of **{{payoutAmountUSD}}** to the PayPal email you added t
 
 Payout ID: {{payoutId}}
 
-[CONFIRM: When are payouts sent, and how long do they take to arrive in PayPal?]
+[CONFIRM: payout timing per #55]
 
 You can check [Your Tank](https://www.giveagallon.org/dashboard) for your balance. If you don't see the payout in PayPal, visit [Support](https://www.giveagallon.org/support) and include the payout ID above.
 

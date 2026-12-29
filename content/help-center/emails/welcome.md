@@ -22,7 +22,8 @@ Supporters give in gallons. One gallon is $4.25 and helps activists, journalists
 
 1. [Create your page](https://www.giveagallon.org/settings).
 2. [Add your PayPal email](https://www.giveagallon.org/dashboard) so you can receive payouts.
-3. Share your link before you go.
+3. Submit the verification request form: [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days. Payouts stay locked until you're verified.
+4. Share your link before you go.
 
 **Looking to support someone?**
 

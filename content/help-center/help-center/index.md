@@ -41,6 +41,3 @@ For privacy requests, such as deleting your account or data, email [support@give
 To report a campaign, email support@giveagallon.org or use the support form with the subject **Report a campaign** and include the campaign link.
 
 Don't send passwords or full card or bank numbers in a support message.
-
-<!-- Reviewer note -->
-**Note to reviewer:** These drafts are based on the default branch (main, commit b65a1ff) and the live public site. Several backend functions used by the site are missing from main, although the live site still responds to at least one of them. [CONFIRM: Which backend is running in production, and will the current main branch be restored so it matches the live site?]

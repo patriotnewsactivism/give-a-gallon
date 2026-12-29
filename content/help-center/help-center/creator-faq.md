@@ -35,10 +35,12 @@ The donation form doesn't include a separate tip.
 
 ## How and when do I get paid?
 
+Your payouts stay locked until you're verified. Submit the verification request form at [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days. You can still publish and share your campaign while you wait.
+
 Payouts go to the PayPal email you add under **Connect PayPal to Get Paid** on [Your Tank](https://www.giveagallon.org/dashboard). See [Set up PayPal payouts](../guides/set-up-paypal-payouts.md).
 
 Once the money is in your PayPal balance, a standard transfer from PayPal to your bank is free. If you choose a PayPal instant transfer to your bank or debit card, PayPal charges 1.75% for personal accounts (minimum $0.25, maximum $25) or 1.5% for business accounts (minimum $0.50). Give-A-Gallon doesn't charge this fee.
-[CONFIRM: When are payouts sent, and how long do they take to arrive in PayPal?] [CONFIRM: Is there a verification period or hold before a new creator's first payout, and how long does it last?]
+[CONFIRM: payout timing per #55]
 
 ## Can I edit my campaign or change my goal?
 
@@ -54,9 +56,13 @@ If you change **Your URL**, your campaign link changes. [CONFIRM: What happens t
 
 There's no close or pause button in the Profile settings. You can ask for help through [Support](https://www.giveagallon.org/support). [CONFIRM: How does a creator close or pause a campaign, and what happens to any remaining balance?] Misleading or fraudulent campaigns can be removed under the Terms of Service.
 
+## What if my campaign is removed?
+
+If we remove your campaign, you'll receive a written reason. You can appeal within 7 days. To appeal, email support@giveagallon.org with your campaign link and an explanation.
+
 ## How do I get verified?
 
-Request a verification badge through the verification request form. See [Get verified](../guides/get-verified.md).
+Request verification through the verification request form: [LINK: verification form, #43]. An admin reviews the request, typically within 3 business days. Your payouts stay locked until you're verified. See [Get verified](../guides/get-verified.md).
 
 ## How do I show supporters what their money did?
 

@@ -8,7 +8,8 @@
 2. Under **Choose gallons**, pick 1, 3, 5, 10, or 20 gallons, or select **Custom**. A single donation can be from 1 to 1,000 gallons. One gallon is **$4.25**.
 3. Enter your name, or check **Donate anonymously**.
 4. Add a message if you want. The message field is optional.
-5. Check the amount and select **Give … Gallons**. You'll go to PayPal to complete the payment.
+5. Check the amount and select **Give … Gallons**.
+6. Enter your email address at checkout so we can send your receipt, then complete the payment through PayPal.
 
 You don't need a Give-A-Gallon account to make a one-time donation.
 
@@ -39,11 +40,11 @@ Our [Privacy Policy](https://www.giveagallon.org/privacy) says we don't provide 
 
 ## Will I get a receipt?
 
-After checkout, you return to a confirmation page that shows the amount processed. [CONFIRM: How will donors' email addresses be collected so we can send receipts, and are any receipt emails currently being sent?] If you need a record, check your PayPal activity or contact [Support](https://www.giveagallon.org/support) with your PayPal transaction details.
+Yes. Enter your email address at checkout. We'll send your donation receipt to that email. You'll also return to a confirmation page after checkout.
 
 ## Where can I see my past donations?
 
-If you sign in, [My Impact](https://www.giveagallon.org/my-impact) is designed to show donations linked to the email on your account. [CONFIRM: How will donors' email addresses be collected so we can send receipts, and are any receipt emails currently being sent?]
+Check your receipt email or your PayPal activity. If you have a Give-A-Gallon account with the same email you entered at checkout, [My Impact](https://www.giveagallon.org/my-impact) shows donations linked to that email.
 
 ## What will show on my bank statement?
 
@@ -59,9 +60,9 @@ Please don't pay a second time yet. Check your PayPal activity, then contact [Su
 
 ## Can I get a refund?
 
-According to our [Terms of Service](https://www.giveagallon.org/terms), donations are generally non-refundable. Funds may be paid out to creators quickly, so a refund can't be guaranteed once a donation is processed. [CONFIRM: Are there any exceptions to the general no-refund policy, such as duplicate or mistaken donations, and how is a refund issued if one is granted?]
+Donations aren't refunded, except in cases of fraud, duplicate charges, or a campaign removed before payout. [PENDING MATTHEW'S REVIEW]
 
-If you think someone used your payment method without permission, contact us immediately at support@giveagallon.org.
+If you think your donation qualifies for a refund, email support@giveagallon.org and include the campaign link, the date and amount, and your PayPal transaction ID. If someone used your payment method without permission, contact us immediately.
 
 ## Is my donation tax-deductible?
 

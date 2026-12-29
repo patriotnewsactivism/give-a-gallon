@@ -16,7 +16,9 @@ Thanks for reaching out. We'll look into the payout for [campaign link].
 
 Payouts go to the PayPal email added in [Your Tank](https://www.giveagallon.org/dashboard). Please check that you've added an email there, and check the PayPal account tied to that address.
 
-[CONFIRM: When are payouts sent, and how long do they take to arrive in PayPal?]
+Payouts stay locked until you're verified. If you haven't requested verification yet, submit the verification request form at [LINK: verification form, #43]. An admin reviews requests, typically within 3 business days.
+
+[CONFIRM: payout timing per #55]
 
 If you have a payout ID from your dashboard, reply with it and we'll include it in our check.
 
@@ -28,11 +30,9 @@ If you have a payout ID from your dashboard, reply with it and we'll include it 
 
 Hi [Name],
 
-Sorry this happened. Under our [Terms of Service](https://www.giveagallon.org/terms), donations are generally non-refundable. Funds may be paid out to creators quickly, so we can't guarantee a refund after a donation is processed.
+Sorry this happened. Donations aren't refunded, except in cases of fraud, duplicate charges, or a campaign removed before payout. [PENDING MATTHEW'S REVIEW]
 
-[CONFIRM: Are there any exceptions to the general no-refund policy, such as duplicate or mistaken donations, and how is a refund issued if one is granted?]
-
-If you believe someone used your payment method without permission, please tell us right away. Send the campaign link, the date and amount, and your PayPal transaction ID so we can look into it.
+If your donation involved fraud, a duplicate charge, or a campaign that was removed before payout, please send us the campaign link, the date and amount, and your PayPal transaction ID so we can look into it.
 
 — The Give-A-Gallon Support Team
 
@@ -44,9 +44,7 @@ Hi [Name],
 
 Thanks for letting us know. Campaigns on Give-A-Gallon go live immediately when you first save your page. If you haven't saved your page yet, open [Profile](https://www.giveagallon.org/settings), fill in your details, and select **Create My Page**. Then use **View Page** in [Your Tank](https://www.giveagallon.org/dashboard).
 
-We'll check the status of [campaign link or campaign name]. Anyone can report a campaign, and our [Terms of Service](https://www.giveagallon.org/terms) allow us to remove a campaign or suspend an account if it breaks the terms, contains fraudulent or misleading information, promotes illegal activity, or is the subject of a valid legal complaint. If your campaign was removed or deactivated, the reason we have on file is: [insert verified reason, or delete this sentence].
-
-[CONFIRM: Can a creator appeal a deactivated or removed campaign, and how?]
+We'll check the status of [campaign link or campaign name]. Anyone can report a campaign, and our [Terms of Service](https://www.giveagallon.org/terms) allow us to remove a campaign or suspend an account if it breaks the terms, contains fraudulent or misleading information, promotes illegal activity, or is the subject of a valid legal complaint. If your campaign was removed, you received a written reason, and you can appeal within 7 days. To appeal, email support@giveagallon.org with your campaign link and an explanation. Written reason: [insert reason, or delete this sentence].
 
 — The Give-A-Gallon Support Team
 
@@ -58,7 +56,7 @@ Hi [Name],
 
 We have the request you submitted through the verification request form for [campaign link]. It's still waiting for review.
 
-Review time: [CONFIRM: How long does review of the verification request form take?]
+An admin reviews verification requests, typically within 3 business days. Payouts stay locked until you're verified.
 
 Your campaign is already live, so you can keep sharing it while you wait.
 
@@ -90,7 +88,7 @@ Hi [Name],
 
 Sorry for the trouble. Please check your spam or junk folder first.
 
-Our donation form doesn't currently ask for an email address, so we may not have an address to send a Give-A-Gallon receipt to. [CONFIRM: How will donors' email addresses be collected so we can send receipts, and are any receipt emails currently being sent?]
+We send donation receipts to the email address you entered at checkout. Please check that inbox as well.
 
 You can check your PayPal activity for the payment. If you still need help, reply with the campaign link, the date and amount of the donation, and your PayPal transaction ID. We'll look it up.
 

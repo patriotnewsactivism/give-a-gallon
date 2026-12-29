@@ -25,10 +25,10 @@ The backend has five levels:
 ## How to request a badge
 
 1. Create your campaign page if you haven't already. Your campaign can go live before you're verified.
-2. Open the verification request form: [CONFIRM: Where is the verification request form, and what is its exact link?]
+2. Open the verification request form: [LINK: verification form, #43]
 3. Fill out and submit the verification request form. Have your campaign link ready, along with links to your published work, organization website, or social profiles. [CONFIRM: What proof is needed for each verification tier?]
-4. Wait for the Give-A-Gallon team to review your request. Review time: [CONFIRM: How long does review of the verification request form take?]
-5. Check your public campaign page for your verification badge.
+4. An admin reviews your request. Requests are typically reviewed within 3 business days.
+5. If an admin approves your request, your payouts unlock. Check your public campaign page for your verification badge.
 
 If you have trouble with the verification request form, contact support@giveagallon.org.
 
@@ -38,6 +38,4 @@ The backend contains a check that can move an unverified creator to Community on
 
 ## Before you're verified
 
-The settings form lets you create a campaign page without requesting a verification badge.
-
-The [Terms of Service](https://www.giveagallon.org/terms) also say campaign creators must complete PayPal identity verification to receive payouts. Saving a PayPal email on Your Tank does not itself check your identity. [CONFIRM: Must a creator complete PayPal identity verification before receiving payouts, as the Terms say?]
+You can create, publish, and share your campaign page without being verified. Your payouts stay locked until you're verified. Adding a PayPal email address doesn't verify you.
