@@ -74,6 +74,22 @@ export function payoutSendCents(availableCents: number): number {
   return send > 0 ? send : 0;
 }
 
+/**
+ * Verified tiers from the creator verification workflow:
+ * verificationStatus is community, journalist, organization, or platform.
+ * unverified, missing, and any other value stay locked.
+ */
+export function isPayoutVerified(
+  verificationStatus: string | undefined | null,
+): boolean {
+  return (
+    verificationStatus === "community" ||
+    verificationStatus === "journalist" ||
+    verificationStatus === "organization" ||
+    verificationStatus === "platform"
+  );
+}
+
 export function isPayPalEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }

@@ -28,7 +28,8 @@ export default defineSchema({
       v.literal("community"),
       v.literal("journalist"),
       v.literal("organization"),
-      v.literal("platform_verified")
+      v.literal("platform"),
+      v.literal("platform_verified"),
     ),
     balanceCents: v.number(),
     disbursedCents: v.number(),
@@ -52,7 +53,11 @@ export default defineSchema({
     amountCents: v.number(),
     netCents: v.number(),
     feeCents: v.number(),
-    status: v.union(v.literal("pending"), v.literal("completed"), v.literal("failed")),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("completed"),
+      v.literal("failed"),
+    ),
     stripeSessionId: v.optional(v.string()),
     stripePaymentIntentId: v.optional(v.string()),
     paypalFeeCents: v.optional(v.number()),
@@ -73,7 +78,7 @@ export default defineSchema({
       v.literal("pending"),
       v.literal("processing"),
       v.literal("success"),
-      v.literal("failed")
+      v.literal("failed"),
     ),
     payoutBatchId: v.optional(v.string()),
     payoutItemId: v.optional(v.string()),

@@ -3,7 +3,12 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
-import { availableCreditCents, donationCredit, MIN_PAYOUT_CENTS } from "./payoutMath";
+import {
+  availableCreditCents,
+  donationCredit,
+  isPayoutVerified,
+  MIN_PAYOUT_CENTS,
+} from "./payoutMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -128,15 +133,16 @@ export const getEligibleCreatorsForPayout = internalQuery({
     const creators = await ctx.db.query("creators").collect();
 
     return creators
-      .filter((c) => {
+      .filter(c => {
         if (!c.paypalEmail || !c.isActive) return false;
+        if (!isPayoutVerified(c.verificationStatus)) return false;
         const owed = availableCreditCents(
           c.creatorCreditCents ?? 0,
           c.payoutsCents ?? 0,
         );
         return owed >= MIN_PAYOUT_CENTS;
       })
-      .map((c) => ({
+      .map(c => ({
         _id: c._id,
         paypalEmail: c.paypalEmail!,
         totalAmountCents: c.totalAmountCents,

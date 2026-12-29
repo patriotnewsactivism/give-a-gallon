@@ -3,9 +3,13 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
-import { availableCreditCents, isPayPalEmail, MIN_PAYOUT_CENTS, payoutSendCents } from "./payoutMath";
-
-const PAYOUT_HOLD_MS = 24 * 60 * 60 * 1000;
+import {
+  availableCreditCents,
+  isPayoutVerified,
+  isPayPalEmail,
+  MIN_PAYOUT_CENTS,
+  payoutSendCents,
+} from "./payoutMath";
 
 export const getMyCreator = internalQuery({
   args: {},
@@ -45,8 +49,8 @@ export const reservePayout = internalMutation({
     if (!creator.paypalEmail) {
       throw new Error("No PayPal email on file");
     }
-    if (Date.now() - creator.createdAt < PAYOUT_HOLD_MS) {
-      throw new Error("Payouts unlock 24 hours after the campaign is created");
+    if (!isPayoutVerified(creator.verificationStatus)) {
+      throw new Error("Payouts stay locked until the creator is verified");
     }
     const available = availableCreditCents(
       creator.creatorCreditCents ?? 0,
@@ -57,7 +61,9 @@ export const reservePayout = internalMutation({
     }
     const sendCents = payoutSendCents(available);
     if (sendCents <= 0) {
-      throw new Error("Payout would not be positive after the PayPal payout fee.");
+      throw new Error(
+        "Payout would not be positive after the PayPal payout fee.",
+      );
     }
     // Settle the full available credit. PayPal receives that credit minus the
     // $0.25 payout fee, so the fee cannot make the transfer negative.

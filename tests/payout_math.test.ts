@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   donationCredit,
+  isPayoutVerified,
   payoutSendCents,
   platformFeeCents,
 } from "../convex/payoutMath";
@@ -46,6 +47,15 @@ describe("option C fee math", () => {
       reason: "PayPal checkout fee is missing",
     });
     expect(donationCredit(425, "")).toMatchObject({ status: "needs_review" });
+  });
+
+  it("locks payouts unless verificationStatus is a verified tier", () => {
+    expect(isPayoutVerified("unverified")).toBe(false);
+    expect(isPayoutVerified(undefined)).toBe(false);
+    expect(isPayoutVerified("community")).toBe(true);
+    expect(isPayoutVerified("journalist")).toBe(true);
+    expect(isPayoutVerified("organization")).toBe(true);
+    expect(isPayoutVerified("platform")).toBe(true);
   });
 
   it("does not send a payout that the fee would make negative", () => {
