@@ -3,6 +3,7 @@ import {
   availablePayoutCents,
   creatorNetCents,
   isPayPalEmail,
+  MIN_PAYOUT_CENTS,
   payoutBatchOutcome,
   platformFeeCents,
 } from "../convex/payoutMath";
@@ -19,6 +20,10 @@ describe("payout math", () => {
   it("rejects malformed payout emails", () => {
     expect(isPayPalEmail("creator@example.com")).toBe(true);
     expect(isPayPalEmail("not-an-email")).toBe(false);
+  });
+
+  it("uses one $1.00 minimum for manual and scheduled payouts", () => {
+    expect(MIN_PAYOUT_CENTS).toBe(100);
   });
 
   it("treats only SUCCESS as a paid payout", () => {

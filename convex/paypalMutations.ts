@@ -5,7 +5,7 @@ import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 
 import { PLATFORM_FEE_PCT } from "./constants";
-import { availablePayoutCents } from "./payoutMath";
+import { availablePayoutCents, MIN_PAYOUT_CENTS } from "./payoutMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -172,7 +172,6 @@ export const getEligibleCreatorsForPayout = internalQuery({
       payoutsCents: number;
     }>
   > => {
-    const MIN_PAYOUT_CENTS = 500;
     const creators = await ctx.db.query("creators").collect();
 
     return creators
