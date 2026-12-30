@@ -11,6 +11,7 @@ import {
   CreatorProfilePage,
   DashboardPage,
   ExplorePage,
+  FeesPage,
   FirmOnboardingPage,
   ImpactPage,
   LandingPage,
@@ -19,6 +20,7 @@ import {
   MembershipPage,
   MyImpactPage,
   PrivacyPolicyPage,
+  RefundPolicyPage,
   SettingsPage,
   SignupPage,
   SupportPage,
@@ -54,6 +56,9 @@ function App() {
             <Route path="/terms" element={<TermsOfServicePage />} />
             <Route path="/tos" element={<TermsOfServicePage />} />
             <Route path="/support" element={<SupportPage />} />
+            <Route path="/fees" element={<FeesPage />} />
+            <Route path="/refund" element={<RefundPolicyPage />} />
+            <Route path="/refund-policy" element={<RefundPolicyPage />} />
             {/* Common URL aliases — redirect before the /:slug catch-all */}
             <Route
               path="/browse"

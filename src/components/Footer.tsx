@@ -98,6 +98,14 @@ export function Footer() {
                     Membership
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    to="/fees"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    Fees
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -145,20 +153,33 @@ export function Footer() {
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <span className="text-xs">5% platform fee</span>
-                </li>
-                <li>
-                  <span className="text-xs">Actual PayPal checkout fee deducted</span>
-                </li>
-                <li>
-                  <span className="text-xs">$0.25 payout fee per payout</span>
+                  <span>
+                    Give-A-Gallon keeps 5%; payment processing fees are deducted
+                    separately.
+                  </span>
                 </li>
                 <li>
                   <Link
-                    to="/impact"
-                    className="hover:text-foreground transition-colors text-xs"
+                    to="/fees"
+                    className="hover:text-foreground transition-colors"
                   >
-                    Full transparency →
+                    Full fee details →
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/refund"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    Refund policy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/support"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    Contact
                   </Link>
                 </li>
               </ul>
@@ -205,6 +226,20 @@ export function Footer() {
                 className="hover:text-foreground transition-colors"
               >
                 Terms of Service
+              </Link>
+              <span>·</span>
+              <Link
+                to="/fees"
+                className="hover:text-foreground transition-colors"
+              >
+                Fees
+              </Link>
+              <span>·</span>
+              <Link
+                to="/refund"
+                className="hover:text-foreground transition-colors"
+              >
+                Refunds
               </Link>
               <span>·</span>
               <Link

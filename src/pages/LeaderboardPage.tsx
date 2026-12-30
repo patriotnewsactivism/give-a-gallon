@@ -137,7 +137,8 @@ export function LeaderboardPage() {
               Leaderboard is taking longer than expected
             </h3>
             <p className="text-sm text-muted-foreground mb-6">
-              Please refresh the page or grab your ambassador link to get started.
+              Please refresh the page or grab your ambassador link to get
+              started.
             </p>
             <Button
               asChild
@@ -146,7 +147,7 @@ export function LeaderboardPage() {
               <Link to="/referrals">Get My Referral Link</Link>
             </Button>
           </div>
-        ) : top.length === 0 ? (
+        ) : (top ?? []).length === 0 ? (
           <div className="text-center py-20">
             <Medal className="size-12 text-muted-foreground/30 mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">No ambassadors yet</h3>
@@ -162,10 +163,10 @@ export function LeaderboardPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {top.map((entry, i) => {
+            {(top ?? []).map((entry, i) => {
               const rank = i + 1;
               const medal = MEDAL[rank];
-              const maxGallons = top[0]?.referralGallons ?? 1;
+              const maxGallons = top?.[0]?.referralGallons ?? 1;
               const barPct = Math.round(
                 (entry.referralGallons / maxGallons) * 100,
               );

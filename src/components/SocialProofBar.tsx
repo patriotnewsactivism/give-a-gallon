@@ -11,6 +11,7 @@ import { useQuery } from "convex/react";
 import { Fuel, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { HOMEPAGE_ACTIVITY } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
 
 interface ToastDonation {
@@ -24,7 +25,10 @@ interface ToastDonation {
 const DISMISS_MS = 6000;
 
 export function SocialProofBar() {
-  const donations = useQuery(api.donations.getRecent, { limit: 5 });
+  const donations = useQuery(
+    api.donations.getRecent,
+    HOMEPAGE_ACTIVITY.showLiveFeed ? { limit: 5 } : "skip",
+  );
 
   // The ID of the latest donation we've already shown (or null on first load)
   const seenLatestId = useRef<string | null>(null);

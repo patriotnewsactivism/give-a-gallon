@@ -16,8 +16,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { FuelGauge } from "@/components/FuelGauge";
-import { Reveal } from "@/components/Reveal";
 import { ReportCampaignButton } from "@/components/ReportCampaignButton";
+import { Reveal } from "@/components/Reveal";
 import { ShareSheet } from "@/components/ShareSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,6 +159,12 @@ export function CreatorProfilePage() {
     api.milestones.listForCreator,
     creator ? { creatorId: creator._id } : "skip",
   );
+
+  useEffect(() => {
+    if (creator && window.location.hash === "#give") {
+      document.getElementById("give")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [creator]);
 
   // Update meta tags for shareability
   useEffect(() => {
@@ -588,7 +594,7 @@ export function CreatorProfilePage() {
           </div>
 
           {/* ── Right column: Donation form ── */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2" id="give">
             <div className="sticky top-20">
               <DonationForm
                 creatorId={creator._id}
@@ -625,8 +631,14 @@ function DonationForm({
   const effectiveGallons = isCustom ? Number(customGallons) || 0 : gallons;
   const amountCents = Math.round(effectiveGallons * 425);
   const platformFeeCents = Math.round(amountCents * 0.05);
+  const estimatedCheckoutFeeCents = Math.round(amountCents * 0.0349 + 49);
+  const estimatedCreditCents = Math.max(
+    0,
+    amountCents - platformFeeCents - estimatedCheckoutFeeCents,
+  );
   const totalAmount = amountCents / 100;
   const platformFee = platformFeeCents / 100;
+  const estimatedCredit = estimatedCreditCents / 100;
 
   const handleSubmit = async () => {
     if (effectiveGallons < 1) {
@@ -637,7 +649,10 @@ function DonationForm({
       toast.error("Please enter your name or donate anonymously");
       return;
     }
-    if (donorEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.trim())) {
+    if (
+      donorEmail.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.trim())
+    ) {
       toast.error("Enter a valid receipt email or leave it blank");
       return;
     }
@@ -770,12 +785,16 @@ function DonationForm({
             <span>Actual fee at capture</span>
           </div>
           <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1 text-green-400">
-            <span>Creator credited</span>
-            <span>After 5% and the actual PayPal fee</span>
+            <span>Estimated creator credit</span>
+            <span>about ${estimatedCredit.toFixed(2)}</span>
           </div>
-          <p className="text-muted-foreground/70">
-            A $0.25 PayPal Payouts fee is deducted once when the creator is
-            paid, not from this checkout.
+          <p className="text-muted-foreground">
+            Estimate uses the 5% platform fee and the published checkout rate.
+            The actual processing fee is applied at capture. A $0.25 payout fee
+            is deducted once when the creator is paid.{" "}
+            <a href="/fees" className="underline underline-offset-2">
+              Fee details
+            </a>
           </p>
         </div>
       )}

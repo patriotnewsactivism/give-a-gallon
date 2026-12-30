@@ -11,6 +11,8 @@ const STATIC_PATHS = [
   "/signup",
   "/login",
   "/support",
+  "/fees",
+  "/refund",
   "/privacy-policy",
   "/tos",
 ];
