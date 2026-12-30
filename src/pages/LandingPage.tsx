@@ -181,7 +181,7 @@ function FeaturedCampaignsSection() {
   const loaded = featured !== undefined && active !== undefined;
 
   return (
-    <section className="section-warm py-10 sm:py-12">
+    <section className="section-shade py-10 sm:py-12">
       <div className="container">
         <Reveal className="mb-8 max-w-2xl">
           <h2
@@ -190,7 +190,7 @@ function FeaturedCampaignsSection() {
           >
             Campaigns
           </h2>
-          <p className="mt-3 text-lg leading-relaxed">
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
             Give a gallon to a real campaign. Each card shows the goal,
             progress, and verification status.
           </p>
@@ -199,10 +199,7 @@ function FeaturedCampaignsSection() {
         {!loaded ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map(i => (
-              <div
-                key={i}
-                className="h-72 animate-pulse rounded-2xl bg-black/5"
-              />
+              <div key={i} className="h-72 animate-pulse rounded-2xl bg-card" />
             ))}
           </div>
         ) : campaigns.length > 0 ? (
@@ -213,17 +210,13 @@ function FeaturedCampaignsSection() {
               ))}
             </div>
             <div className="mt-8">
-              <Button
-                variant="outline"
-                className="border-black/20 bg-white text-[color:var(--warm-fg)] hover:bg-white/80"
-                asChild
-              >
+              <Button variant="outline" asChild>
                 <Link to="/explore">Browse all campaigns</Link>
               </Button>
             </div>
           </>
         ) : (
-          <div className="rounded-2xl border border-dashed border-black/15 bg-white/70 p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-border/60 bg-card p-8 text-center">
             <p className="text-lg">No campaigns are live yet.</p>
             <Button className="mt-4 bg-fuel text-fuel-foreground" asChild>
               <Link to="/signup">Start a Campaign</Link>
@@ -316,7 +309,7 @@ function TrustSection() {
   ] as const;
 
   return (
-    <section className="section-warm py-10 sm:py-12">
+    <section className="section-shade py-10 sm:py-12">
       <div className="container">
         <Reveal className="mb-8 max-w-2xl">
           <div className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-fuel">
@@ -329,7 +322,7 @@ function TrustSection() {
           >
             Know who you are fueling
           </h2>
-          <p className="mt-3 text-lg leading-relaxed">
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
             Campaigns go live when the creator publishes them. Verification is
             optional, and payouts stay locked until a campaign has a verified
             badge. A badge is not a guarantee of how funds will be used.
@@ -341,20 +334,20 @@ function TrustSection() {
             return (
               <div
                 key={item.key}
-                className="rounded-2xl border border-black/10 bg-white/80 p-5"
+                className="rounded-2xl border border-border/60 bg-card p-5"
               >
                 <div className="mb-2 flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="size-4 text-fuel" />
                   {tier.label}
                 </div>
-                <p className="text-base leading-relaxed text-[color:var(--warm-muted)]">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   {item.desc}
                 </p>
               </div>
             );
           })}
         </div>
-        <p className="mt-6 text-base">
+        <p className="mt-6 text-base text-muted-foreground">
           Questions about a gift? Read the{" "}
           <Link to="/refund" className="font-medium text-fuel underline">
             refund policy
@@ -406,7 +399,7 @@ function CategoryBrowseSection() {
 
 function FounderStorySection() {
   return (
-    <section className="section-warm py-10 sm:py-12">
+    <section className="section-shade py-10 sm:py-12">
       <div className="container max-w-3xl">
         <Reveal>
           <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-fuel">
@@ -418,7 +411,7 @@ function FounderStorySection() {
             it matters — costs money that most people don't have.”
           </blockquote>
           <p className="mt-5 text-base font-semibold">Matthew Reardon</p>
-          <p className="text-sm text-[color:var(--warm-muted)]">
+          <p className="text-sm text-muted-foreground">
             Founder of We The People News
           </p>
         </Reveal>
@@ -431,10 +424,10 @@ export function LandingPage() {
   return (
     <div className="flex flex-col">
       <HeroSection />
+      <GoFundMeCallout />
       <FeaturedCampaignsSection />
       <HowItWorksSection />
       <TrustSection />
-      <GoFundMeCallout />
       <CategoryBrowseSection />
       <FounderStorySection />
       <NetworkBanner />
