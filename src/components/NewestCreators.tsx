@@ -5,7 +5,7 @@
  */
 import { useQuery } from "convex/react";
 import { formatDistanceToNow } from "date-fns";
-import { Fuel, Sparkles, UserPlus } from "lucide-react";
+import { Fuel, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/Reveal";
 import { CATEGORIES } from "@/lib/constants";
@@ -38,14 +38,11 @@ export function NewestCreators() {
         <Reveal>
           <div className="flex items-center justify-between mb-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-xs font-semibold mb-2">
-                <UserPlus className="size-3" /> JUST JOINED
-              </div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
                 Newest Campaigns
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                These activists just launched — be their first supporter.
+                Recently published campaigns. Check the date before you give.
               </p>
             </div>
             <Link
@@ -58,7 +55,7 @@ export function NewestCreators() {
         </Reveal>
 
         {/* Horizontal scroll on mobile, grid on desktop */}
-        <div className="flex gap-4 overflow-x-auto pb-3 sm:pb-0 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:overflow-visible snap-x snap-mandatory">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {creators.map((creator, i) => {
             const catLabel = categoryLabel(creator.category);
             const joined = creator.createdAt
@@ -69,7 +66,7 @@ export function NewestCreators() {
               <Reveal key={creator._id} delayMs={i * 40}>
                 <Link
                   to={`/${creator.slug}`}
-                  className="group flex-shrink-0 w-56 sm:w-auto snap-start block rounded-2xl border border-border/40 bg-card/60 hover:border-fuel/40 hover:bg-fuel/[0.04] transition-all overflow-hidden shadow-sm shadow-black/20 hover:shadow-md hover:shadow-fuel/10"
+                  className="group block w-full rounded-2xl border border-border/40 bg-card/60 hover:border-fuel/40 hover:bg-fuel/[0.04] transition-all overflow-hidden shadow-sm shadow-black/20 hover:shadow-md hover:shadow-fuel/10"
                 >
                   {/* Mini cover strip */}
                   {creator.coverUrl ? (

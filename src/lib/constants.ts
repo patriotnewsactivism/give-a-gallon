@@ -1,6 +1,24 @@
 export const APP_NAME = "Give a Gallon";
+export const SITE_URL = "https://www.giveagallon.org";
 export const GALLON_PRICE = 4.25; // USD per gallon
 export const PLATFORM_FEE_PCT = 0.05; // 5% platform fee
+
+/** Plain homepage fee sentence. Full math lives on /fees. */
+export const FEE_SUMMARY =
+  "Give-A-Gallon keeps 5%; payment processing fees are deducted separately.";
+
+/**
+ * Homepage social proof. Counters and the live feed stay hidden until the
+ * owner turns them back on and the totals clear the thresholds below.
+ * Flip a flag to true to restore that block without rewriting the homepage.
+ */
+export const HOMEPAGE_ACTIVITY = {
+  showCounters: false,
+  showLiveFeed: false,
+  minGallons: 25,
+  minSupporters: 10,
+  maxFeedAgeMs: 14 * 24 * 60 * 60 * 1000,
+} as const;
 
 export const FEE_SPLIT_COPY =
   "Creator credit = donation - 5% platform fee (rounded to the nearest cent) - the actual PayPal checkout fee for that payment. The $0.25 PayPal Payouts fee is deducted once per payout, not once per donation. Example using PayPal's published PayPal Checkout rate of 3.49% + $0.49 (actual fees vary): a $4.25 gallon has a $0.21 platform fee and about a $0.64 checkout fee, so the creator is credited about $3.40. If that single gallon is paid out alone, the $0.25 payout fee leaves about $3.15. Larger gifts and batched payouts keep a larger share, because the $0.49 checkout fee and the $0.25 payout fee are fixed.";

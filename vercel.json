@@ -13,7 +13,7 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/((?!api(?:/|$)|assets(?:/|$)|embed(?:/|$)|explore$|impact$|membership$|login$|signup$|donation-success$|donation-cancel$|leaderboard$|privacy$|privacy-policy$|terms$|tos$|support$|browse$|campaigns$|start$|dashboard$|settings$|my-impact$|referrals$|admin$|sitemap\\.xml$|robots\\.txt$)[^/.]+)",
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|embed(?:/|$)|explore$|impact$|membership$|login$|signup$|donation-success$|donation-cancel$|leaderboard$|privacy$|privacy-policy$|terms$|tos$|support$|fees$|refund$|refund-policy$|browse$|campaigns$|start$|dashboard$|settings$|my-impact$|referrals$|admin$|sitemap\\.xml$|robots\\.txt$)[^/.]+)",
       "destination": "/api/campaign?slug=$1"
     },
     {

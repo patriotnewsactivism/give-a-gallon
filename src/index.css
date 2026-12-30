@@ -99,7 +99,10 @@
   --secondary: oklch(0.12 0.02 255);
   --secondary-foreground: oklch(0.85 0.01 80);
   --muted: oklch(0.12 0.02 255);
-  --muted-foreground: oklch(0.65 0.015 80);
+  --muted-foreground: oklch(0.82 0.015 80);
+  --warm-bg: oklch(0.97 0.015 80);
+  --warm-fg: oklch(0.24 0.02 50);
+  --warm-muted: oklch(0.40 0.02 50);
 
   /* Accent = orange-tinted navy hover */
   --accent: oklch(0.12 0.03 40);
@@ -124,6 +127,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 1.0625rem;
+    line-height: 1.65;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -165,6 +170,11 @@
       padding-right: 2rem;
       max-width: 1280px;
     }
+  }
+
+  .section-warm {
+    background: var(--warm-bg);
+    color: var(--warm-fg);
   }
 
   /* Fuel gauge animation */
@@ -266,4 +276,33 @@
 }
 .animate-hero-pulse {
   animation: hero-pulse 6s ease-in-out infinite;
+}
+
+/* Unlayered so these beat Tailwind utilities on warm sections. */
+.section-warm {
+  background: var(--warm-bg);
+  color: var(--warm-fg);
+}
+.section-warm .text-muted-foreground {
+  color: var(--warm-muted);
+}
+.section-warm .bg-card {
+  background: oklch(0.995 0.008 80);
+  color: var(--warm-fg);
+}
+.section-warm .text-foreground,
+.section-warm h3 {
+  color: var(--warm-fg);
+}
+.section-warm .border-border\/60,
+.section-warm .border-border\/50,
+.section-warm .border-input {
+  border-color: oklch(0.82 0.02 70);
+}
+.section-warm .bg-muted {
+  background: oklch(0.93 0.015 80);
+}
+.section-warm .bg-background {
+  background: oklch(0.995 0.008 80);
+  color: var(--warm-fg);
 }

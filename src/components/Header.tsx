@@ -1,5 +1,14 @@
 import { useConvexAuth } from "convex/react";
-import { ArrowRight, BarChart3, ExternalLink, Globe, Menu, Star, Trophy, X } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  ExternalLink,
+  Globe,
+  Menu,
+  Star,
+  Trophy,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "./Logo";
@@ -21,6 +30,7 @@ export function Header() {
           <Link
             to="/"
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            aria-label="Give-A-Gallon home"
           >
             <Logo wordmarkClassName="hidden sm:inline" />
           </Link>
@@ -77,7 +87,11 @@ export function Header() {
               className="text-muted-foreground hover:text-fuel hover:bg-white/5"
               asChild
             >
-              <a href="https://www.wtpnews.org" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://www.wtpnews.org"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Globe className="size-3.5 mr-1" />
                 WTP News
                 <ExternalLink className="size-2.5 ml-0.5 opacity-50" />
@@ -89,7 +103,11 @@ export function Header() {
               className="text-muted-foreground hover:text-fuel hover:bg-white/5"
               asChild
             >
-              <a href="https://www.civilrightshub.org" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://www.civilrightshub.org"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Civil Rights Hub
                 <ExternalLink className="size-2.5 ml-0.5 opacity-50" />
               </a>
@@ -137,6 +155,9 @@ export function Header() {
             type="button"
             className="sm:hidden p-2 text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
           >
             {mobileOpen ? (
               <X className="size-5" />
@@ -148,7 +169,10 @@ export function Header() {
 
         {/* Mobile nav */}
         {mobileOpen && (
-          <div className="sm:hidden pb-4 pt-2 border-t border-border/30 flex flex-col gap-1">
+          <div
+            id="mobile-nav"
+            className="sm:hidden pb-4 pt-2 border-t border-border/30 flex flex-col gap-1"
+          >
             <Link
               to="/explore"
               className="px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground rounded-md hover:bg-muted/50 font-medium"
