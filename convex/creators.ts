@@ -1,4 +1,5 @@
 import { verifiedEmail } from "./donorOwnership";
+import { getStatsFromCtx } from "./stats";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
@@ -214,25 +215,13 @@ export const listFeatured = query({
   },
 });
 
-// Platform-wide aggregate stats for the public leaderboard page
+// Platform-wide aggregate stats for the public leaderboard page.
+// Delegates to the canonical aggregator in convex/stats.ts so the leaderboard,
+// /impact and campaign totals all agree. Returns { ok: false } (not zeros) if
+// the aggregation fails; the page renders a retry/error state.
 export const getPlatformStats = query({
   args: {},
-  handler: async ctx => {
-    const creators = await ctx.db
-      .query("creators")
-      .withIndex("by_active", q => q.eq("isActive", true))
-      .collect();
-
-    const donations = await ctx.db.query("donations").collect();
-    const completed = donations.filter(d => d.status === "completed");
-
-    return {
-      totalCreators: creators.length,
-      totalGallons: creators.reduce((s, c) => s + (c.totalGallons ?? 0), 0),
-      totalDonations: completed.length,
-      totalAmountCents: completed.reduce((s, d) => s + (d.amountCents ?? 0), 0),
-    };
-  },
+  handler: async (ctx) => getStatsFromCtx(ctx),
 });
 
 // Newest active creator profiles — for the landing page "Just Joined" strip

@@ -1,4 +1,4 @@
-import { useAction, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -63,6 +63,8 @@ export function DonationSuccessPage() {
   const isSubscription = searchParams.get("subscription") === "1";
 
   const captureOrder = useAction(api.paypal.captureOrder);
+  const recordEvent = useMutation(api.analytics.recordAnalyticsEvent);
+  const completionTracked = useRef(false);
   const captureAttempted = useRef(false);
 
   // Poll for the donation record tied to this session
@@ -99,6 +101,25 @@ export function DonationSuccessPage() {
     const interval = setInterval(() => setWaitSeconds(s => s + 1), 1000);
     return () => clearInterval(interval);
   }, [donation?.status]);
+
+  // Pilot analytics: one completed event per successful donation.
+  useEffect(() => {
+    if (!donation || donation.status !== "completed") return;
+    if (completionTracked.current) return;
+    completionTracked.current = true;
+    void recordEvent({
+      eventName: "checkout_completed",
+      campaignSlug: creator?.slug,
+      feeCoverMode: donation.feeCoverMode ?? "standard",
+      gallons: donation.gallons,
+      giftCents: donation.giftCents ?? donation.amountCents,
+      amountCents: donation.amountCents,
+      platformFeeCents: donation.platformFeeCents,
+      processingFeeEstimateCents: donation.processingFeeEstimateCents,
+      creatorCreditCents: donation.creatorCreditCents,
+      totalChargedCents: donation.amountCents,
+    });
+  }, [donation?._id, donation?.status, creator?.slug, recordEvent]);
 
   // ── Subscription success screen ──────────────────────────────────────────────
   if (isSubscription) {

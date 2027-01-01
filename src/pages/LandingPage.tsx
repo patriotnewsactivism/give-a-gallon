@@ -30,7 +30,8 @@ import {
 import { api } from "../../convex/_generated/api";
 
 function HeroSection() {
-  const stats = useQuery(api.donations.platformStats);
+  const statsResult = useQuery(api.stats.getStats, {});
+  const stats = statsResult?.ok ? statsResult.data : null;
   const recentDonations = useQuery(api.donations.getRecent, { limit: 6 });
   const featured = useQuery(api.creators.listFeatured);
   const active = useQuery(api.creators.listActive, { limit: 1 });
@@ -115,12 +116,9 @@ function HeroSection() {
 
           {showCounters && stats && (
             <div className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-border/50 pt-6">
-              <HeroStat value={stats.totalGallons} label="Gallons fueled" />
-              <HeroStat value={stats.totalCreators} label="Active campaigns" />
-              <HeroStat
-                value={stats.totalDonors ?? stats.totalDonations}
-                label="Supporters"
-              />
+              <HeroStat value={stats.totals.gallons} label="Gallons fueled" />
+              <HeroStat value={stats.campaigns.active} label="Active campaigns" />
+              <HeroStat value={stats.totals.donorCount} label="Supporters" />
             </div>
           )}
 

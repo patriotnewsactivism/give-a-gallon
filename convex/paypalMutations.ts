@@ -4,7 +4,8 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 
-import { cronPayoutPlan, donationCredit } from "./payoutMath";
+import { cronPayoutPlan, paypalFeeToCents } from "./payoutMath";
+import { creditFromDonation, quoteFee, DEFAULT_PLATFORM_FEE_BPS } from "./feeMath";
 
 export const createPendingDonation = internalMutation({
   args: {
@@ -12,6 +13,11 @@ export const createPendingDonation = internalMutation({
     gallons: v.number(),
     amountCents: v.number(),
     platformFeeCents: v.number(),
+    giftCents: v.number(),
+    processingFeeEstimateCents: v.number(),
+    totalChargedCents: v.number(),
+    feeCover: v.boolean(),
+    platformFeeBps: v.optional(v.number()),
     donorName: v.optional(v.string()),
     donorEmail: v.optional(v.string()),
     donorUserId: v.optional(v.id("users")),
@@ -31,9 +37,26 @@ export const createPendingDonation = internalMutation({
     if (!creator?.isActive) {
       throw new Error("Creator not found or inactive");
     }
-    const expectedCents = args.gallons * 425;
-    if (args.amountCents !== expectedCents) {
-      throw new Error("Donation amount does not match gallon price");
+    // Re-derive the quote server-side from gallons + fee cover; client-supplied
+    // amounts must match exactly, so the fee breakdown cannot drift from the
+    // charge (or be used to under-pay the platform fee).
+    const quote = quoteFee({
+      gallons: args.gallons,
+      feeCover: args.feeCover,
+      platformFeeBps: args.platformFeeBps ?? DEFAULT_PLATFORM_FEE_BPS,
+    });
+    if (!quote.ok) throw new Error(quote.error);
+    const q = quote.quote;
+    const expectedCharged = q.totalChargedCents;
+    if (args.amountCents !== expectedCharged) {
+      throw new Error("Donation amount does not match the fee quote");
+    }
+    if (
+      args.giftCents !== q.giftCents ||
+      args.platformFeeCents !== q.platformFeeCents ||
+      args.processingFeeEstimateCents !== q.processingFeeEstimateCents
+    ) {
+      throw new Error("Fee breakdown does not match the quote");
     }
     const donor = args.donorUserId ? await ctx.db.get(args.donorUserId) : null;
     const explicitEmail = args.donorEmail?.trim().toLowerCase();
@@ -42,8 +65,24 @@ export const createPendingDonation = internalMutation({
       throw new Error("Enter a valid receipt email or leave it blank");
     }
     return ctx.db.insert("donations", {
-      ...args,
+      creatorId: args.creatorId,
+      gallons: args.gallons,
+      amountCents: q.totalChargedCents,
+      platformFeeCents: q.platformFeeCents,
+      giftCents: q.giftCents,
+      processingFeeEstimateCents: q.processingFeeEstimateCents,
+      totalChargedCents: q.totalChargedCents,
+      feeCoverCents: q.feeCoverCents,
+      feeCoverMode: q.feeCoverMode,
+      feeCoverVersion: q.feeCoverVersion,
+      feeQuoteVersion: q.feeQuoteVersion,
+      platformFeeBps: q.platformFeeBps,
+      donorName: args.donorName,
       donorEmail,
+      donorUserId: args.donorUserId,
+      message: args.message,
+      isAnonymous: args.isAnonymous,
+      referralCode: args.referralCode,
       status: "pending",
       createdAt: Date.now(),
     });
@@ -127,7 +166,18 @@ export const completeDonation = internalMutation({
       throw new Error("Captured amount does not match donation");
     }
 
-    const credit = donationCredit(donation.amountCents, paypalFeeValue);
+    const processingFeeActualCents = paypalFeeToCents(paypalFeeValue);
+    if (processingFeeActualCents === null) {
+      await ctx.db.patch(donation._id, { feeReviewRequired: true });
+      return;
+    }
+    const giftCents = donation.giftCents ?? donation.amountCents;
+
+    // Single reconciliation path: same quote/capture logic the checkout UI uses.
+    // Standard mode credits gift - platform fee - actual processing; fee cover
+    // credits the full gift and routes the actual processing fee to PayPal.
+    const credit = creditFromDonation(donation, processingFeeActualCents);
+
     if (credit.status === "needs_review") {
       await ctx.db.patch(donation._id, {
         feeReviewRequired: true,
@@ -138,9 +188,16 @@ export const completeDonation = internalMutation({
 
     await ctx.db.patch(donation._id, {
       status: "completed",
-      paypalFeeCents: credit.paypalFeeCents,
+      paypalFeeCents: credit.paypalReceivesCents,
       creatorCreditCents: credit.creatorCreditCents,
-      platformFeeCents: credit.platformFeeCents,
+      platformFeeCents: credit.platformReceivesCents,
+      processingFeeActualCents,
+      feeCoverCents: credit.feeCoverCents,
+      donorOverageRefundCents: credit.donorOverageRefundCents,
+      platformAbsorbedCents: credit.platformAbsorbedCents,
+      trueUpCents: credit.trueUpCents,
+      trueUpReason: credit.trueUpReason,
+      reconciledAt: Date.now(),
       feeReviewRequired: false,
       ...(paypalCaptureId ? { stripePaymentIntentId: paypalCaptureId } : {}),
     });
@@ -149,10 +206,12 @@ export const completeDonation = internalMutation({
       donation.creatorId,
     )) as Doc<"creators"> | null;
     if (creator) {
+      // Creator totals use the gift, not the donor's fee-cover total: the fee
+      // cover is money the donor paid on the creator's behalf, not creator revenue.
       await ctx.db.patch(creator._id, {
         totalGallons: creator.totalGallons + donation.gallons,
         totalDonations: creator.totalDonations + 1,
-        totalAmountCents: creator.totalAmountCents + donation.amountCents,
+        totalAmountCents: creator.totalAmountCents + giftCents,
         creatorCreditCents:
           (creator.creatorCreditCents ?? 0) + credit.creatorCreditCents,
       });

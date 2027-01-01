@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { Fuel, Medal, Share2, TrendingUp, Trophy, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
@@ -38,22 +38,17 @@ function shareLeaderboard() {
 }
 
 export function LeaderboardPage() {
+  const [nonce, setNonce] = useState(0);
   const top = useQuery(api.referrals.getReferralLeaderboard);
-  const totalStats = useQuery(api.creators.getPlatformStats);
-  const [timedOut, setTimedOut] = useState(false);
+  const result = useQuery(api.stats.getStats, { nonce });
 
-  useEffect(() => {
-    if (top !== undefined) {
-      setTimedOut(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setTimedOut(true), 8000);
-    return () => window.clearTimeout(timer);
-  }, [top]);
+  const isLoading = result === undefined;
+  const error = result !== undefined && !result.ok ? result.error : null;
+  const stats = result?.ok ? result.data : null;
 
-  const totalGallons = totalStats?.totalGallons ?? 0;
-  const totalCreators = totalStats?.totalCreators ?? 0;
-  const totalDonations = totalStats?.totalDonations ?? 0;
+  const totalGallons = stats?.totals.gallons ?? 0;
+  const activeCampaigns = stats?.campaigns.active ?? 0;
+  const totalDonations = stats?.totals.donationCount ?? 0;
 
   return (
     <div className="min-h-screen">
@@ -93,13 +88,13 @@ export function LeaderboardPage() {
             },
             {
               icon: <Users className="size-4 text-fuel" />,
-              value: totalCreators.toLocaleString(),
-              label: "Campaigners",
+              value: activeCampaigns.toLocaleString(),
+              label: "Active Campaigns",
             },
             {
               icon: <TrendingUp className="size-4 text-fuel" />,
               value: totalDonations.toLocaleString(),
-              label: "Donations",
+              label: "Completed Donations",
             },
           ].map(stat => (
             <div
@@ -121,7 +116,7 @@ export function LeaderboardPage() {
         </Reveal>
 
         {/* Leaderboard list */}
-        {!top && !timedOut ? (
+        {isLoading || !top ? (
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map(i => (
               <div
@@ -130,21 +125,20 @@ export function LeaderboardPage() {
               />
             ))}
           </div>
-        ) : !top && timedOut ? (
+        ) : error ? (
           <div className="text-center py-20">
             <Medal className="size-12 text-muted-foreground/30 mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">
-              Leaderboard is taking longer than expected
+              Platform stats are temporarily unavailable
             </h3>
             <p className="text-sm text-muted-foreground mb-6">
-              Please refresh the page or grab your ambassador link to get
-              started.
+              {error} This is not a zero.
             </p>
             <Button
-              asChild
               className="bg-fuel text-fuel-foreground hover:bg-fuel/90"
+              onClick={() => setNonce(n => n + 1)}
             >
-              <Link to="/referrals">Get My Referral Link</Link>
+              Retry stats
             </Button>
           </div>
         ) : (top ?? []).length === 0 ? (

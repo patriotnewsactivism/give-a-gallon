@@ -9,6 +9,7 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
 import type * as authEmail from "../authEmail.js";
 import type * as automations from "../automations.js";
@@ -43,6 +44,7 @@ import type * as refunds from "../refunds.js";
 import type * as referrals from "../referrals.js";
 import type * as reports from "../reports.js";
 import type * as seedData from "../seedData.js";
+import type * as stats from "../stats.js";
 import type * as seedTestUser from "../seedTestUser.js";
 import type * as stripe from "../stripe.js";
 import type * as subscriptions from "../subscriptions.js";
@@ -62,6 +64,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  analytics: typeof analytics;
   auth: typeof auth;
   authEmail: typeof authEmail;
   automations: typeof automations;
@@ -96,6 +99,7 @@ declare const fullApi: ApiFromModules<{
   referrals: typeof referrals;
   reports: typeof reports;
   seedData: typeof seedData;
+  stats: typeof stats;
   seedTestUser: typeof seedTestUser;
   stripe: typeof stripe;
   subscriptions: typeof subscriptions;
