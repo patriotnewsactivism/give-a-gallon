@@ -1,10 +1,12 @@
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
+import { Analytics } from "@vercel/analytics/react";
 import { ConvexReactClient } from "convex/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
+import { filterWebAnalytics } from "./lib/webAnalytics";
 
 // The Convex deployment URL is public client configuration. Prefer a Vercel/Vite
 // environment override when present, but keep the known production deployment as
@@ -20,6 +22,7 @@ createRoot(document.getElementById("root")!).render(
     <ConvexAuthProvider client={convex}>
       <BrowserRouter>
         <App />
+        <Analytics beforeSend={filterWebAnalytics} />
       </BrowserRouter>
     </ConvexAuthProvider>
   </StrictMode>,
