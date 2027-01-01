@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { ownedCompletedDonations } from "./donorOwnership";
+import { filterRefundedCompleted, getStatsFromCtx } from "./stats";
 import { internalMutation, query } from "./_generated/server";
 
 const GALLON_PRICE_CENTS = 425; // $4.25
@@ -16,10 +17,12 @@ export const listForCreator = query({
       .order("desc")
       .take(Math.min((limit ?? 50) * 3, 150));
 
-    // Public campaign pages only show completed gifts. Pending checkout ids
-    // must not be listed, and donor emails are never returned.
-    return donations
-      .filter(d => d.status === "completed")
+    // Public campaign pages only show completed, non-refunded gifts. Pending
+    // checkout ids must not be listed, refunded gifts must not appear on the wall
+    // (or flash live) even though they are excluded from the totals, and donor
+    // emails are never returned.
+    const refunds = await ctx.db.query("refundRequests").collect();
+    return filterRefundedCompleted(donations, refunds)
       .slice(0, limit ?? 50)
       .map(d => ({
         _id: d._id,
@@ -107,43 +110,11 @@ export const getRecent = query({
   },
 });
 
-// Get platform stats (public) — reads from materialized platformStats table
+// Get platform stats (public) — canonical aggregation (see convex/stats.ts).
+// Returns { ok: true, data } or { ok: false, error }; never zeros on failure.
 export const platformStats = query({
   args: {},
-  handler: async ctx => {
-    // Try the fast materialized record first
-    const stats = await ctx.db
-      .query("platformStats")
-      .withIndex("by_key", q => q.eq("key", "global"))
-      .first();
-
-    if (stats) {
-      return {
-        totalCreators: stats.totalCreators,
-        totalGallons: stats.totalGallons,
-        totalDonations: stats.totalCampaigns,
-        totalDonors: stats.totalDonors,
-        totalAmountCents: stats.totalDonationsCents,
-      };
-    }
-
-    // Fallback: compute from creators (no stats record yet)
-    const creators = await ctx.db.query("creators").collect();
-    const activeCreators = creators.filter(c => c.isActive);
-    const totalGallons = creators.reduce((sum, c) => sum + c.totalGallons, 0);
-    const totalDonations = creators.reduce(
-      (sum, c) => sum + c.totalDonations,
-      0,
-    );
-
-    return {
-      totalCreators: activeCreators.length,
-      totalGallons,
-      totalDonations,
-      totalDonors: totalDonations, // best guess without stats table
-      totalAmountCents: 0,
-    };
-  },
+  handler: async (ctx) => getStatsFromCtx(ctx),
 });
 
 // Get all donations by a logged-in donor (by email)
@@ -168,6 +139,25 @@ export const getByPayPalOrder = query({
       gallons: donation.gallons,
       amountCents: donation.amountCents,
       status: donation.status,
+      // Fee breakdown for the receipt/success screen. Deliberately excludes
+      // donor name/email and any other donor PII.
+      giftCents: donation.giftCents ?? donation.amountCents,
+      platformFeeCents: donation.platformFeeCents,
+      processingFeeEstimateCents: donation.processingFeeEstimateCents,
+      processingFeeActualCents: donation.processingFeeActualCents,
+      feeCoverCents: donation.feeCoverCents ?? 0,
+      totalChargedCents: donation.totalChargedCents ?? donation.amountCents,
+      feeCoverMode: donation.feeCoverMode ?? "standard",
+      feeCoverVersion: donation.feeCoverVersion,
+      feeQuoteVersion: donation.feeQuoteVersion,
+      platformFeeBps: donation.platformFeeBps,
+      creatorCreditCents: donation.creatorCreditCents,
+      donorOverageRefundCents: donation.donorOverageRefundCents,
+      platformAbsorbedCents: donation.platformAbsorbedCents,
+      trueUpCents: donation.trueUpCents,
+      trueUpReason: donation.trueUpReason,
+      reconciledAt: donation.reconciledAt,
+      feeReviewRequired: donation.feeReviewRequired,
     };
   },
 });

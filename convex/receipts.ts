@@ -131,6 +131,46 @@ export const loadReceipt = internalQuery({
     });
     const link = "https://www.giveagallon.org/" + encodeURIComponent(creatorSlug);
     const subject = "Your Give-A-Gallon receipt for " + creatorName;
+    const money = (cents: number) => "$" + (cents / 100).toFixed(2);
+    const giftCents = donation.giftCents ?? donation.amountCents;
+    const feeCover = donation.feeCoverMode === "cover";
+    const hasFeeData =
+      donation.processingFeeEstimateCents != null ||
+      donation.processingFeeActualCents != null;
+    const feeRows = hasFeeData
+      ? [
+          `<li>Gift (${donation.gallons} × $4.25): ${money(giftCents)}</li>`,
+          `<li>Platform fee (5% of gift): ${money(donation.platformFeeCents)}</li>`,
+          `<li>PayPal processing fee — estimate at checkout: ${money(
+            donation.processingFeeEstimateCents ?? 0,
+          )}</li>`,
+          `<li>PayPal processing fee — actual: ${
+            donation.processingFeeActualCents != null
+              ? money(donation.processingFeeActualCents)
+              : "reconciled later"
+          }</li>`,
+          feeCover
+            ? `<li>Fees covered by donor (fee cover): ${money(
+                donation.feeCoverCents ?? 0,
+              )} — the full gift reaches the creator</li>`
+            : `<li>Donor did not cover fees</li>`,
+          `<li>Total charged: ${money(donation.amountCents)}</li>`,
+          `<li>Creator receives (credit): ${money(
+            donation.creatorCreditCents ?? 0,
+          )}</li>`,
+        ]
+      : [
+          `<li>Amount paid: ${amount}</li>`,
+          `<li>Creator receives (credit): ${money(
+            donation.creatorCreditCents ?? 0,
+          )}</li>`,
+        ];
+    const reconciliationNote =
+      feeCover && (donation.trueUpCents ?? 0) > 0
+        ? `<p>True-up: ${money(
+            donation.trueUpCents ?? 0,
+          )} was deducted from the creator's next payout because actual processing exceeded the estimate by more than the $0.50 per-donation platform absorption cap.</p>`
+        : "";
     const html =
       '<!DOCTYPE html><html><body style="font-family:sans-serif;background:#0a0a0a;color:#eee;padding:24px;">' +
       '<h1 style="font-size:20px;">Give-A-Gallon receipt</h1>' +
@@ -143,15 +183,22 @@ export const loadReceipt = internalQuery({
       escapeHtml(creatorName) +
       "</li><li>Gallons: " +
       donation.gallons +
-      "</li><li>Amount paid: " +
-      amount +
-      "</li><li>Date: " +
+      "</li>" +
+      feeRows.join("") +
+      "<li>Date: " +
       escapeHtml(date) +
       "</li><li>Donation reference: " +
       escapeHtml(donation._id) +
-      "</li></ul><p>" +
+      "</li></ul>" +
+      (feeCover
+        ? "<p>You chose to cover all fees, so the full gift reaches the creator.</p>"
+        : "") +
+      reconciliationNote +
+      "<p>Actual PayPal processing fees are set by PayPal and may differ from the estimate shown at checkout. If the actual fee differs, the difference is reconciled: the platform absorbs up to $0.50 per donation, and any excess is a true-up deducted from the creator's next payout with notice; any donor overage is refunded.</p>" +
+      "<p>" +
       TAX_NOTE +
-      '</p><p>Questions or refund requests: <a href="mailto:support@giveagallon.org" style="color:#f97316;">support@giveagallon.org</a>.</p>' +
+      " This receipt does not establish tax deductibility. Donations are generally not tax-deductible unless the creator is a registered 501(c)(3) and the receipt meets the applicable requirements; consult a qualified tax adviser.</p>" +
+      "<p>Questions or refund requests: <a href=\"mailto:support@giveagallon.org\" style=\"color:#f97316;\">support@giveagallon.org</a>.</p>" +
       "<p>Donations are generally non-refundable. If you believe a charge was unauthorized, contact support.</p>" +
       "</body></html>";
     return { to: donation.donorEmail, subject, html };

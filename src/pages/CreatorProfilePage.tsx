@@ -1,4 +1,4 @@
-import { useAction, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -26,12 +26,12 @@ import { WallSection } from "@/components/WallSection";
 import { clearReferral, useReferral } from "@/hooks/useReferral";
 import {
   CATEGORIES,
-  GALLON_PRESETS,
   GALLON_PRICE,
   URGENCY_LEVELS,
   VERIFICATION_TIERS,
 } from "@/lib/constants";
 import { api } from "../../convex/_generated/api";
+import { quoteFee } from "../../convex/feeMath";
 
 // ── LiveFuelFlash ─────────────────────────────────────────────────────────
 // Watches this campaign's donations live and flashes a banner whenever a
@@ -147,6 +147,12 @@ function UrgencyBadge({ urgency }: { urgency?: string }) {
 export function CreatorProfilePage() {
   const { slug } = useParams<{ slug: string }>();
   const creator = useQuery(api.creators.getBySlug, { slug: slug ?? "" });
+  // Canonical campaign totals (see convex/stats.ts): excludes pending and
+  // refunded contributions, so the page can't overstate after a refund.
+  const campaignStats = useQuery(api.stats.getCampaignStats, {
+    slug: slug ?? "",
+  });
+  const campaign = campaignStats ?? null;
   const donations = useQuery(
     api.donations.listForCreator,
     creator ? { creatorId: creator._id, limit: 20 } : "skip",
@@ -344,7 +350,7 @@ export function CreatorProfilePage() {
               <div className="p-5 rounded-xl border border-border/50 bg-card/50">
                 <div className="flex flex-col items-center mb-4">
                   <FuelGauge
-                    value={creator.totalGallons}
+                    value={campaign?.gallons ?? creator.totalGallons}
                     goal={creator.goal}
                     size={240}
                   />
@@ -352,16 +358,19 @@ export function CreatorProfilePage() {
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     {
-                      label: "Raised",
-                      value: `$${(creator.totalGallons * GALLON_PRICE).toFixed(0)}`,
+                      label: "Raised (gross incl. fees)",
+                      value: `$${(
+                        (campaign?.raisedGrossCents ?? creator.totalAmountCents) /
+                        100
+                      ).toFixed(0)}`,
                     },
                     {
                       label: "Supporters",
-                      value: creator.totalDonations.toString(),
+                      value: (campaign?.donationCount ?? creator.totalDonations).toString(),
                     },
                     {
                       label: "Gallons",
-                      value: creator.totalGallons.toString(),
+                      value: (campaign?.gallons ?? creator.totalGallons).toString(),
                     },
                   ].map(stat => (
                     <div
@@ -380,6 +389,12 @@ export function CreatorProfilePage() {
                     </div>
                   ))}
                 </div>
+                <p className="text-[11px] text-muted-foreground mt-2">
+                  Includes all completed, non-refunded contributions; pending
+                  and refunded donations are excluded. Unverified campaigns
+                  count as funded — verified-funded is reported separately on
+                  /impact and /leaderboard.
+                </p>
               </div>
             </Reveal>
 
@@ -394,12 +409,11 @@ export function CreatorProfilePage() {
                 </h2>
                 <div className="space-y-2">
                   {(milestones as any[]).map((m, _i) => {
-                    const done = creator.totalAmountCents >= m.targetCents;
+                    const raisedForMilestones = campaign?.raisedGrossCents ?? creator.totalAmountCents;
+                    const done = raisedForMilestones >= m.targetCents;
                     const mpct = Math.min(
                       100,
-                      Math.round(
-                        (creator.totalAmountCents / m.targetCents) * 100,
-                      ),
+                      Math.round((raisedForMilestones / m.targetCents) * 100),
                     );
                     return (
                       <div
@@ -599,6 +613,7 @@ export function CreatorProfilePage() {
               <DonationForm
                 creatorId={creator._id}
                 creatorName={creator.displayName}
+                slug={slug ?? ""}
               />
             </div>
           </div>
@@ -610,57 +625,176 @@ export function CreatorProfilePage() {
 
 // ── Donation form ──────────────────────────────────────────────────────────
 
+const DEFAULT_GALLONS = 5; // recommended default for new donors
+const CUSTOM_MAX_GALLONS = 235; // $1,000 at $4.25/gallon (Matthew to confirm cap)
+const CUSTOM_MAX_LABEL = "$1,000";
+
+interface Preset {
+  gallons: number;
+  title: string;
+  detail: string;
+}
+
+const PRESETS: Preset[] = [
+  {
+    gallons: 1,
+    title: "Just one",
+    detail: `1 gallon · $${(1 * GALLON_PRICE).toFixed(2)}`,
+  },
+  { gallons: 3, title: "3 gallons", detail: `$${(3 * GALLON_PRICE).toFixed(2)}` },
+  {
+    gallons: 5,
+    title: "5 gallons · recommended",
+    detail: `$${(5 * GALLON_PRICE).toFixed(2)}`,
+  },
+  { gallons: 10, title: "10 gallons", detail: `$${(10 * GALLON_PRICE).toFixed(2)}` },
+  { gallons: 20, title: "20 gallons", detail: `$${(20 * GALLON_PRICE).toFixed(2)}` },
+];
+
 function DonationForm({
   creatorId,
   creatorName,
+  slug,
 }: {
   creatorId: string;
   creatorName: string;
+  slug: string;
 }) {
   const { referralCode } = useReferral();
   const createCheckout = useAction(api.paypal.createCheckoutSession);
-  const [gallons, setGallons] = useState(3);
+  const recordEvent = useMutation(api.analytics.recordAnalyticsEvent);
+  const [gallons, setGallons] = useState(DEFAULT_GALLONS);
   const [customGallons, setCustomGallons] = useState("");
   const [isCustom, setIsCustom] = useState(false);
+  const [feeCover, setFeeCover] = useState(false);
   const [donorName, setDonorName] = useState("");
   const [donorEmail, setDonorEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const effectiveGallons = isCustom ? Number(customGallons) || 0 : gallons;
-  const amountCents = Math.round(effectiveGallons * 425);
-  const platformFeeCents = Math.round(amountCents * 0.05);
-  const estimatedCheckoutFeeCents = Math.round(amountCents * 0.0349 + 49);
-  const estimatedCreditCents = Math.max(
-    0,
-    amountCents - platformFeeCents - estimatedCheckoutFeeCents,
-  );
-  const totalAmount = amountCents / 100;
-  const platformFee = platformFeeCents / 100;
-  const estimatedCredit = estimatedCreditCents / 100;
+  const effectiveGallons = isCustom ? Math.floor(Number(customGallons)) : gallons;
+  const hasCustomInput = isCustom && customGallons.trim() !== "";
+  const quote = quoteFee({ gallons: effectiveGallons, feeCover });
+  const q = quote.ok ? quote.quote : null;
+  const customValid =
+    !hasCustomInput ||
+    (Number.isInteger(effectiveGallons) &&
+      effectiveGallons >= 1 &&
+      effectiveGallons <= CUSTOM_MAX_GALLONS);
 
-  const handleSubmit = async () => {
-    if (effectiveGallons < 1) {
-      toast.error("Please select at least 1 gallon");
+  const device =
+    typeof navigator === "undefined"
+      ? "unknown"
+      : /Mobi|Android|iPhone/i.test(navigator.userAgent)
+        ? "mobile"
+        : /iPad|Tablet/i.test(navigator.userAgent)
+          ? "tablet"
+          : "desktop";
+  const source =
+    typeof window === "undefined"
+      ? "direct"
+      : (new URLSearchParams(window.location.search).get("utm_source") ??
+        (document.referrer ? "referral" : "direct"));
+  // No A/B framework exists yet: every donor sees the 5-gallon default. The
+  // variant is recorded so a later 1-vs-5 test can be bucketed server-side.
+  const variant = "default5";
+
+  const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+  function track(
+    eventName:
+      | "preset_selected"
+      | "custom_entered"
+      | "fee_cover_toggled"
+      | "checkout_started"
+      | "checkout_failed",
+    extra: Record<string, number | string> = {},
+  ) {
+    void recordEvent({
+      eventName,
+      campaignSlug: slug,
+      source,
+      device,
+      variant,
+      feeCoverMode: feeCover ? "cover" : "standard",
+      gallons: effectiveGallons > 0 ? effectiveGallons : undefined,
+      giftCents: q?.giftCents,
+      amountCents: q?.totalChargedCents,
+      platformFeeCents: q?.platformFeeCents,
+      processingFeeEstimateCents: q?.processingFeeEstimateCents,
+      creatorCreditCents: q?.creatorCreditCents,
+      totalChargedCents: q?.totalChargedCents,
+      ...extra,
+    });
+  }
+
+  function selectPreset(next: Preset) {
+    setGallons(next.gallons);
+    setIsCustom(false);
+    setError("");
+    track("preset_selected", {
+      gallons: next.gallons,
+      giftCents: next.gallons * 425,
+      amountCents: next.gallons * 425,
+    });
+  }
+
+  function onCustomChange(value: string) {
+    setCustomGallons(value);
+    if (value.trim() === "") return;
+    const parsed = Math.floor(Number(value));
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= CUSTOM_MAX_GALLONS) {
+      track("custom_entered", {
+        gallons: parsed,
+        giftCents: parsed * 425,
+        amountCents: parsed * 425,
+      });
+    }
+  }
+
+  function toggleFeeCover(next: boolean) {
+    setFeeCover(next);
+    track("fee_cover_toggled", {
+      feeCoverMode: next ? "cover" : "standard",
+      gallons: effectiveGallons,
+    });
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (submitting) return; // no accidental double submits
+    setError("");
+    if (!customValid || effectiveGallons < 1 || effectiveGallons > CUSTOM_MAX_GALLONS) {
+      setError(
+        `Enter a whole number of gallons from 1 to ${CUSTOM_MAX_GALLONS} (${CUSTOM_MAX_LABEL} max).`,
+      );
       return;
     }
     if (!isAnonymous && !donorName.trim()) {
-      toast.error("Please enter your name or donate anonymously");
+      setError("Please enter your name or donate anonymously");
       return;
     }
     if (
       donorEmail.trim() &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.trim())
     ) {
-      toast.error("Enter a valid receipt email or leave it blank");
+      setError("Enter a valid receipt email or leave it blank");
       return;
     }
+    if (!q) {
+      setError("That amount is not available. Please choose another gift.");
+      return;
+    }
+
     setSubmitting(true);
+    track("checkout_started", { gallons: effectiveGallons });
     try {
       const { url } = await createCheckout({
         creatorId: creatorId as any,
         gallons: effectiveGallons,
+        feeCover,
         donorName: isAnonymous ? undefined : donorName.trim(),
         donorEmail: donorEmail.trim() || undefined,
         message: message.trim() || undefined,
@@ -670,13 +804,19 @@ function DonationForm({
       clearReferral();
       window.location.href = url;
     } catch (e: any) {
-      toast.error(e.message ?? "Something went wrong");
       setSubmitting(false);
+      track("checkout_failed", { gallons: effectiveGallons });
+      toast.error(e.message ?? "Something went wrong");
     }
   };
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card/50 p-5 space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="rounded-xl border border-border/50 bg-card/50 p-5 space-y-4"
+      aria-label={`Fuel ${creatorName}`}
+    >
       <h2
         className="font-bold text-base"
         style={{ fontFamily: "var(--font-display)" }}
@@ -686,41 +826,95 @@ function DonationForm({
 
       {/* Presets */}
       <div>
-        <div className="text-xs text-muted-foreground mb-2">Choose gallons</div>
-        <div className="grid grid-cols-3 gap-1.5 mb-2">
-          {GALLON_PRESETS.map(p => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => {
-                setGallons(p);
-                setIsCustom(false);
-              }}
-              className={`py-2 rounded-lg text-sm font-semibold border transition-colors ${!isCustom && gallons === p ? "bg-fuel text-fuel-foreground border-fuel" : "border-border/50 hover:border-fuel/40 text-muted-foreground hover:text-foreground"}`}
-            >
-              {p} gal
-            </button>
-          ))}
+        <div className="text-xs text-muted-foreground mb-2" id="preset-label">
+          Choose gallons — $4.25 per gallon
+        </div>
+        <div
+          role="group"
+          aria-labelledby="preset-label"
+          className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2"
+        >
+          {PRESETS.map(p => {
+            const selected = !isCustom && gallons === p.gallons;
+            return (
+              <button
+                key={p.gallons}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => selectPreset(p)}
+                className={`min-h-[44px] rounded-lg px-2 py-2 text-left text-sm font-semibold border transition-colors ${selected ? "bg-fuel text-fuel-foreground border-fuel" : "border-border/50 hover:border-fuel/40 text-muted-foreground hover:text-foreground"}`}
+              >
+                <div>{p.title}</div>
+                <div className={`text-xs font-normal ${selected ? "text-fuel-foreground/80" : "text-muted-foreground"}`}>
+                  {p.detail}
+                </div>
+              </button>
+            );
+          })}
           <button
             type="button"
-            onClick={() => setIsCustom(true)}
-            className={`py-2 rounded-lg text-sm font-semibold border transition-colors col-span-3 ${isCustom ? "bg-fuel text-fuel-foreground border-fuel" : "border-border/50 hover:border-fuel/40 text-muted-foreground hover:text-foreground"}`}
+            aria-pressed={isCustom}
+            onClick={() => {
+              setIsCustom(true);
+              setError("");
+            }}
+            className={`min-h-[44px] rounded-lg px-2 py-2 text-left text-sm font-semibold border transition-colors col-span-2 sm:col-span-3 ${isCustom ? "bg-fuel text-fuel-foreground border-fuel" : "border-border/50 hover:border-fuel/40 text-muted-foreground hover:text-foreground"}`}
           >
             Custom
+            <span className={`block text-xs font-normal ${isCustom ? "text-fuel-foreground/80" : "text-muted-foreground"}`}>
+              Any whole amount up to {CUSTOM_MAX_LABEL}
+            </span>
           </button>
         </div>
         {isCustom && (
-          <Input
-            type="number"
-            min={1}
-            max={1000}
-            placeholder="Enter gallons…"
-            value={customGallons}
-            onChange={e => setCustomGallons(e.target.value)}
-            className="bg-background border-border/50"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={CUSTOM_MAX_GALLONS}
+              step={1}
+              placeholder={`Gallons (1–${CUSTOM_MAX_GALLONS})`}
+              aria-label="Custom gallons"
+              value={customGallons}
+              onChange={e => onCustomChange(e.target.value)}
+              className="bg-background border-border/50 max-w-[12rem]"
+            />
+            <span className="text-xs text-muted-foreground">
+              = {money((Math.floor(Number(customGallons) || 0) * 425))} ·{" "}
+              {Math.floor(Number(customGallons) || 0)} gallon
+              {(Math.floor(Number(customGallons) || 0) === 1 ? "" : "s")}
+            </span>
+          </div>
+        )}
+        {isCustom && !customValid && (
+          <p className="text-xs text-amber-400 mt-1">
+            Enter a whole number of gallons from 1 to {CUSTOM_MAX_GALLONS} ({CUSTOM_MAX_LABEL} max).
+          </p>
         )}
       </div>
+
+      {/* Fee cover */}
+      <label className="flex items-start gap-3 rounded-lg border border-border/40 bg-muted/20 p-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={feeCover}
+          onChange={e => toggleFeeCover(e.target.checked)}
+          className="mt-1 size-4 shrink-0 rounded accent-fuel"
+          aria-describedby="fee-cover-copy"
+        />
+        <span>
+          <span className="block text-sm font-semibold">
+            Cover all fees — make the full gallon reach the creator
+          </span>
+          <span id="fee-cover-copy" className="block text-xs text-muted-foreground mt-0.5">
+            You pay the gift + platform fee + processing fee estimate. The creator
+            gets the full gift; PayPal receives the actual processing fee. If the
+            actual fee differs, the platform absorbs up to $0.50 and any excess is
+            a true-up deducted from the next payout with notice.
+          </span>
+        </span>
+      </label>
 
       {/* Name */}
       {!isAnonymous && (
@@ -770,28 +964,59 @@ function DonationForm({
       />
 
       {/* Amount + fee */}
-      {effectiveGallons > 0 && (
-        <div className="rounded-lg bg-muted/30 border border-border/30 p-3 space-y-1 text-xs">
+      {q && (
+        <div
+          className="rounded-lg bg-muted/30 border border-border/30 p-3 space-y-1 text-xs"
+          aria-live="polite"
+        >
           <div className="flex justify-between">
-            <span className="text-muted-foreground">You pay</span>
-            <span className="font-semibold">${totalAmount.toFixed(2)}</span>
+            <span className="text-muted-foreground">
+              Gift ({effectiveGallons} × $4.25)
+            </span>
+            <span className="font-semibold">{money(q.giftCents)}</span>
           </div>
           <div className="flex justify-between text-muted-foreground/70">
             <span>Platform fee (5%)</span>
-            <span>−${platformFee.toFixed(2)}</span>
+            <span>{money(q.platformFeeCents)}</span>
           </div>
           <div className="flex justify-between text-muted-foreground/70">
-            <span>PayPal checkout fee</span>
-            <span>Actual fee at capture</span>
+            <span>PayPal processing estimate</span>
+            <span>{money(q.processingFeeEstimateCents)}</span>
           </div>
-          <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1 text-green-400">
-            <span>Estimated creator credit</span>
-            <span>about ${estimatedCredit.toFixed(2)}</span>
-          </div>
-          <p className="text-muted-foreground">
-            Estimate uses the 5% platform fee and the published checkout rate.
-            The actual processing fee is applied at capture. A $0.25 payout fee
-            is deducted once when the creator is paid.{" "}
+          {feeCover ? (
+            <>
+              <div className="flex justify-between text-fuel">
+                <span>Fees covered by donor</span>
+                <span>{money(q.feeCoverCents)}</span>
+              </div>
+              <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1">
+                <span>Total charged</span>
+                <span>{money(q.totalChargedCents)}</span>
+              </div>
+              <div className="flex justify-between font-semibold text-green-400">
+                <span>Creator receives (full gift)</span>
+                <span>{money(q.creatorCreditCents)}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-between font-semibold border-t border-border/30 pt-1 mt-1">
+                <span>You pay</span>
+                <span>{money(q.totalChargedCents)}</span>
+              </div>
+              <div className="flex justify-between font-semibold text-green-400">
+                <span>Estimated creator credit</span>
+                <span>{money(q.creatorCreditCents)}</span>
+              </div>
+            </>
+          )}
+          <p className="text-muted-foreground pt-1">
+            The actual PayPal processing fee is applied at capture and may vary
+            from the estimate. With fee cover, the platform absorbs up to $0.50
+            of any overage and the excess is a true-up from the next payout.
+            A $0.25 payout fee is deducted once when the creator is paid.
+            Donations are not tax-deductible unless the creator is a registered
+            501(c)(3).{" "}
             <a href="/fees" className="underline underline-offset-2">
               Fee details
             </a>
@@ -799,10 +1024,16 @@ function DonationForm({
         </div>
       )}
 
+      {error && (
+        <p role="alert" className="text-xs text-amber-400">
+          {error}
+        </p>
+      )}
+
       <Button
-        className="w-full bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"
-        onClick={handleSubmit}
-        disabled={submitting || effectiveGallons < 1}
+        type="submit"
+        className="w-full min-h-[48px] bg-fuel text-fuel-foreground hover:bg-fuel/90 font-bold"
+        disabled={submitting || !q || !customValid}
       >
         {submitting ? (
           <span className="flex items-center gap-2">
@@ -816,13 +1047,14 @@ function DonationForm({
             {effectiveGallons > 0
               ? `${effectiveGallons} Gallon${effectiveGallons !== 1 ? "s" : ""}`
               : "Gallons"}
+            {q ? ` · ${money(q.totalChargedCents)}` : ""}
           </span>
         )}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         Powered by PayPal · Secure checkout
       </p>
-    </div>
+    </form>
   );
 }
 

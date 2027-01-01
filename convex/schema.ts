@@ -107,6 +107,23 @@ const schema = defineSchema({
     gallons: v.number(),
     amountCents: v.number(),
     platformFeeCents: v.number(),
+    // Fee ledger (Ticket 1 §3). Additive and optional so pre-existing rows
+    // keep working; computeStats/completeDonation fall back to amountCents.
+    giftCents: v.optional(v.number()),
+    processingFeeEstimateCents: v.optional(v.number()),
+    processingFeeActualCents: v.optional(v.number()),
+    feeCoverCents: v.optional(v.number()),
+    totalChargedCents: v.optional(v.number()),
+    feeCoverMode: v.optional(v.union(v.literal("standard"), v.literal("cover"))),
+    feeCoverVersion: v.optional(v.string()),
+    feeQuoteVersion: v.optional(v.string()),
+    platformFeeBps: v.optional(v.number()),
+    feeMode: v.optional(v.union(v.literal("platform5"), v.literal("platform3"))),
+    donorOverageRefundCents: v.optional(v.number()),
+    platformAbsorbedCents: v.optional(v.number()),
+    trueUpCents: v.optional(v.number()),
+    trueUpReason: v.optional(v.string()),
+    reconciledAt: v.optional(v.number()),
     paypalFeeCents: v.optional(v.number()),
     creatorCreditCents: v.optional(v.number()),
     feeReviewRequired: v.optional(v.boolean()),
@@ -174,6 +191,28 @@ const schema = defineSchema({
     monthlyRecurringCents: v.optional(v.number()),
     updatedAt: v.number(),
   }).index("by_key", ["key"]),
+
+  // ── Pilot analytics (Ticket 1 §4) ─────────────────────────────────────────
+  analyticsEvents: defineTable({
+    eventName: v.string(),
+    campaignId: v.optional(v.string()),
+    campaignSlug: v.optional(v.string()),
+    source: v.optional(v.string()),
+    device: v.optional(v.string()),
+    variant: v.optional(v.string()),
+    feeCoverMode: v.optional(v.string()),
+    gallons: v.optional(v.number()),
+    giftCents: v.optional(v.number()),
+    amountCents: v.optional(v.number()),
+    platformFeeCents: v.optional(v.number()),
+    processingFeeEstimateCents: v.optional(v.number()),
+    creatorCreditCents: v.optional(v.number()),
+    totalChargedCents: v.optional(v.number()),
+    metadata: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_event", ["eventName", "createdAt"])
+    .index("by_campaign", ["campaignSlug", "createdAt"]),
 
   // ── Email notification log ─────────────────────────────────────────────────
   emailLog: defineTable({

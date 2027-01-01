@@ -2,10 +2,11 @@
 // Give a Gallon — PayPal Checkout actions (Node.js runtime)
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
-import { internal } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import { action, internalAction } from "./_generated/server";
 import { paypalBase } from "./paypalEnv";
 import { assertCapturedPayment, isWholeGallonCount } from "./paypalMoney";
+import { quoteFee, DEFAULT_PLATFORM_FEE_BPS, EXPERIMENTAL_PLATFORM_FEE_BPS } from "./feeMath";
 
 async function getPayPalToken(): Promise<string> {
   const clientId = process.env.PAYPAL_CLIENT_ID;
@@ -97,6 +98,7 @@ export const createCheckoutSession = action({
   args: {
     creatorId: v.id("creators"),
     gallons: v.number(),
+    feeCover: v.boolean(),
     donorName: v.optional(v.string()),
     donorEmail: v.optional(v.string()),
     message: v.optional(v.string()),
@@ -109,9 +111,25 @@ export const createCheckoutSession = action({
   ): Promise<{ url: string; orderId: string; donationId: string }> => {
     if (!isWholeGallonCount(args.gallons))
       throw new Error("Gallons must be a whole number between 1 and 1000");
-    const amountCents = args.gallons * 425;
-    const platformFeeCents = Math.round(amountCents * 0.05);
-    const amountUSD = (amountCents / 100).toFixed(2);
+    // The server quotes the fee split and charges that total. The client only
+    // chooses gallons + fee cover; it never supplies amounts.
+    const creator = await ctx.runQuery(api.creators.getById, {
+      id: args.creatorId,
+    });
+    if (!creator) throw new Error("Creator not found");
+    const feeMode = (creator as { feeMode?: string } | null)?.feeMode;
+    const platformFeeBps =
+      feeMode === "platform3"
+        ? EXPERIMENTAL_PLATFORM_FEE_BPS
+        : DEFAULT_PLATFORM_FEE_BPS;
+    const quote = quoteFee({
+      gallons: args.gallons,
+      feeCover: args.feeCover,
+      platformFeeBps,
+    });
+    if (!quote.ok) throw new Error(quote.error);
+    const q = quote.quote;
+    const amountUSD = (q.totalChargedCents / 100).toFixed(2);
 
     const donorUserId = (await getAuthUserId(ctx)) ?? undefined;
     const donationId: string = await ctx.runMutation(
@@ -119,8 +137,13 @@ export const createCheckoutSession = action({
       {
         creatorId: args.creatorId,
         gallons: args.gallons,
-        amountCents,
-        platformFeeCents,
+        amountCents: q.totalChargedCents,
+        platformFeeCents: q.platformFeeCents,
+        giftCents: q.giftCents,
+        processingFeeEstimateCents: q.processingFeeEstimateCents,
+        totalChargedCents: q.totalChargedCents,
+        feeCover: q.feeCoverMode === "cover",
+        platformFeeBps: q.platformFeeBps,
         donorName: args.donorName,
         donorEmail: args.donorEmail,
         donorUserId,
@@ -145,7 +168,11 @@ export const createCheckoutSession = action({
         purchase_units: [
           {
             reference_id: donationId,
-            description: `${args.gallons} Gallon${args.gallons > 1 ? "s" : ""} of Fuel — Give-A-Gallon`,
+            description:
+              `${args.gallons} Gallon${args.gallons > 1 ? "s" : ""} of Fuel — Give-A-Gallon` +
+              (q.feeCoverMode === "cover"
+                ? " (donor covers platform + processing fees)"
+                : ""),
             custom_id: donationId,
             amount: { currency_code: "USD", value: amountUSD },
           },
